@@ -230,9 +230,9 @@ class NativeIngressRepository(IngressRepository):
                     expires_at = %s,
                     is_valid = TRUE,
                     updated_at = CURRENT_TIMESTAMP
-                WHERE id = %s;
+                WHERE id = %s AND (expires_at IS NULL OR expires_at <= %s);
             """
-            params = (encrypted_access_token, encrypted_refresh_token, expires_at, credential_id)
+            params = (encrypted_access_token, encrypted_refresh_token, expires_at, credential_id, expires_at)
         else:
             query = """
                 UPDATE oauth_credentials
@@ -240,9 +240,9 @@ class NativeIngressRepository(IngressRepository):
                     expires_at = %s,
                     is_valid = TRUE,
                     updated_at = CURRENT_TIMESTAMP
-                WHERE id = %s;
+                WHERE id = %s AND (expires_at IS NULL OR expires_at <= %s);
             """
-            params = (encrypted_access_token, expires_at, credential_id)
+            params = (encrypted_access_token, expires_at, credential_id, expires_at)
 
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:

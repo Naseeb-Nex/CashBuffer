@@ -510,3 +510,392 @@ async def test_native_ingress_repository_oauth_methods():
         error="Reconnection required",
     )
     assert "UPDATE ingress_configs" in mock_cursor.execute.call_args[0][0]
+
+
+@pytest.mark.asyncio
+async def test_scheduler_loop_picks_up_household_immediately_after_connect():
+    """
+    End-to-end integration test against real database:
+    1. Household starts with no credentials -> ingress sync executes and backs off 60m (status='idle', next_run_at = now + 60m).
+    2. While backed off, fetch_due_jobs() excludes the household (no busy-loop).
+    3. User connects Gmail -> ensure_ingress_config_enabled is invoked -> resets status='idle' AND next_run_at = CURRENT_TIMESTAMP.
+    4. On the very next scheduler run_once() / fetch_due_jobs() loop, the household is immediately picked up and executed.
+    """
+    from app.core.config import settings
+    from app.infrastructure.persistence.db_pool import get_db_pool
+    from app.infrastructure.persistence.native_repository import (
+        NativeRepository as BackendNativeRepo,
+    )
+    from apps.ingress.src.application.scheduler_service import IngressSchedulerService
+    from apps.ingress.src.infrastructure.persistence.db_pool import (
+        get_ingress_db_pool,
+    )
+
+    suffix = uuid.uuid4().hex[:6]
+    backend_pool = await get_db_pool()
+    backend_repo = BackendNativeRepo(backend_pool)
+
+    ingress_pool = await get_ingress_db_pool()
+    ingress_repo = NativeIngressRepository(ingress_pool)
+
+    user = await backend_repo.get_or_create_user(f"sched_test_{suffix}")
+    household_id_str = await backend_repo.get_primary_household_id(user.id)
+    hid = uuid.UUID(household_id_str)
+    uid = uuid.UUID(user.id)
+
+    # Setup ingress_configs row due now
+    now_utc = datetime.now(timezone.utc)
+    async with ingress_pool.connection() as conn:
+        async with conn.transaction():
+            async with conn.cursor() as cur:
+                await cur.execute(
+                    """
+                    INSERT INTO ingress_configs (household_id, user_id, provider, is_enabled, interval_minutes, status, next_run_at)
+                    VALUES (%s, %s, 'gmail', TRUE, 60, 'idle', CURRENT_TIMESTAMP - interval '1 minute')
+                    ON CONFLICT (household_id, provider) DO UPDATE SET
+                        is_enabled = TRUE,
+                        status = 'idle',
+                        next_run_at = CURRENT_TIMESTAMP - interval '1 minute';
+                    """,
+                    (hid, uid),
+                )
+
+    # 1. First scheduler run without credentials: should skip and back off next_run_at by 60m
+    sync_service = IngressSyncService(repository=ingress_repo, email_client=None, parser=None)
+    scheduler = IngressSchedulerService(repository=ingress_repo, sync_service=sync_service)
+
+    # Job is due initially
+    due = await ingress_repo.fetch_due_jobs()
+    our_jobs = [j for j in due if j.household_id == hid]
+    assert len(our_jobs) == 1
+
+    # Run once
+    results = await scheduler.run_once()
+    assert any(r.get("reason") == "no_credentials" for r in results)
+
+    # 2. Verify household is backed off: NOT picked up by fetch_due_jobs
+    due_after_backoff = await ingress_repo.fetch_due_jobs()
+    assert not any(j.household_id == hid for j in due_after_backoff)
+
+    # 3. User connects Gmail -> backend saves credential and calls ensure_ingress_config_enabled
+    await backend_repo.upsert_oauth_credential(
+        user_id=str(uid),
+        household_id=str(hid),
+        source="gmail",
+        encrypted_access_token=encrypt_key("valid-token"),
+        encrypted_refresh_token=encrypt_key("valid-refresh"),
+        expires_at=datetime.now(timezone.utc) + timedelta(hours=1),
+        account_email=f"user_{suffix}@gmail.com",
+    )
+    await backend_repo.ensure_ingress_config_enabled(
+        household_id=str(hid),
+        user_id=str(uid),
+        provider="gmail",
+    )
+
+    # 4. In the very next scheduler loop, household is immediately picked up!
+    due_after_connect = await ingress_repo.fetch_due_jobs()
+    picked_up = [j for j in due_after_connect if j.household_id == hid]
+    assert len(picked_up) == 1
+    assert picked_up[0].household_id == hid
+    assert picked_up[0].status == "idle"
+
+
+@pytest.mark.asyncio
+async def test_needs_reconnect_household_resumes_after_reconnect():
+    """
+    End-to-end integration test against real database:
+    1. Household has auth failure -> transitions to needs_reconnect.
+    2. fetch_due_jobs() excludes the household while in needs_reconnect.
+    3. User reconnects via ensure_ingress_config_enabled -> status reset to 'idle' and next_run_at = CURRENT_TIMESTAMP.
+    4. Household immediately picked up again in due jobs.
+    """
+    from app.infrastructure.persistence.db_pool import get_db_pool
+    from app.infrastructure.persistence.native_repository import (
+        NativeRepository as BackendNativeRepo,
+    )
+    from apps.ingress.src.infrastructure.persistence.db_pool import (
+        get_ingress_db_pool,
+    )
+
+    suffix = uuid.uuid4().hex[:6]
+    backend_pool = await get_db_pool()
+    backend_repo = BackendNativeRepo(backend_pool)
+    ingress_pool = await get_ingress_db_pool()
+    ingress_repo = NativeIngressRepository(ingress_pool)
+
+    user = await backend_repo.get_or_create_user(f"reconn_test_{suffix}")
+    household_id_str = await backend_repo.get_primary_household_id(user.id)
+    hid = uuid.UUID(household_id_str)
+    uid = uuid.UUID(user.id)
+
+    # 1. Set config to needs_reconnect
+    async with ingress_pool.connection() as conn:
+        async with conn.transaction():
+            async with conn.cursor() as cur:
+                await cur.execute(
+                    """
+                    INSERT INTO ingress_configs (household_id, user_id, provider, is_enabled, interval_minutes, status, next_run_at)
+                    VALUES (%s, %s, 'gmail', TRUE, 60, 'needs_reconnect', CURRENT_TIMESTAMP - interval '10 minutes')
+                    ON CONFLICT (household_id, provider) DO UPDATE SET
+                        is_enabled = TRUE,
+                        status = 'needs_reconnect',
+                        next_run_at = CURRENT_TIMESTAMP - interval '10 minutes';
+                    """,
+                    (hid, uid),
+                )
+
+    # 2. Excluded from due jobs while in needs_reconnect
+    due_jobs = await ingress_repo.fetch_due_jobs()
+    assert not any(j.household_id == hid for j in due_jobs)
+
+    # 3. User reconnects Gmail -> backend enables config
+    await backend_repo.ensure_ingress_config_enabled(
+        household_id=str(hid),
+        user_id=str(uid),
+        provider="gmail",
+    )
+
+    # 4. Household resumes and is immediately picked up!
+    due_jobs_after = await ingress_repo.fetch_due_jobs()
+    resumed = [j for j in due_jobs_after if j.household_id == hid]
+    assert len(resumed) == 1
+    assert resumed[0].status == "idle"
+
+
+@pytest.mark.asyncio
+async def test_decrypt_failure_transitions_to_needs_reconnect_real_db(tmp_path):
+    """
+    Integration test against real database:
+    DB credential with corrupt ciphertext raises OAuthDecryptionError,
+    marks credential invalid and ingress_config needs_reconnect in DB,
+    and never falls back to token file.
+    """
+    from app.infrastructure.persistence.db_pool import get_db_pool
+    from app.infrastructure.persistence.native_repository import (
+        NativeRepository as BackendNativeRepo,
+    )
+    from apps.ingress.src.infrastructure.persistence.db_pool import (
+        get_ingress_db_pool,
+    )
+
+    suffix = uuid.uuid4().hex[:6]
+    backend_pool = await get_db_pool()
+    backend_repo = BackendNativeRepo(backend_pool)
+    ingress_pool = await get_ingress_db_pool()
+    ingress_repo = NativeIngressRepository(ingress_pool)
+
+    user = await backend_repo.get_or_create_user(f"decrypt_fail_{suffix}")
+    household_id_str = await backend_repo.get_primary_household_id(user.id)
+    hid = uuid.UUID(household_id_str)
+    uid = uuid.UUID(user.id)
+
+    # Insert corrupt credential
+    async with ingress_pool.connection() as conn:
+        async with conn.transaction():
+            async with conn.cursor() as cur:
+                await cur.execute(
+                    """
+                    INSERT INTO oauth_credentials (
+                        user_id, household_id, source, encrypted_access_token,
+                        encrypted_refresh_token, expires_at, is_valid
+                    ) VALUES (%s, %s, 'gmail', 'invalid-corrupt-ciphertext', 'invalid-corrupt-refresh', CURRENT_TIMESTAMP + interval '1 hour', TRUE);
+                    """,
+                    (uid, hid),
+                )
+                await cur.execute(
+                    """
+                    INSERT INTO ingress_configs (
+                        household_id, user_id, provider, is_enabled, interval_minutes, status, next_run_at
+                    ) VALUES (%s, %s, 'gmail', TRUE, 60, 'idle', CURRENT_TIMESTAMP - interval '1 minute')
+                    ON CONFLICT (household_id, provider) DO UPDATE SET
+                        status = 'idle',
+                        is_enabled = TRUE,
+                        next_run_at = CURRENT_TIMESTAMP - interval '1 minute';
+                    """,
+                    (hid, uid),
+                )
+
+    # Provide a valid token.json to ensure it is NOT used as fallback
+    token_file = tmp_path / "token.json"
+    token_file.write_text('{"token": "fallback-should-not-be-used"}')
+
+    with patch.dict("os.environ", {"GMAIL_TOKEN_PATH": str(token_file)}):
+        with pytest.raises(OAuthDecryptionError):
+            await GmailClient.for_household(household_id=hid, repo=ingress_repo)
+
+    # Check DB state
+    cred = await ingress_repo.get_oauth_credential(household_id=hid, source="gmail")
+    assert cred is None  # get_oauth_credential filters for is_valid = TRUE
+
+    # Verify ingress_config transitioned to needs_reconnect in DB
+    async with ingress_pool.connection() as conn:
+        async with conn.cursor() as cur:
+            await cur.execute(
+                "SELECT status, last_error FROM ingress_configs WHERE household_id = %s AND provider = 'gmail';",
+                (hid,),
+            )
+            row = await cur.fetchone()
+            assert row is not None
+            assert row[0] == "needs_reconnect"
+            assert "Failed to decrypt" in row[1]
+
+    # Verify excluded from due jobs
+    due = await ingress_repo.fetch_due_jobs()
+    assert not any(j.household_id == hid for j in due)
+
+
+@pytest.mark.asyncio
+async def test_two_households_token_isolation_real_db():
+    """
+    Integration test against real database:
+    Two distinct households store different encrypted OAuth tokens.
+    Loading credentials for each household retrieves ONLY that household's token.
+    """
+    from app.infrastructure.persistence.db_pool import get_db_pool
+    from app.infrastructure.persistence.native_repository import (
+        NativeRepository as BackendNativeRepo,
+    )
+    from apps.ingress.src.infrastructure.persistence.db_pool import (
+        get_ingress_db_pool,
+    )
+
+    suffix_a = uuid.uuid4().hex[:6]
+    suffix_b = uuid.uuid4().hex[:6]
+    backend_pool = await get_db_pool()
+    backend_repo = BackendNativeRepo(backend_pool)
+    ingress_pool = await get_ingress_db_pool()
+    ingress_repo = NativeIngressRepository(ingress_pool)
+
+    user_a = await backend_repo.get_or_create_user(f"tenant_a_{suffix_a}")
+    hid_a_str = await backend_repo.get_primary_household_id(user_a.id)
+    hid_a = uuid.UUID(hid_a_str)
+
+    user_b = await backend_repo.get_or_create_user(f"tenant_b_{suffix_b}")
+    hid_b_str = await backend_repo.get_primary_household_id(user_b.id)
+    hid_b = uuid.UUID(hid_b_str)
+
+    token_a = f"access-token-house-A-{suffix_a}"
+    token_b = f"access-token-house-B-{suffix_b}"
+
+    await backend_repo.upsert_oauth_credential(
+        user_id=user_a.id,
+        household_id=str(hid_a),
+        source="gmail",
+        encrypted_access_token=encrypt_key(token_a),
+        encrypted_refresh_token=encrypt_key(f"refresh-A-{suffix_a}"),
+        expires_at=datetime.now(timezone.utc) + timedelta(hours=1),
+        account_email=f"alpha_{suffix_a}@gmail.com",
+    )
+
+    await backend_repo.upsert_oauth_credential(
+        user_id=user_b.id,
+        household_id=str(hid_b),
+        source="gmail",
+        encrypted_access_token=encrypt_key(token_b),
+        encrypted_refresh_token=encrypt_key(f"refresh-B-{suffix_b}"),
+        expires_at=datetime.now(timezone.utc) + timedelta(hours=1),
+        account_email=f"beta_{suffix_b}@gmail.com",
+    )
+
+    client_a = await GmailClient.for_household(household_id=hid_a, repo=ingress_repo)
+    client_b = await GmailClient.for_household(household_id=hid_b, repo=ingress_repo)
+
+    assert client_a is not None
+    assert client_b is not None
+    assert client_a._credentials.token == token_a
+    assert client_b._credentials.token == token_b
+    assert client_a._credentials.token != client_b._credentials.token
+
+
+@pytest.mark.asyncio
+async def test_token_refresh_persists_ciphertext_and_prevents_clobber_real_db():
+    """
+    Integration test against real database:
+    1. Refresh persists encrypted ciphertext (never plaintext) in DB.
+    2. Concurrent refresh safety: updating with an older expiry does not clobber
+       a concurrent refresh from oauth_daemon with a newer expiry.
+    """
+    from app.core.crypto import decrypt_key
+    from app.infrastructure.persistence.db_pool import get_db_pool
+    from app.infrastructure.persistence.native_repository import (
+        NativeRepository as BackendNativeRepo,
+    )
+    from apps.ingress.src.infrastructure.persistence.db_pool import (
+        get_ingress_db_pool,
+    )
+
+    suffix = uuid.uuid4().hex[:6]
+    backend_pool = await get_db_pool()
+    backend_repo = BackendNativeRepo(backend_pool)
+    ingress_pool = await get_ingress_db_pool()
+    ingress_repo = NativeIngressRepository(ingress_pool)
+
+    user = await backend_repo.get_or_create_user(f"refresh_clobber_{suffix}")
+    hid_str = await backend_repo.get_primary_household_id(user.id)
+    hid = uuid.UUID(hid_str)
+
+    # Initial token: expired 10 minutes ago
+    t_initial = datetime.now(timezone.utc) - timedelta(minutes=10)
+    await backend_repo.upsert_oauth_credential(
+        user_id=user.id,
+        household_id=str(hid),
+        source="gmail",
+        encrypted_access_token=encrypt_key("old-expired-token"),
+        encrypted_refresh_token=encrypt_key("refresh-token"),
+        expires_at=t_initial,
+        account_email=f"user_{suffix}@gmail.com",
+    )
+
+    db_cred = await ingress_repo.get_oauth_credential(household_id=hid, source="gmail")
+    assert db_cred is not None
+    cred_id = db_cred.id
+
+    # 1. Ingress updates with new token expiring at T1 (now + 1 hour)
+    t1 = datetime.now(timezone.utc) + timedelta(hours=1)
+    new_token_ingress = f"ingress-refreshed-token-{suffix}"
+    enc_access_ingress = encrypt_key(new_token_ingress)
+
+    await ingress_repo.update_oauth_credential(
+        credential_id=cred_id,
+        encrypted_access_token=enc_access_ingress,
+        expires_at=t1,
+    )
+
+    # Verify ciphertext in DB
+    cred_after_ingress = await ingress_repo.get_oauth_credential(household_id=hid, source="gmail")
+    assert cred_after_ingress is not None
+    assert cred_after_ingress.encrypted_access_token != new_token_ingress  # Encrypted, not plaintext
+    assert decrypt_key(cred_after_ingress.encrypted_access_token) == new_token_ingress
+
+    # 2. Daemon concurrently refreshes token with newer expiry T2 (now + 2 hours)
+    t2 = datetime.now(timezone.utc) + timedelta(hours=2)
+    token_daemon_newer = f"daemon-refreshed-token-{suffix}"
+    enc_access_daemon = encrypt_key(token_daemon_newer)
+
+    await backend_repo.update_oauth_credential(
+        cred_id=cred_id,
+        encrypted_access_token=enc_access_daemon,
+        expires_at=t2,
+        is_valid=True,
+    )
+
+    # Verify daemon's update is in DB
+    cred_after_daemon = await ingress_repo.get_oauth_credential(household_id=hid, source="gmail")
+    assert decrypt_key(cred_after_daemon.encrypted_access_token) == token_daemon_newer
+
+    # 3. Ingress worker with stale/older refresh (expiry T1) tries to update DB:
+    # Must NOT clobber daemon's newer token because T1 < T2
+    stale_ingress_token = f"stale-ingress-token-{suffix}"
+    await ingress_repo.update_oauth_credential(
+        credential_id=cred_id,
+        encrypted_access_token=encrypt_key(stale_ingress_token),
+        expires_at=t1,  # older than T2
+    )
+
+    # Verify DB still holds daemon's newer token and expiry T2 (NOT clobbered!)
+    cred_final = await ingress_repo.get_oauth_credential(household_id=hid, source="gmail")
+    assert cred_final is not None
+    assert decrypt_key(cred_final.encrypted_access_token) == token_daemon_newer
+    assert cred_final.expires_at == cred_after_daemon.expires_at
+
