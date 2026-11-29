@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import logging
 import os
 from typing import Any
@@ -160,6 +160,20 @@ class GmailClient(EmailClient):
 
         if is_expired:
             logger.info("Credentials expired for household=%s, refreshing token...", self.household_id)
+            if self.repo is not None and self.household_id is not None:
+                try:
+                    latest_cred = await self.repo.get_oauth_credential(household_id=self.household_id, source="gmail")
+                    if latest_cred and isinstance(getattr(latest_cred, "expires_at", None), datetime):
+                        now = datetime.now(timezone.utc)
+                        if latest_cred.expires_at > now + timedelta(minutes=1):
+                            from app.core.crypto import decrypt_key
+                            self._credentials.token = decrypt_key(latest_cred.encrypted_access_token)
+                            self._credentials.expiry = latest_cred.expires_at
+                            logger.info("Household=%s: DB token was already refreshed concurrently by daemon, reusing", self.household_id)
+                            return
+                except Exception:
+                    pass
+
             from google.auth.transport.requests import Request
             await asyncio.to_thread(self._credentials.refresh, Request())
 
