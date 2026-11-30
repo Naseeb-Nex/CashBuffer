@@ -4,7 +4,6 @@ import { useState } from "react";
 import {
   formatCurrency,
   formatDate,
-  validateTransactionInput,
 } from "@/features/transactions/domain/transaction.service";
 import { TRANSACTION_STATUS_OPTIONS } from "@/features/transactions/domain/referentials/transaction.referentials";
 import { useTransactions } from "@/features/transactions/infrastructure/hooks/useTransactions";
@@ -20,43 +19,7 @@ export default function DashboardPage() {
     loading,
     error,
     refresh,
-    createTransaction,
   } = useTransactions();
-
-  const [vendorInput, setVendorInput] = useState("");
-  const [amountInput, setAmountInput] = useState("");
-  const [isInflowInput, setIsInflowInput] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-
-  const handleAddTransaction = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const amountNum = parseFloat(amountInput);
-    const err = validateTransactionInput(amountNum, vendorInput);
-    if (err) {
-      setFormError(err);
-      return;
-    }
-
-    setFormError(null);
-    setSubmitting(true);
-    try {
-      await createTransaction({
-        amount: amountNum,
-        vendorRaw: vendorInput.trim(),
-        isInflow: isInflowInput,
-        currency: "INR",
-        autoCategorize: true,
-      });
-      setVendorInput("");
-      setAmountInput("");
-      setIsInflowInput(false);
-    } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : "Failed to create transaction");
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   return (
     <div>
@@ -107,59 +70,6 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
-      </section>
-
-      {/* Quick Ingest Form */}
-      <section className="card" style={{ marginBottom: "var(--space-xl)" }} aria-labelledby="add-tx-heading">
-        <h2 id="add-tx-heading" style={{ fontSize: "var(--font-heading-sm-size)", fontWeight: 500, letterSpacing: "-0.44px", marginBottom: "var(--space-md)", color: "var(--ink)" }}>
-          Quick Direct Ingestion
-        </h2>
-        {formError && (
-          <div role="alert" style={{ color: "#ef4444", fontSize: "var(--font-caption-size)", marginBottom: "var(--space-sm)", opacity: 0.95 }}>
-            {formError}
-          </div>
-        )}
-        <form onSubmit={handleAddTransaction} style={{ display: "flex", gap: "var(--space-md)", flexWrap: "wrap", alignItems: "flex-end" }}>
-          <div className="form-group" style={{ flex: "2", minWidth: "200px", marginBottom: 0 }}>
-            <label htmlFor="tx-vendor" className="form-label">Vendor / Narration</label>
-            <input
-              id="tx-vendor"
-              type="text"
-              placeholder="e.g. Swiggy, Netflix, Salary"
-              className="form-input"
-              value={vendorInput}
-              onChange={(e) => setVendorInput(e.target.value)}
-              required
-            />
-          </div>
-          <div className="form-group" style={{ flex: "1", minWidth: "130px", marginBottom: 0 }}>
-            <label htmlFor="tx-amount" className="form-label">Amount (INR)</label>
-            <input
-              id="tx-amount"
-              type="number"
-              step="0.01"
-              min="0.01"
-              placeholder="0.00"
-              className="form-input"
-              value={amountInput}
-              onChange={(e) => setAmountInput(e.target.value)}
-              required
-            />
-          </div>
-          <div className="form-group" style={{ marginBottom: 0, justifyContent: "center" }}>
-            <label className="form-label" style={{ display: "flex", alignItems: "center", gap: "var(--space-xs)", cursor: "pointer", height: "42px" }}>
-              <input
-                type="checkbox"
-                checked={isInflowInput}
-                onChange={(e) => setIsInflowInput(e.target.checked)}
-              />
-              <span>Inflow (Income)</span>
-            </label>
-          </div>
-          <button type="submit" disabled={submitting} className="btn btn-primary btn-sm" style={{ height: "42px" }}>
-            {submitting ? "Ingesting..." : "Record Transaction"}
-          </button>
-        </form>
       </section>
 
       {/* Filter Bar */}
