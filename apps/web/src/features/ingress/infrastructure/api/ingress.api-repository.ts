@@ -1,5 +1,8 @@
 import { HttpClient, defaultHttpClient } from "@/shared/infrastructure/http-client";
 import {
+  GmailAuthorizeResult,
+  GmailDisconnectResult,
+  GmailStatus,
   IngressConfig,
   IngressStatus,
   IngressTriggerResult,
@@ -7,10 +10,16 @@ import {
 } from "../../domain/ingress.model";
 import { IngressRepository } from "../../domain/ingress.repository";
 import {
+  BackendGmailAuthorizeDto,
+  BackendGmailDisconnectDto,
+  BackendGmailStatusDto,
   BackendIngressConfigDto,
   BackendIngressStatusDto,
   BackendIngressTriggerDto,
   toBackendUpdateIngressPayload,
+  toDomainGmailAuthorizeResult,
+  toDomainGmailDisconnectResult,
+  toDomainGmailStatus,
   toDomainIngressConfig,
   toDomainIngressStatus,
   toDomainIngressTriggerResult,
@@ -50,6 +59,28 @@ export class ApiIngressRepository implements IngressRepository {
     });
     return toDomainIngressStatus(data);
   }
+
+  async getGmailStatus(token?: string): Promise<GmailStatus> {
+    const data = await this.http.get<BackendGmailStatusDto>("/ingress/gmail/status", {
+      token,
+    });
+    return toDomainGmailStatus(data);
+  }
+
+  async authorizeGmail(token?: string): Promise<GmailAuthorizeResult> {
+    const data = await this.http.get<BackendGmailAuthorizeDto>("/ingress/gmail/authorize", {
+      token,
+    });
+    return toDomainGmailAuthorizeResult(data);
+  }
+
+  async disconnectGmail(token?: string): Promise<GmailDisconnectResult> {
+    const data = await this.http.post<BackendGmailDisconnectDto>("/ingress/gmail/disconnect", null, {
+      token,
+    });
+    return toDomainGmailDisconnectResult(data);
+  }
 }
 
 export const defaultIngressRepository = new ApiIngressRepository();
+

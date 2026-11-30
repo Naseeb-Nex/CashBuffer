@@ -10,4 +10,8 @@ export interface IngressRepository {
   updateConfig(input: UpdateIngressConfigInput, token?: string): Promise<IngressConfig>;
   triggerSync(provider?: string, token?: string): Promise<IngressTriggerResult>;
   getStatus(provider?: string, token?: string): Promise<IngressStatus>;
+  getGmailStatus(token?: string): Promise<GmailStatus>;
+  authorizeGmail(token?: string): Promise<GmailAuthorizeResult>;
+  disconnectGmail(token?: string): Promise<GmailDisconnectResult>;
 }
+
