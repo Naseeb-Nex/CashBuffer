@@ -5,6 +5,7 @@ import httpx
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel
 
 from app.core.config import settings
 from app.infrastructure.persistence.deps import get_repository
@@ -164,6 +165,43 @@ async def get_current_user(
 
     return str(token)
 
+class SyncUserPayload(BaseModel):
+    idp_user_id: str | None = None
+    email: str | None = None
+
+@router.post("/sync", summary="Synchronize authenticated user profile")
+async def sync_user(
+    payload: SyncUserPayload | None = None,
+    user_id: str = Depends(get_current_user),
+    repo: NativeRepository = Depends(get_repository),
+):
+    if payload and payload.idp_user_id and payload.idp_user_id.strip() != user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Cannot sync profile for a different identity",
+        )
+
+    email = payload.email.strip().lower() if payload and payload.email else None
+    try:
+        user = await repo.get_or_create_user(idp_user_id=user_id, email=email)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(e),
+        )
+
+    return {
+        "status": "synchronized",
+        "user": {
+            "id": user.id,
+            "idp_user_id": user.idp_user_id,
+            "email": user.email,
+            "telegram_chat_id": user.telegram_chat_id,
+            "created_at": user.created_at,
+            "updated_at": user.updated_at,
+        },
+    }
+
 @router.get("/me", summary="Get current user profile")
 async def get_me(
     user_id: str = Depends(get_current_user),
@@ -176,6 +214,7 @@ async def get_me(
         "email": user.email,
         "telegram_chat_id": user.telegram_chat_id,
         "created_at": user.created_at,
+        "updated_at": user.updated_at,
     }
 
 @router.post("/link-telegram", summary="Link telegram chat ID to user")
