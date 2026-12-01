@@ -13,7 +13,7 @@ import {
 import { IngressIntervalMinutes } from "@/features/ingress/domain/ingress.model";
 import { useIngress } from "@/features/ingress/infrastructure/hooks/useIngress";
 import { validateTransactionInput } from "@/features/transactions/domain/transaction.service";
-import { defaultTransactionRepository } from "@/features/transactions/infrastructure/api/transaction.api-repository";
+import { useTransactions } from "@/features/transactions/infrastructure/hooks/useTransactions";
 
 export default function SettingsPage() {
   const {
@@ -27,6 +27,7 @@ export default function SettingsPage() {
     updateConfig,
     triggerSync,
   } = useIngress();
+  const { createTransaction } = useTransactions();
 
   const [savingSchedule, setSavingSchedule] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -74,7 +75,7 @@ export default function SettingsPage() {
     setIngestError(null);
     setSubmittingIngest(true);
     try {
-      await defaultTransactionRepository.createDirect({
+      await createTransaction({
         amount: amountNum,
         vendorRaw: vendorInput.trim(),
         isInflow: isInflowInput,
