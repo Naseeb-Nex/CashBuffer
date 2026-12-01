@@ -1,19 +1,25 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
-import os
 import hashlib
+
 from cryptography.fernet import Fernet
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5432/cashbuffer"
     TELEGRAM_BOT_TOKEN: str = ""
-    ENCRYPTION_KEY: str = ""
+    # Used for encrypting BYO-LLM API keys at rest. (Requires a 32-byte url-safe base64-encoded bytes string)
+    ENCRYPTION_KEY: str = ""  # required, no default: generate with Fernet.generate_key()
+    # Local & MCP JWT Secret for self-hosted mode
     LOCAL_JWT_SECRET: str = ""
+    # Allowed CORS Origins (comma-separated, e.g. "https://cashbuffer.example.com,http://localhost:3000")
     ALLOWED_ORIGINS: str = ""
+    # Kinde Configurations
     KINDE_DOMAIN: str = ""
     KINDE_CLIENT_ID: str = ""
     KINDE_CLIENT_SECRET: str = ""
     KINDE_CALLBACK_URL: str = "http://localhost:8000/callback"
     KINDE_AUDIENCE: str = ""
+    # Google OAuth Configurations
     GOOGLE_CLIENT_ID: str = ""
     GOOGLE_CLIENT_SECRET: str = ""
     GOOGLE_REDIRECT_URI: str = "http://localhost:8000/api/v1/ingress/gmail/callback"
@@ -22,16 +28,22 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-def validate_settings(settings: Settings):
-    if not settings.ENCRYPTION_KEY:
-        raise ValueError("ENCRYPTION_KEY must be set.")
-    # Hash of compromised key: "REMOVED_KEY"
-    if hashlib.sha256(settings.ENCRYPTION_KEY.encode()).hexdigest() == "REMOVED_KEY":
-        raise ValueError("CRITICAL: Default compromised ENCRYPTION_KEY detected. Set a new unique key.")
+
+# sha256 of the formerly committed default key (public in git history): never accept it again.
+_COMPROMISED_KEY_SHA256 = "REMOVED_KEY"
+
+
+def validate_settings(s: Settings) -> None:
+    """Fail fast at startup on a missing/compromised/invalid ENCRYPTION_KEY (never prints the value)."""
+    key = s.ENCRYPTION_KEY
+    if not key:
+        raise RuntimeError("ENCRYPTION_KEY is not set. Generate one: python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\"")
+    if hashlib.sha256(key.encode()).hexdigest() == _COMPROMISED_KEY_SHA256:
+        raise RuntimeError("ENCRYPTION_KEY is the old publicly committed default and is compromised. Set a new unique key.")
     try:
-        Fernet(settings.ENCRYPTION_KEY.encode())
+        Fernet(key.encode())
     except Exception:
-        raise ValueError("ENCRYPTION_KEY must be a valid Fernet key.")
+        raise RuntimeError("ENCRYPTION_KEY is not a valid Fernet key (32 url-safe base64 bytes).") from None
+
 
 settings = Settings()
-# Don't validate here to avoid import issues in tests, only in main.py

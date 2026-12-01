@@ -16,8 +16,9 @@ from app.api.rules import router as rules_router
 from app.api.telegram import router as telegram_router
 from app.api.transactions import router as transactions_router
 from app.core.config import settings, validate_settings
-validate_settings(settings)
 from app.infrastructure.persistence.db_pool import close_db_pool, get_db_pool
+
+validate_settings(settings)  # fail fast on a bad ENCRYPTION_KEY
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("cashbuffer")
