@@ -428,7 +428,7 @@ class NativeRepository:
                 await cur.execute(
                     "SELECT id, user_id, household_id, amount, currency, is_inflow, record_date, "
                     "vendor_raw, tx_hash, dedupe_hash, category_id, status, raw_source, raw_email_id, "
-                    "email_url, created_at FROM transactions WHERE user_id = %s AND id = %s;",
+                    "email_url, created_at, vendor_key, category_source, rule_id, review_reason FROM transactions WHERE user_id = %s AND id = %s;",
                     (user_id, tx_id),
                 )
                 row = await cur.fetchone()
@@ -452,7 +452,7 @@ class NativeRepository:
         query = [
             "SELECT id, user_id, household_id, amount, currency, is_inflow, record_date, "
             "vendor_raw, tx_hash, dedupe_hash, category_id, status, raw_source, raw_email_id, "
-            "email_url, created_at FROM transactions WHERE user_id = %s"
+            "email_url, created_at, vendor_key, category_source, rule_id, review_reason FROM transactions WHERE user_id = %s"
         ]
         params: list[Any] = [user_id]
 

@@ -14,7 +14,10 @@ Deviations from `phase2-plan.md` section (g) are listed at the end. Everything n
   "vendor_key": "zomato",               // null when not computed or unusable
   "category_source": "rule",            // rule | manual | null
   "rule_id": 12,                        // null when manual or none
-  "review_reason": null }               // new_vendor | no_vendor | first_credit | conflict | null
+  "review_reason": null,                // new_vendor | no_vendor | first_credit | conflict | null
+  "email_url": "https://mail.google.com/mail/u/0/#all/abc123",   // Gmail link, null for manual rows
+  "source": "gmail_axis",               // stored raw_source
+  "sender": null }                      // null until the sender registry (PR #33) lands; UI shows source / "Bank alert"
 
 // Category
 { "id": 7, "user_id": "uuid", "name": "Dining Out", "kind": "spend",   // spend | income | transfer | invest (only spend counts as spending)
@@ -31,7 +34,7 @@ Deviations from `phase2-plan.md` section (g) are listed at the end. Everything n
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| GET | `/categories?include_archived=false` | - | `[Category]` (default categories are still created lazily for a new user) |
+| GET | `/categories?include_archived=false` | - | `[Category]` (default categories are created lazily; every household always has at least one non-archived `kind: "transfer"` category named "Transfers & Card Payments" for "Not spending", and the default "Salary & Income" / "Investments" get kinds income / invest) |
 | POST | `/categories` | `{"name":"Fuel","kind":"spend","parent_id":null}` (`kind` optional, default `spend`) | `Category` (409 if the name exists in the household, case-insensitive) |
 | PATCH | `/categories/{id}` | `{"name"?:"..","kind"?:"..","is_archived"?:true}` | `Category` |
 | DELETE | `/categories/{id}?reassign_to=<id>` | - | `{"status":"success","deleted_id":7,"reassigned":14}`; if the category has transactions or rules and no `reassign_to` is given: 409 `{"detail":"Category in use; pass reassign_to"}` |
@@ -92,3 +95,7 @@ Deviations from `phase2-plan.md` section (g) are listed at the end. Everything n
 5. `/categories` list items also carry `user_id` (legacy).
 6. `POST /review/undo` returns 409 when the batch was already undone; the plan's 10-minute undo window is **not enforced server-side** (UI can hide the button).
 7. Undo restores transactions and removes a rule created by that batch; a rule that already existed and was only re-pointed is not restored.
+
+8. Transaction objects also carry `email_url`, `source`, `sender` (null) everywhere (UI request).
+9. `POST /review/{id}/resolve`: `batch_id` is always a string (never null). `POST /rules` still returns null when nothing pending was updated.
+10. `GET /categories` guarantees a transfer-kind category even before the (unapproved) full category seed exists.
