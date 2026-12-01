@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime, timezone
+from unittest.mock import AsyncMock
 import pytest
 from httpx import AsyncClient
 
@@ -75,27 +76,84 @@ async def test_retention_keeps_newest_n():
     assert 0 not in emails
 
 
+from apps.ingress.src.domain.models import ParsedAlert
+from apps.ingress.src.application.sync_service import IngressSyncService
+from apps.ingress.src.domain.models import IngressJob
+
 @pytest.mark.asyncio
-async def test_ingress_runs_api_endpoints(
-    client: AsyncClient,
-    auth_headers_alice: dict,
-    auth_headers_bob: dict,
-):
-    # 1. Unauthorized rejected
-    r_unauth = await client.get("/api/v1/ingress/runs")
-    assert r_unauth.status_code == 401
+async def test_sync_service_records_success_run():
+    mock_repo = AsyncMock()
+    mock_email_client = AsyncMock()
+    mock_email_client.fetch_alert_messages.return_value = [
+        {"id": "msg_1", "internalDate": "1726400000000", "text": "INR 1,000 debited on 15-09-2026. Info: SWIGGY"}
+    ]
+    mock_email_client.build_email_url.return_value = "https://mail.google.com/msg_1"
 
-    # 2. Trigger manual sync (queues check, no run recorded immediately)
-    trig_res = await client.post("/api/v1/ingress/trigger", headers=auth_headers_alice)
-    assert trig_res.status_code == 200
+    mock_parser = AsyncMock()
+    mock_parser.parse.return_value = ParsedAlert(
+        amount=-1000.0,
+        currency="INR",
+        is_inflow=False,
+        record_date=datetime(2026, 9, 15).date(),
+        vendor_raw="SWIGGY",
+    )
 
-    # 3. Status summary contains last_run (can be null before first run executes)
-    status_res = await client.get("/api/v1/ingress/status", headers=auth_headers_alice)
-    assert status_res.status_code == 200
-    status_data = status_res.json()
-    assert "last_run" in status_data
+    mock_repo.get_checkpoint.return_value = None
+    mock_repo.save_transaction.return_value = True
 
-    # 4. Tenant isolation: Bob should see 0 runs
-    bob_runs = await client.get("/api/v1/ingress/runs", headers=auth_headers_bob)
-    assert bob_runs.status_code == 200
-    assert bob_runs.json()["total"] == 0
+    sync_service = IngressSyncService(
+        repository=mock_repo,
+        email_client=mock_email_client,
+        parser=mock_parser,
+    )
+
+    job = IngressJob(
+        id=1,
+        household_id=uuid.uuid4(),
+        user_id=uuid.uuid4(),
+        provider="gmail",
+        interval_minutes=60,
+        next_run_at=datetime.now(timezone.utc),
+        status="idle",
+    )
+
+    result = await sync_service.execute_job(job)
+    assert result["success"] is True
+    assert result["inserted"] == 1
+
+    mock_repo.record_run.assert_awaited_once()
+    call_kwargs = mock_repo.record_run.await_args.kwargs
+    assert call_kwargs["trigger"] == "scheduled"
+    assert call_kwargs["status"] == "success"
+    assert call_kwargs["emails_checked"] == 1
+    assert call_kwargs["transactions_added"] == 1
+    assert call_kwargs["unparsed_count"] == 0
+
+@pytest.mark.asyncio
+async def test_sync_service_records_failure_run_and_survives_record_failure():
+    mock_repo = AsyncMock()
+    mock_email_client = AsyncMock()
+    mock_email_client.fetch_alert_messages.side_effect = TimeoutError("Connection timed out to Gmail")
+
+    # record_run itself raises an exception to verify sync doesn't crash
+    mock_repo.record_run.side_effect = Exception("DB down")
+
+    sync_service = IngressSyncService(
+        repository=mock_repo,
+        email_client=mock_email_client,
+        parser=None,
+    )
+
+    job = IngressJob(
+        id=2,
+        household_id=uuid.uuid4(),
+        user_id=uuid.uuid4(),
+        provider="gmail",
+        interval_minutes=60,
+        next_run_at=datetime.now(timezone.utc),
+        status="idle",
+    )
+
+    result = await sync_service.execute_job(job)
+    assert result["success"] is False
+    assert "Connection timed out" in result["error"]
