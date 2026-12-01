@@ -159,5 +159,5 @@ async def test_ingress_sync_service_lifecycle():
     # Verify calls
     assert mock_repo.save_transaction.await_count == 1
     assert mock_repo.quarantine_email.await_count == 1
-    assert mock_repo.update_checkpoint.await_count == 1
+    assert mock_repo.update_checkpoint.await_count == 2
     assert mock_repo.mark_job_status.await_count == 1

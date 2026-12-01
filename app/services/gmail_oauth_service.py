@@ -88,12 +88,14 @@ class GmailOAuthService:
         last_synced_at = None
         interval_minutes = 60
         is_enabled = False
+        last_error = None
 
         if config:
             if config.get("last_run_at"):
                 last_synced_at = config["last_run_at"].isoformat()
             interval_minutes = int(config.get("interval_minutes", 60))
             is_enabled = bool(config.get("is_enabled", False))
+            last_error = config.get("last_error")
 
         if not cred:
             return {
@@ -103,6 +105,7 @@ class GmailOAuthService:
                 "last_synced_at": last_synced_at,
                 "interval_minutes": interval_minutes,
                 "is_enabled": is_enabled,
+                "last_error": last_error,
             }
 
         if not cred.is_valid:
@@ -113,6 +116,7 @@ class GmailOAuthService:
                 "last_synced_at": last_synced_at,
                 "interval_minutes": interval_minutes,
                 "is_enabled": is_enabled,
+                "last_error": last_error,
             }
 
         return {
@@ -122,6 +126,7 @@ class GmailOAuthService:
             "last_synced_at": last_synced_at,
             "interval_minutes": interval_minutes,
             "is_enabled": is_enabled,
+            "last_error": last_error,
         }
 
     async def get_authorize_url(self, user_id: str, household_id: str) -> str:

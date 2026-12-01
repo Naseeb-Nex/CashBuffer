@@ -26,6 +26,7 @@ class GmailStatusResponse(BaseModel):
     last_synced_at: str | None = None
     interval_minutes: int = 60
     is_enabled: bool = False
+    last_error: str | None = None
 
 class GmailAuthorizeResponse(BaseModel):
     authorization_url: str

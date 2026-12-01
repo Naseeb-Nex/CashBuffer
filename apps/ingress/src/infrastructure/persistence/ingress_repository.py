@@ -26,7 +26,7 @@ class NativeIngressRepository(IngressRepository):
 
     async def fetch_due_jobs(self) -> list[IngressJob]:
         query = """
-            SELECT id, household_id, user_id, provider, interval_minutes, next_run_at, status
+            SELECT id, household_id, user_id, provider, interval_minutes, next_run_at, status, manual_requested_at, COALESCE(backfill_window_days, 30) AS backfill_window_days
             FROM ingress_configs
             WHERE is_enabled = TRUE
               AND next_run_at <= CURRENT_TIMESTAMP
@@ -48,6 +48,8 @@ class NativeIngressRepository(IngressRepository):
                             interval_minutes=int(r["interval_minutes"]),
                             next_run_at=r["next_run_at"],
                             status=r["status"],
+                            manual_requested_at=r.get("manual_requested_at"),
+                            backfill_window_days=int(r.get("backfill_window_days", 30)),
                         )
                     )
                 return jobs
@@ -73,28 +75,35 @@ class NativeIngressRepository(IngressRepository):
             ON CONFLICT (dedupe_hash) DO NOTHING
             RETURNING id;
         """
-        async with self.pool.connection() as conn:
-            async with conn.cursor(row_factory=dict_row) as cur:
-                await cur.execute(
-                    insert_sql,
-                    (
-                        user_id,
-                        household_id,
-                        alert.amount,
-                        alert.currency,
-                        alert.is_inflow,
-                        alert.record_date,
-                        alert.vendor_raw,
-                        dedupe_hash,  # tx_hash
-                        dedupe_hash,  # dedupe_hash
-                        alert.status,
-                        alert.raw_source,
-                        alert.raw_email_id,
-                        alert.email_url,
-                    ),
-                )
-                row = await cur.fetchone()
-                return row is not None
+        try:
+            async with self.pool.connection() as conn:
+                async with conn.cursor(row_factory=dict_row) as cur:
+                    await cur.execute(
+                        insert_sql,
+                        (
+                            user_id,
+                            household_id,
+                            alert.amount,
+                            alert.currency,
+                            alert.is_inflow,
+                            alert.record_date,
+                            alert.vendor_raw,
+                            dedupe_hash,  # tx_hash
+                            dedupe_hash,  # dedupe_hash
+                            alert.status,
+                            alert.raw_source,
+                            alert.raw_email_id,
+                            alert.email_url,
+                        ),
+                    )
+                    row = await cur.fetchone()
+                    return row is not None
+        except Exception as e:
+            err_str = str(e).lower()
+            if "unique constraint" in err_str or "duplicate key" in err_str or "violates unique constraint" in err_str:
+                logger.info("Duplicate transaction skipped via exception handler: household=%s, email_id=%s", household_id, alert.raw_email_id)
+                return False
+            raise e
 
     async def quarantine_email(
         self,
@@ -102,21 +111,32 @@ class NativeIngressRepository(IngressRepository):
         user_id: uuid.UUID,
         raw_email_id: str | None,
         email_url: str | None,
-        email_text: str,
+        email_text: str | None,
         error_reason: str,
-    ) -> None:
-        query = """
+    ) -> bool:
+        insert_sql = """
             INSERT INTO quarantined_emails (
                 household_id, user_id, raw_email_id, email_url, email_text, error_reason, created_at
             )
-            VALUES (%s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP);
+            VALUES (%s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
+            ON CONFLICT DO NOTHING
+            RETURNING id;
         """
-        async with self.pool.connection() as conn:
-            async with conn.cursor() as cur:
-                await cur.execute(
-                    query,
-                    (household_id, user_id, raw_email_id, email_url, email_text, error_reason),
-                )
+        try:
+            async with self.pool.connection() as conn:
+                async with conn.cursor(row_factory=dict_row) as cur:
+                    await cur.execute(
+                        insert_sql,
+                        (household_id, user_id, raw_email_id, email_url, None, error_reason),
+                    )
+                    row = await cur.fetchone()
+                    return row is not None
+        except Exception as e:
+            err_str = str(e).lower()
+            if "unique constraint" in err_str or "duplicate key" in err_str or "violates unique constraint" in err_str:
+                logger.info("Duplicate quarantined email skipped: household=%s, email_id=%s", household_id, raw_email_id)
+                return False
+            raise e
 
     async def get_checkpoint(self, household_id: uuid.UUID) -> SyncCheckpoint | None:
         query = """
@@ -161,6 +181,61 @@ class NativeIngressRepository(IngressRepository):
                     (household_id, last_email_internal_date, increment_processed),
                 )
 
+    async def record_run(
+        self,
+        household_id: uuid.UUID,
+        trigger: str,
+        started_at: datetime,
+        finished_at: datetime,
+        status: str,
+        emails_checked: int = 0,
+        transactions_added: int = 0,
+        unparsed_count: int = 0,
+        error_kind: str | None = None,
+        error_message: str | None = None,
+    ) -> None:
+        query = """
+            INSERT INTO ingress_runs (
+                id, household_id, trigger, started_at, finished_at,
+                status, emails_checked, transactions_added, unparsed_count,
+                error_kind, error_message
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
+        """
+        async with self.pool.connection() as conn:
+            async with conn.cursor() as cur:
+                await cur.execute(
+                    query,
+                    (
+                        uuid.uuid4(),
+                        household_id,
+                        trigger,
+                        started_at,
+                        finished_at,
+                        status,
+                        emails_checked,
+                        transactions_added,
+                        unparsed_count,
+                        error_kind,
+                        error_message,
+                    ),
+                )
+
+        # Retention: delete runs beyond newest 200
+        delete_query = """
+            DELETE FROM ingress_runs
+            WHERE household_id = %s
+              AND id NOT IN (
+                  SELECT id FROM ingress_runs
+                  WHERE household_id = %s
+                  ORDER BY started_at DESC
+                  LIMIT 200
+              );
+        """
+        async with self.pool.connection() as conn:
+            async with conn.cursor() as cur:
+                await cur.execute(delete_query, (household_id, household_id))
+
     async def mark_job_status(
         self,
         job_id: uuid.UUID,
@@ -173,7 +248,8 @@ class NativeIngressRepository(IngressRepository):
             SET status = %s,
                 last_run_at = CURRENT_TIMESTAMP,
                 next_run_at = CURRENT_TIMESTAMP + (%s || ' minutes')::interval,
-                last_error = %s
+                last_error = %s,
+                manual_requested_at = NULL
             WHERE id = %s;
         """
         async with self.pool.connection() as conn:
