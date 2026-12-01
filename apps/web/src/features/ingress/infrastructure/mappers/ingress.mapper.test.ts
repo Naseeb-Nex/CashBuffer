@@ -1,11 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import type {
+  BackendGmailAuthorizeDto,
+  BackendGmailDisconnectDto,
+  BackendGmailStatusDto,
+} from "./ingress.mapper.ts";
 import {
   toBackendUpdateIngressPayload,
+  toDomainGmailAuthorizeResult,
+  toDomainGmailDisconnectResult,
+  toDomainGmailStatus,
   toDomainIngressConfig,
   toDomainIngressStatus,
   toDomainIngressTriggerResult,
 } from "./ingress.mapper.ts";
+
+
 
 test("ingress.mapper: maps backend ingress config DTO to domain model", () => {
   const dto = {
@@ -81,3 +91,51 @@ test("ingress.mapper: converts update inputs to snake_case payload", () => {
   assert.equal(payload.is_enabled, false);
   assert.equal(payload.provider, "gmail");
 });
+
+test("ingress.mapper: maps backend gmail status, authorize and disconnect dtos", () => {
+  const connectedDto = {
+    connected: true,
+    status: "connected",
+    account_email: "test@example.com",
+    last_synced_at: "2026-11-20T00:00:00Z",
+    interval_minutes: 60,
+    is_enabled: true,
+  };
+  const connected = toDomainGmailStatus(connectedDto);
+  assert.equal(connected.connected, true);
+  assert.equal(connected.status, "connected");
+  assert.equal(connected.accountEmail, "test@example.com");
+
+  const reconnectDto = {
+    connected: false,
+    status: "needs_reconnect",
+    account_email: "reconnect@example.com",
+    last_synced_at: null,
+    interval_minutes: 30,
+    is_enabled: false,
+  };
+  const reconnect = toDomainGmailStatus(reconnectDto);
+  assert.equal(reconnect.connected, false);
+  assert.equal(reconnect.status, "needs_reconnect");
+  assert.equal(reconnect.accountEmail, "reconnect@example.com");
+
+  const notConnectedDto = {
+    connected: false,
+    status: "not_connected",
+  };
+  const notConnected = toDomainGmailStatus(notConnectedDto);
+  assert.equal(notConnected.connected, false);
+  assert.equal(notConnected.status, "not_connected");
+  assert.equal(notConnected.accountEmail, null);
+
+  const authDto = { authorization_url: "https://accounts.google.com/o/oauth2/v2/auth?param=1" };
+  const auth = toDomainGmailAuthorizeResult(authDto);
+  assert.equal(auth.authorizationUrl, "https://accounts.google.com/o/oauth2/v2/auth?param=1");
+
+  const disconnectDto = { success: true, message: "Disconnected" };
+  const disconnect = toDomainGmailDisconnectResult(disconnectDto);
+  assert.equal(disconnect.success, true);
+  assert.equal(disconnect.message, "Disconnected");
+});
+
+

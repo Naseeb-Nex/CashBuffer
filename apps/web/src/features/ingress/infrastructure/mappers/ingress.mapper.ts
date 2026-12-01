@@ -1,4 +1,8 @@
 import type {
+  GmailAuthorizeResult,
+  GmailConnectionStatusType,
+  GmailDisconnectResult,
+  GmailStatus,
   IngressConfig,
   IngressIntervalMinutes,
   IngressStatus,
@@ -40,6 +44,24 @@ export interface BackendIngressTriggerDto {
   next_run_at: string;
   status: string;
   config: BackendIngressConfigDto;
+}
+
+export interface BackendGmailStatusDto {
+  connected: boolean;
+  status: string;
+  account_email?: string | null;
+  last_synced_at?: string | null;
+  interval_minutes?: number;
+  is_enabled?: boolean;
+}
+
+export interface BackendGmailAuthorizeDto {
+  authorization_url: string;
+}
+
+export interface BackendGmailDisconnectDto {
+  success: boolean;
+  message: string;
 }
 
 export function toDomainIngressConfig(dto: BackendIngressConfigDto): IngressConfig {
@@ -84,7 +106,39 @@ export function toDomainIngressTriggerResult(dto: BackendIngressTriggerDto): Ing
   };
 }
 
+export function toDomainGmailStatus(dto: BackendGmailStatusDto): GmailStatus {
+  let mappedStatus: GmailConnectionStatusType = "not_connected";
+  if (dto.status === "connected") {
+    mappedStatus = "connected";
+  } else if (dto.status === "needs_reconnect") {
+    mappedStatus = "needs_reconnect";
+  }
+
+  return {
+    connected: Boolean(dto.connected),
+    status: mappedStatus,
+    accountEmail: dto.account_email ?? null,
+    lastSyncedAt: dto.last_synced_at ?? null,
+    intervalMinutes: typeof dto.interval_minutes === "number" ? dto.interval_minutes : 60,
+    isEnabled: Boolean(dto.is_enabled),
+  };
+}
+
+export function toDomainGmailAuthorizeResult(dto: BackendGmailAuthorizeDto): GmailAuthorizeResult {
+  return {
+    authorizationUrl: dto.authorization_url,
+  };
+}
+
+export function toDomainGmailDisconnectResult(dto: BackendGmailDisconnectDto): GmailDisconnectResult {
+  return {
+    success: Boolean(dto.success),
+    message: dto.message || "Gmail account disconnected",
+  };
+}
+
 export function toBackendUpdateIngressPayload(input: UpdateIngressConfigInput): Record<string, unknown> {
+
   const payload: Record<string, unknown> = {
     provider: input.provider || "gmail",
   };
