@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS ingress_configs (
     next_run_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     status VARCHAR(50) NOT NULL DEFAULT 'idle',
     last_error TEXT,
+    manual_requested_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT uq_household_ingress UNIQUE (household_id, provider)
 );
@@ -244,13 +245,14 @@ class PsycopgIngressRepository:
                         """
                         INSERT INTO ingress_configs (
                             id, household_id, user_id, provider, is_enabled,
-                            interval_minutes, status, next_run_at, created_at
+                            interval_minutes, status, next_run_at, created_at, manual_requested_at
                         )
-                        VALUES (%s, %s, %s, %s, TRUE, 60, 'idle', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                        VALUES (%s, %s, %s, %s, TRUE, 60, 'idle', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
                         ON CONFLICT (household_id, provider) DO UPDATE
-                        SET next_run_at = CURRENT_TIMESTAMP
+                        SET next_run_at = CURRENT_TIMESTAMP,
+                            manual_requested_at = CURRENT_TIMESTAMP
                         RETURNING id, household_id, user_id, provider, is_enabled,
-                                  interval_minutes, last_run_at, next_run_at, status, last_error, created_at;
+                                  interval_minutes, last_run_at, next_run_at, status, last_error, created_at, manual_requested_at;
                         """,
                         (config_id, household_id, user_id, provider),
                     )
@@ -516,6 +518,7 @@ class InMemoryIngressRepository:
     ) -> dict[str, Any]:
         cfg = await self.get_or_create_config(household_id, user_id, provider)
         cfg["next_run_at"] = datetime.now(timezone.utc)
+        cfg["manual_requested_at"] = datetime.now(timezone.utc)
         self.configs[(household_id, provider)] = cfg
         return dict(cfg)
 

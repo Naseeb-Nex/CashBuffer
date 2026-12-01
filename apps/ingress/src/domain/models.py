@@ -19,6 +19,7 @@ class IngressJob:
     interval_minutes: int
     next_run_at: datetime
     status: str
+    manual_requested_at: datetime | None = None
 
 @dataclass
 class ParsedAlert:

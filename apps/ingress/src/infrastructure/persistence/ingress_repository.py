@@ -26,7 +26,7 @@ class NativeIngressRepository(IngressRepository):
 
     async def fetch_due_jobs(self) -> list[IngressJob]:
         query = """
-            SELECT id, household_id, user_id, provider, interval_minutes, next_run_at, status
+            SELECT id, household_id, user_id, provider, interval_minutes, next_run_at, status, manual_requested_at
             FROM ingress_configs
             WHERE is_enabled = TRUE
               AND next_run_at <= CURRENT_TIMESTAMP
@@ -48,6 +48,7 @@ class NativeIngressRepository(IngressRepository):
                             interval_minutes=int(r["interval_minutes"]),
                             next_run_at=r["next_run_at"],
                             status=r["status"],
+                            manual_requested_at=r.get("manual_requested_at"),
                         )
                     )
                 return jobs
@@ -228,7 +229,8 @@ class NativeIngressRepository(IngressRepository):
             SET status = %s,
                 last_run_at = CURRENT_TIMESTAMP,
                 next_run_at = CURRENT_TIMESTAMP + (%s || ' minutes')::interval,
-                last_error = %s
+                last_error = %s,
+                manual_requested_at = NULL
             WHERE id = %s;
         """
         async with self.pool.connection() as conn:
