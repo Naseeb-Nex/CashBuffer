@@ -145,3 +145,85 @@ async def test_no_email_body_persisted():
     assert "quarantined_emails" in sql_query
     # Ensure email_text parameter is None
     assert None in sql_params
+
+@pytest.mark.asyncio
+async def test_quarantine_idempotency_and_checkpoint():
+    """Quarantine twice = one row call-pattern, checkpoint advances after quarantine."""
+    mock_repo = AsyncMock()
+    hid = uuid.uuid4()
+    uid = uuid.uuid4()
+    job = IngressJob(
+        id=uuid.uuid4(),
+        household_id=hid,
+        user_id=uid,
+        provider="gmail",
+        interval_minutes=60,
+        next_run_at=datetime.now(timezone.utc),
+        status="idle",
+    )
+
+    mock_client = AsyncMock()
+    mock_client.fetch_alert_messages = AsyncMock(return_value=[
+        {
+            "id": "unrecognized_msg",
+            "internalDate": 1726400010000,
+            "text": "Unrecognized content",
+        }
+    ])
+    mock_client.build_email_url = MagicMock(return_value="http://mail/unrecognized_msg")
+
+    # First quarantine returns True (inserted), second returns False (conflict/skipped)
+    mock_repo.quarantine_email = AsyncMock(side_effect=[True, False])
+    mock_repo.update_checkpoint = AsyncMock()
+    mock_repo.mark_job_status = AsyncMock()
+
+    sync = IngressSyncService(repository=mock_repo, email_client=mock_client, parser=None)
+
+    # First run
+    await sync.execute_job(job)
+    # Second run
+    await sync.execute_job(job)
+
+    # Quarantine called twice
+    assert mock_repo.quarantine_email.await_count == 2
+    # Checkpoint advanced after both (even if duplicate quarantine)
+    assert mock_repo.update_checkpoint.await_count == 2
+
+@pytest.mark.asyncio
+async def test_auth_error_needs_reconnect_and_skip():
+    """Auth error (invalid_grant / 401) -> needs_reconnect with reason recorded in last_error, and later run skipped."""
+    mock_repo = AsyncMock()
+    hid = uuid.uuid4()
+    uid = uuid.uuid4()
+    job = IngressJob(
+        id=uuid.uuid4(),
+        household_id=hid,
+        user_id=uid,
+        provider="gmail",
+        interval_minutes=60,
+        next_run_at=datetime.now(timezone.utc),
+        status="idle",
+    )
+
+    mock_client = AsyncMock()
+    mock_client.fetch_alert_messages.side_effect = Exception("invalid_grant: Token has been revoked.")
+
+    sync = IngressSyncService(repository=mock_repo, email_client=mock_client, parser=None)
+    res = await sync.execute_job(job)
+
+    assert res["success"] is False
+    assert res["status"] == "needs_reconnect"
+    # Verify last_error recorded
+    mock_repo.mark_job_status.assert_awaited_once_with(
+        job_id=job.id,
+        status="needs_reconnect",
+        interval_minutes=60,
+        error="Gmail access revoked or expired. Reconnection required.",
+    )
+
+    # Later run skipped because status is needs_reconnect
+    job.status = "needs_reconnect"
+    res2 = await sync.execute_job(job)
+    assert res2["success"] is False
+    assert res2["skipped"] is True
+    assert res2["reason"] == "needs_reconnect"

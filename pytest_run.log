@@ -1,0 +1,159 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.4, pytest-9.1.1, pluggy-1.6.0
+rootdir: /Users/aiwithnex/orca/workspaces/CashBuffer/s3-impl
+configfile: pytest.ini
+testpaths: tests
+plugins: asyncio-1.4.0, langsmith-0.12.4, anyio-4.13.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collected 130 items
+
+tests/test_api_e2e.py .                                                  [  0%]
+tests/test_assistant.py ..                                               [  2%]
+tests/test_auth.py ..............                                        [ 13%]
+tests/test_byo_llm.py ...                                                [ 15%]
+tests/test_categorization.py ..                                          [ 16%]
+tests/test_email_parser.py .....                                         [ 20%]
+tests/test_export.py ....                                                [ 23%]
+tests/test_gmail_oauth.py .F.............                                [ 35%]
+tests/test_idempotency.py ..                                             [ 36%]
+tests/test_ingress_api.py ......                                         [ 41%]
+tests/test_ingress_microservice.py .....F                                [ 46%]
+tests/test_ingress_oauth.py ....................                         [ 61%]
+tests/test_mcp_server.py ..............                                  [ 72%]
+tests/test_multi_tenancy.py ..                                           [ 73%]
+tests/test_native_migrations.py ..................                       [ 87%]
+tests/test_oauth_daemon.py ...                                           [ 90%]
+tests/test_psycopg_ingress_repo.py .                                     [ 90%]
+tests/test_quarantine_queue.py .                                         [ 91%]
+tests/test_reliable_gmail_ingress.py ......                              [ 96%]
+tests/test_stats_aggregation.py .                                        [ 96%]
+tests/test_telegram_notifications.py ...                                 [ 99%]
+tests/test_telegram_unlink_api_e2e.py .                                  [100%]
+
+=================================== FAILURES ===================================
+_____________________ test_migration_007_idempotent_twice ______________________
+
+native_repo = <app.infrastructure.persistence.native_repository.NativeRepository object at 0x1178fda90>
+
+    @pytest.mark.asyncio
+    async def test_migration_007_idempotent_twice(native_repo: NativeRepository):
+        """Verify that migration 007 applies cleanly twice without error."""
+        import os
+        from app.db.native_migrations.runner import MigrationRunner
+    
+        migrations_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "migrations")
+        runner = MigrationRunner(db_url=settings.DATABASE_URL, migrations_dir=migrations_dir)
+    
+        # 1. First run / verify applied
+>       applied = runner.run_migrations()
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gmail_oauth.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+app/db/native_migrations/runner.py:183: in run_migrations
+    self.validate_checksums(applied, local_migrations)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <app.db.native_migrations.runner.MigrationRunner object at 0x1178fcfa0>
+applied = {'001': MigrationRecord(version='001', name='baseline_identity', checksum='5ef0f06b2c7c95edf32951c797ae9012ef22d5ba1a4...applied_at=datetime.datetime(2026, 12, 1, 15, 11, 55, 98061, tzinfo=datetime.timezone.utc), execution_time_ms=43), ...}
+local_files = [MigrationFile(version_num=1, version_str='001', name='baseline_identity', filename='001_baseline_identity.sql', path=...LTER COLUMN email_text DROP NOT NULL;\n', checksum='4cfb7d7da110c4e5b98361e94f20f54866e650ae02094b144ed3df7071239230')]
+
+    def validate_checksums(
+        self,
+        applied: dict[str, MigrationRecord],
+        local_files: list[MigrationFile],
+    ) -> None:
+        """Verify that applied migrations on record match local file contents."""
+        local_map = {m.version_str: m for m in local_files}
+    
+        for version, record in applied.items():
+            local = local_map.get(version)
+            if local is None:
+>               raise MigrationFileError(
+                    f"Applied migration version {version} ('{record.name}') is missing from migrations directory."
+                )
+E               app.db.native_migrations.errors.MigrationFileError: Applied migration version 009 ('ingress_runs') is missing from migrations directory.
+
+app/db/native_migrations/runner.py:144: MigrationFileError
+---------------------------- Captured stderr setup -----------------------------
+INFO:app.db.native_migrations.lock:Acquired migration advisory lock 8274910492837461
+INFO:app.db.native_migrations.lock:Released migration advisory lock 8274910492837461
+------------------------------ Captured log setup ------------------------------
+INFO     app.db.native_migrations.lock:lock.py:52 Acquired migration advisory lock 8274910492837461
+INFO     app.db.native_migrations.lock:lock.py:83 Released migration advisory lock 8274910492837461
+----------------------------- Captured stderr call -----------------------------
+INFO:app.db.native_migrations.lock:Acquired migration advisory lock 8274910492837461
+INFO:app.db.native_migrations.lock:Released migration advisory lock 8274910492837461
+------------------------------ Captured log call -------------------------------
+INFO     app.db.native_migrations.lock:lock.py:52 Acquired migration advisory lock 8274910492837461
+INFO     app.db.native_migrations.lock:lock.py:83 Released migration advisory lock 8274910492837461
+_____________________ test_ingress_sync_service_lifecycle ______________________
+
+    @pytest.mark.asyncio
+    async def test_ingress_sync_service_lifecycle():
+        mock_repo = AsyncMock()
+        mock_repo.get_checkpoint = AsyncMock(return_value=None)
+        mock_repo.save_transaction = AsyncMock(return_value=True)
+        mock_repo.quarantine_email = AsyncMock()
+        mock_repo.update_checkpoint = AsyncMock()
+        mock_repo.mark_job_status = AsyncMock()
+    
+        mock_client = AsyncMock()
+        mock_client.fetch_alert_messages = AsyncMock(return_value=[
+            {
+                "id": "valid_1",
+                "internalDate": 1726400000000,
+                "text": "INR 350.00 has been debited on 15-09-2026 Info: SWIGGY",
+            },
+            {
+                "id": "unrecognized_2",
+                "internalDate": 1726400010000,
+                "text": "Your account statement for August is ready.",
+            },
+        ])
+        mock_client.build_email_url = MagicMock(side_effect=lambda x: f"http://mail/{x}")
+    
+        service = IngressSyncService(
+            repository=mock_repo,
+            email_client=mock_client,
+            parser=AxisBankParser(),
+        )
+    
+        job = IngressJob(
+            id=uuid.uuid4(),
+            household_id=uuid.uuid4(),
+            user_id=uuid.uuid4(),
+            provider="gmail",
+            interval_minutes=30,
+            next_run_at=datetime.now(timezone.utc),
+            status="idle",
+        )
+    
+        result = await service.execute_job(job)
+        assert result["success"] is True
+        assert result["inserted"] == 1
+        assert result["quarantined"] == 1
+    
+        # Verify calls
+        assert mock_repo.save_transaction.await_count == 1
+        assert mock_repo.quarantine_email.await_count == 1
+>       assert mock_repo.update_checkpoint.await_count == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = <AsyncMock name='mock.update_checkpoint' id='4691650144'>.await_count
+E        +    where <AsyncMock name='mock.update_checkpoint' id='4691650144'> = <AsyncMock id='4691645440'>.update_checkpoint
+
+tests/test_ingress_microservice.py:162: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+INFO:app.db.native_migrations.lock:Acquired migration advisory lock 8274910492837461
+INFO:app.db.native_migrations.lock:Released migration advisory lock 8274910492837461
+------------------------------ Captured log setup ------------------------------
+INFO     app.db.native_migrations.lock:lock.py:52 Acquired migration advisory lock 8274910492837461
+INFO     app.db.native_migrations.lock:lock.py:83 Released migration advisory lock 8274910492837461
+----------------------------- Captured stderr call -----------------------------
+INFO:apps.ingress.src.application.sync_service:Executing ingress job for household=1765abea-3d33-462f-975f-8a5ff70740ea user=0a97e137-e7a8-4954-a50d-7b3694d98070
+------------------------------ Captured log call -------------------------------
+INFO     apps.ingress.src.application.sync_service:sync_service.py:56 Executing ingress job for household=1765abea-3d33-462f-975f-8a5ff70740ea user=0a97e137-e7a8-4954-a50d-7b3694d98070
+=========================== short test summary info ============================
+FAILED tests/test_gmail_oauth.py::test_migration_007_idempotent_twice - app.d...
+FAILED tests/test_ingress_microservice.py::test_ingress_sync_service_lifecycle
+======================== 2 failed, 128 passed in 7.97s =========================

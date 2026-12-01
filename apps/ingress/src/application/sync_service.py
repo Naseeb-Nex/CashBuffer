@@ -123,7 +123,7 @@ class IngressSyncService:
                     )
                 else:
                     # Unrecognized alert format -> Quarantine (without storing email body)
-                    await self.repository.quarantine_email(
+                    quarantined = await self.repository.quarantine_email(
                         household_id=job.household_id,
                         user_id=job.user_id,
                         raw_email_id=raw_id,
@@ -131,7 +131,16 @@ class IngressSyncService:
                         email_text=None,
                         error_reason="Unrecognized alert pattern",
                     )
-                    quarantined_count += 1
+                    if quarantined:
+                        quarantined_count += 1
+                    else:
+                        skipped_count += 1
+
+                    await self.repository.update_checkpoint(
+                        household_id=job.household_id,
+                        last_email_internal_date=internal_date,
+                        increment_processed=1,
+                    )
 
             await self.repository.mark_job_status(
                 job_id=job.id,
