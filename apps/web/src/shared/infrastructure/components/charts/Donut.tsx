@@ -1,4 +1,5 @@
 import React from 'react';
+import { donutSlices, arcPath } from './math.ts';
 
 interface DonutProps {
   data: { label: string; value: number; color?: string }[];
@@ -9,43 +10,30 @@ interface DonutProps {
 }
 
 export const Donut: React.FC<DonutProps> = ({ data, size = 100, thickness = 20, centerLabel, ariaLabel }) => {
-  const total = data.reduce((sum, d) => sum + d.value, 0);
-  let currentAngle = 0;
-
   const radius = size / 2;
-  const innerRadius = radius - thickness;
-
-  const getPath = (startAngle: number, endAngle: number) => {
-    const start = {
-      x: radius + radius * Math.cos(startAngle),
-      y: radius + radius * Math.sin(startAngle)
-    };
-    const end = {
-      x: radius + radius * Math.cos(endAngle),
-      y: radius + radius * Math.sin(endAngle)
-    };
-    const largeArcFlag = endAngle - startAngle > Math.PI ? 1 : 0;
-    return `M ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArcFlag} 1 ${end.x} ${end.y}`;
-  };
+  const arcRadius = radius - thickness / 2;
+  const slices = donutSlices(data.map(d => d.value));
 
   return (
     <div className="chart-donut" role="img" aria-label={ariaLabel} style={{ width: size, height: size, position: 'relative' }}>
-      <span className="chart-sr-only">
-        {ariaLabel}: {data.map(d => `${d.label}: ${d.value}`).join(', ')}
-      </span>
+      <table className="chart-sr-only">
+        <thead><tr><th>Label</th><th>Value</th></tr></thead>
+        <tbody>{data.map((d, i) => <tr key={i}><td>{d.label}</td><td>{d.value}</td></tr>)}</tbody>
+      </table>
       <svg viewBox={`0 0 ${size} ${size}`}>
-        {data.map((d, i) => {
-          const angle = (d.value / total) * 2 * Math.PI;
-          const path = getPath(currentAngle, currentAngle + angle);
-          currentAngle += angle;
-          return <path key={i} d={path} fill="none" stroke={d.color || 'var(--chart-inflow)'} strokeWidth={thickness} />;
-        })}
+        {slices.map((slice, i) => (
+          <path
+            key={i}
+            d={arcPath(radius, radius, arcRadius, slice.start, slice.end)}
+            fill="none"
+            stroke={data[i].color || 'var(--chart-inflow)'}
+            strokeWidth={thickness}
+          >
+            <title>{data[i].label}: {data[i].value}</title>
+          </path>
+        ))}
       </svg>
-      {centerLabel && (
-        <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          {centerLabel}
-        </div>
-      )}
+      {centerLabel && <div className="chart-center-label">{centerLabel}</div>}
     </div>
   );
 };

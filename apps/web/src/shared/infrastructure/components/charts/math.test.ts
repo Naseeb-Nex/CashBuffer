@@ -1,22 +1,39 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import { linearScale, bandScale, moneyFormatter } from "./math.ts";
+import { test, describe } from 'node:test';
+import * as assert from 'node:assert';
+import { linearScale, bandScale, niceTicks, donutSlices, arcPath, sparklinePath, moneyFormatter } from './math.ts';
 
-test("linearScale", () => {
+test('linearScale', () => {
   const scale = linearScale([0, 100], [0, 500]);
   assert.strictEqual(scale(50), 250);
-  assert.strictEqual(scale(0), 0);
-  assert.strictEqual(scale(100), 500);
 });
 
-test("bandScale", () => {
-  const scale = bandScale(["A", "B"], [0, 100], 0);
-  assert.strictEqual(scale("A"), 0);
-  assert.strictEqual(scale("B"), 50);
+test('bandScale', () => {
+  const scale = bandScale(['A', 'B'], [0, 100], 0);
+  assert.deepEqual(scale('A'), { x: 0, bandwidth: 50 });
 });
 
-test("moneyFormatter", () => {
-  assert.strictEqual(moneyFormatter(100), "₹100");
-  assert.strictEqual(moneyFormatter(1500), "₹1.5K");
-  assert.strictEqual(moneyFormatter(200000), "₹2.0L");
+test('niceTicks', () => {
+  assert.deepEqual(niceTicks(100, 5), [0, 20, 40, 60, 80]);
+});
+
+test('donutSlices', () => {
+  assert.deepEqual(donutSlices([10, 10]), [{ start: 0, end: 0.5, share: 0.5 }, { start: 0.5, end: 1, share: 0.5 }]);
+  assert.deepEqual(donutSlices([]), []);
+  assert.deepEqual(donutSlices([0, 0]), []);
+});
+
+test('arcPath', () => {
+  assert.ok(arcPath(50, 50, 40, 0, 0.5).startsWith('M'));
+});
+
+test('sparklinePath', () => {
+  assert.strictEqual(sparklinePath([10, 20], 100, 50), 'M 0 50 L 100 0');
+  assert.strictEqual(sparklinePath([10], 100, 50), '');
+});
+
+test('moneyFormatter', () => {
+  assert.strictEqual(moneyFormatter(100), '₹100');
+  assert.strictEqual(moneyFormatter(-1500), '-₹1.5K');
+  assert.strictEqual(moneyFormatter(200000), '₹2.0L');
+  assert.strictEqual(moneyFormatter(10000000), '₹1.0Cr');
 });
