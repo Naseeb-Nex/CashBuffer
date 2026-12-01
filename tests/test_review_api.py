@@ -172,3 +172,33 @@ async def test_re_evaluate_uses_engine_and_transactions_expose_new_fields(client
     tx = [x for x in lst if x["id"] == t["id"]][0]
     assert (tx["status"], tx["category_source"], tx["vendor_key"]) == ("categorized", "rule", "latershop")
     assert "email_url" in tx and "source" in tx and tx["sender"] is None
+
+
+async def test_inbox_total_past_end_and_legacy_claim_is_safe(client, auth_headers_alice, auth_headers_bob, native_repo,
+                                                             unique_user_alice, unique_user_bob):
+    h = auth_headers_alice
+    for i in range(3):
+        await _ingest(client, h, f"UPI/P2M/1/PAGESHOP{i}", day=f"2026-12-0{i + 1}")
+    far = (await client.get(f"{API}/review/inbox?limit=10&offset=50", headers=h)).json()
+    assert far["items"] == [] and far["total"] == 3
+
+    alice = await native_repo.get_or_create_user(unique_user_alice)
+    bob = await native_repo.get_or_create_user(unique_user_bob)
+    async with native_repo.pool.connection() as conn:  # legacy rows without household, incl. duplicate names
+        for uid, name in ((alice.id, "Legacy One"), (alice.id, "legacy one"), (alice.id, "Legacy Two"), (bob.id, "Bob Legacy")):
+            await conn.execute("INSERT INTO categories (user_id, household_id, name) VALUES (%s, NULL, %s);", (uid, name))
+
+    async def legacy_left(uid):
+        async with native_repo.pool.connection() as conn:
+            cur = await conn.execute("SELECT name FROM categories WHERE user_id = %s AND household_id IS NULL ORDER BY id;", (uid,))
+            return [r[0] for r in await cur.fetchall()]
+
+    first = await client.get(f"{API}/categories", headers=h)
+    assert first.status_code == 200
+    names = [c["name"] for c in first.json()]
+    assert "Legacy One" in names and "Legacy Two" in names and "legacy one" not in names
+    assert await legacy_left(alice.id) == ["legacy one"]  # duplicate stays unclaimed, no error
+    assert await legacy_left(bob.id) == ["Bob Legacy"]  # another user's legacy row untouched
+    second = await client.get(f"{API}/categories", headers=h)
+    assert [c["id"] for c in second.json()] == [c["id"] for c in first.json()]  # idempotent
+    assert await legacy_left(alice.id) == ["legacy one"] and await legacy_left(bob.id) == ["Bob Legacy"]

@@ -20,7 +20,9 @@ class ReviewRepository(CategorizationRepository):
         async with self.pool.connection() as conn:
             await conn.execute(
                 "UPDATE categories c SET household_id = %s WHERE c.user_id = %s AND c.household_id IS NULL "
-                "AND NOT EXISTS (SELECT 1 FROM categories d WHERE d.household_id = %s AND lower(d.name) = lower(c.name));",
+                "AND NOT EXISTS (SELECT 1 FROM categories d WHERE d.household_id = %s AND lower(d.name) = lower(c.name)) "
+                "AND c.id = (SELECT min(e.id) FROM categories e WHERE e.user_id = c.user_id AND e.household_id IS NULL "
+                "AND lower(e.name) = lower(c.name));",
                 (household_id, user_id, household_id))
 
     async def list_categories_full(self, household_id: UUID, include_archived: bool = False) -> list[dict]:
@@ -145,7 +147,10 @@ class ReviewRepository(CategorizationRepository):
             """, (household_id, household_id, user_id, kind, kind, reason, reason, limit, offset))
         if rows:
             return rows, rows[0]["total"]
-        return [], 0  # shortcut: an offset past the end reports total 0; fine for the paging UI
+        if offset > 0:  # page past the end: still report the real total
+            _, total = await self.review_inbox(household_id, user_id, kind, reason, 1, 0)
+            return [], total
+        return [], 0
 
     async def resolve_email(self, household_id: UUID, user_id: UUID, email_id: int) -> bool:
         async with self.pool.connection() as conn:
