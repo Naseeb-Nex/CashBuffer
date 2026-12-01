@@ -103,6 +103,17 @@ class IngressRepository(ABC):
         pass
 
     @abstractmethod
+    async def mark_job_status(
+        self,
+        job_id: uuid.UUID,
+        status: str,
+        interval_minutes: int | None = None,
+        error: str | None = None,
+    ) -> None:
+        """Mark job status, update next run time, and clear/set error."""
+        pass
+
+    @abstractmethod
     async def get_oauth_credential(
         self,
         household_id: uuid.UUID,

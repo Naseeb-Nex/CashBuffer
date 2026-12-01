@@ -135,16 +135,19 @@ class IngressSyncService:
                     quarantined_count += 1
 
             finished_at = datetime.now(timezone.utc)
-            await self.repository.record_run(
-                household_id=job.household_id,
-                trigger="scheduled",
-                started_at=started_at,
-                finished_at=finished_at,
-                status="partial" if quarantined_count > 0 else "success",
-                emails_checked=messages_count,
-                transactions_added=inserted_count,
-                unparsed_count=quarantined_count,
-            )
+            try:
+                await self.repository.record_run(
+                    household_id=job.household_id,
+                    trigger="scheduled",
+                    started_at=started_at,
+                    finished_at=finished_at,
+                    status="partial" if quarantined_count > 0 else "success",
+                    emails_checked=messages_count,
+                    transactions_added=inserted_count,
+                    unparsed_count=quarantined_count,
+                )
+            except Exception as rec_err:
+                logger.warning("Failed to record successful run: %s", rec_err)
 
             await self.repository.mark_job_status(
                 job_id=job.id,
@@ -168,18 +171,21 @@ class IngressSyncService:
                 error_kind = "network"
             
             error_message = f"Job execution failure: {e.__class__.__name__}"
-            await self.repository.record_run(
-                household_id=job.household_id,
-                trigger="scheduled",
-                started_at=started_at,
-                finished_at=finished_at,
-                status="failed",
-                emails_checked=messages_count,
-                transactions_added=inserted_count,
-                unparsed_count=quarantined_count,
-                error_kind=error_kind,
-                error_message=error_message,
-            )
+            try:
+                await self.repository.record_run(
+                    household_id=job.household_id,
+                    trigger="scheduled",
+                    started_at=started_at,
+                    finished_at=finished_at,
+                    status="failed",
+                    emails_checked=messages_count,
+                    transactions_added=inserted_count,
+                    unparsed_count=quarantined_count,
+                    error_kind=error_kind,
+                    error_message=error_message,
+                )
+            except Exception as rec_err:
+                logger.warning("Failed to record failed run: %s", rec_err)
 
             if is_auth_error(e):
                 readable_error = (

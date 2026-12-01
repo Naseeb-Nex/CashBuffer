@@ -15,11 +15,12 @@ from app.domain.ingress_schemas import (
 def map_error_kind(exc: Exception) -> str:
     """Map exception to a tight, well-defined error kind."""
     name = exc.__class__.__name__
+    msg = str(exc)
     if isinstance(exc, (TimeoutError, ConnectionError, OSError)):
         return "network"
     if isinstance(exc, (ValueError, TypeError, KeyError, SyntaxError)):
         return "parse"
-    if "auth" in name.lower() or "token" in name.lower() or "unauthorized" in name.lower() or "forbidden" in name.lower():
+    if any(k in name.lower() or k in msg.lower() for k in ["auth", "unauthorized", "forbidden", "credential", "revoke", "token", "401", "403"]):
         return "auth/revoked"
     return "unknown"
 
