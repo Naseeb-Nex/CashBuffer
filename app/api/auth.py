@@ -56,6 +56,67 @@ async def get_current_user(
     if credentials is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Unauthorized",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if settings.AUTH_MODE == "kinde":
+        try:
+            jwks = await get_jwks()
+            unverified_header = jwt.get_unverified_header(credentials.credentials)
+            rsa_key = {}
+            for key in jwks["keys"]:
+                if key["kid"] == unverified_header["kid"]:
+                    rsa_key = {
+                        "kty": key["kty"],
+                        "kid": key["kid"],
+                        "use": key["use"],
+                        "n": key["n"],
+                        "e": key["e"],
+                    }
+            if rsa_key:
+                payload = jwt.decode(
+                    credentials.credentials,
+                    rsa_key,
+                    algorithms=["RS256"],
+                    audience=settings.KINDE_AUDIENCE,
+                    issuer=f"https://{settings.KINDE_DOMAIN}/",
+                )
+                return payload["sub"]
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Unauthorized",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        except jwt.PyJWTError:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Unauthorized",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
+    elif settings.AUTH_MODE in ["local", "test"]:
+        try:
+            payload = jwt.decode(
+                credentials.credentials,
+                settings.LOCAL_JWT_SECRET,
+                algorithms=["HS256"],
+                options={"require": ["exp", "sub"]},
+                verify_exp=True,
+            )
+            return payload["sub"]
+        except jwt.PyJWTError:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Unauthorized",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
+    else:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Invalid AUTH_MODE",
+        )
             detail="Missing authorization bearer token",
             headers={"WWW-Authenticate": "Bearer"},
         )
