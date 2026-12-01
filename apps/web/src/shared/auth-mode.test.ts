@@ -1,4 +1,5 @@
-import { test, assert } from "node:test";
+import { test } from "node:test";
+import * as assert from "node:assert";
 import { getAuthMode } from "./auth-mode.ts";
 
 test("auth-mode returns correct mode from env", () => {

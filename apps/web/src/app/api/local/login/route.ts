@@ -3,21 +3,16 @@ import { cookies } from "next/headers";
 
 export async function POST(req: Request) {
   const { email, password } = await req.json();
-
-  // Mock implementation for development/testing
-  // In real local mode this would validate against the database
-  if (email === "test@example.com" && password === "password") {
-    const cookieStore = await cookies();
-    cookieStore.set("cb_access", "mock-access-token", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 900, // 15 minutes
-    });
-    
-    return NextResponse.json({ message: "Logged in" }, { status: 200 });
-  }
-
-  return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const res = await fetch("http://localhost:8000/api/v1/auth/local/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+  });
+  
+  if (!res.ok) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  
+  const cookieStore = await cookies();
+  // Simplified for mock contract
+  cookieStore.set("cb_access", "mock-token", { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 900 });
+  return NextResponse.json({ message: "Logged in" });
 }
