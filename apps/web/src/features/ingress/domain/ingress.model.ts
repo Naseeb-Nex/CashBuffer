@@ -1,3 +1,24 @@
+export interface IngressRun {
+  id: string;
+  householdId: string;
+  trigger: "scheduled" | "manual";
+  startedAt: string;
+  finishedAt: string | null;
+  status: "success" | "partial" | "failed";
+  emailsChecked: number;
+  transactionsAdded: number;
+  unparsedCount: number;
+  errorKind: string | null;
+  errorMessage: string | null;
+}
+
+export interface IngressRunsList {
+  items: IngressRun[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
 export type IngressIntervalMinutes = 15 | 30 | 60 | 360 | 1440;
 
 export interface IngressConfig {
@@ -27,6 +48,7 @@ export interface IngressStatus {
   lastHistoryId: string | null;
   lastEmailInternalDate: number | null;
   checkpointUpdatedAt: string | null;
+  lastRun?: IngressRun | null;
 }
 
 export interface UpdateIngressConfigInput {

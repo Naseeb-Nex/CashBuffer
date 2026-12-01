@@ -12,7 +12,7 @@ import {
   mapOAuthErrorMessage,
   sanitizeErrorMessage,
 } from "@/features/ingress/domain/ingress.service";
-import { IngressIntervalMinutes } from "@/features/ingress/domain/ingress.model";
+import { IngressIntervalMinutes, IngressRun } from "@/features/ingress/domain/ingress.model";
 import { useIngress } from "@/features/ingress/infrastructure/hooks/useIngress";
 import { validateTransactionInput } from "@/features/transactions/domain/transaction.service";
 import { useTransactions } from "@/features/transactions/infrastructure/hooks/useTransactions";
@@ -23,6 +23,10 @@ export default function SettingsPage() {
     status,
     gmailStatus,
     gmailConfigError,
+    runs,
+    totalRuns,
+    runsLoading,
+    fetchRuns,
     loading,
     syncing,
     error,
@@ -562,21 +566,54 @@ export default function SettingsPage() {
           </form>
         </div>
 
-        {/* Card 5: Logs */}
-        <div className="card" aria-labelledby="card-logs-heading">
-          <div className="card-title" id="card-logs-heading">
-            Activity Logs
+          {/* Card 5: Logs */}
+          <div className="card" aria-labelledby="card-logs-heading">
+            <div className="card-title" id="card-logs-heading" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              Activity Logs
+              {syncing && <span style={{ fontSize: "var(--font-caption-size)", color: "var(--ink-muted)" }}>Checking...</span>}
+            </div>
+            {runs.length === 0 && !runsLoading ? (
+              <div className="settings-placeholder-box">
+                <p style={{ margin: 0, fontSize: "var(--font-body-sm-size)", color: "var(--ink)" }}>No checks yet.</p>
+              </div>
+            ) : (
+              <div className="table-wrapper">
+                <table>
+                  <thead>
+                    <tr style={{ fontSize: "var(--font-caption-size)", color: "var(--ink-muted)" }}>
+                      <th style={{ padding: "var(--space-xs)" }}>Started</th>
+                      <th style={{ padding: "var(--space-xs)" }}>Status</th>
+                      <th style={{ padding: "var(--space-xs)" }}>Trigger</th>
+                      <th style={{ padding: "var(--space-xs)" }}>Result</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {runs.map((run) => (
+                      <tr key={run.id} style={{ borderTop: "1px solid var(--border-subtle)" }}>
+                        <td style={{ padding: "var(--space-xs)", fontSize: "var(--font-caption-size)" }}>{formatFriendlyDateTime(run.startedAt)}</td>
+                        <td style={{ padding: "var(--space-xs)" }}>
+                          <span className={`badge ${run.status === 'success' ? 'badge-success' : run.status === 'partial' ? 'badge-warning' : 'badge-danger'}`}>
+                            {run.status}
+                          </span>
+                        </td>
+                        <td style={{ padding: "var(--space-xs)", fontSize: "var(--font-caption-size)", textTransform: "capitalize" }}>{run.trigger}</td>
+                        <td style={{ padding: "var(--space-xs)", fontSize: "var(--font-caption-size)" }}>
+                          {run.transactionsAdded} tx, {run.emailsChecked} emails
+                          {run.errorMessage && <div style={{ color: "var(--ink-muted)", marginTop: "4px" }}>{run.errorKind}: {run.errorMessage}</div>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {runs.length < totalRuns && (
+                  <button className="btn btn-secondary btn-sm" style={{ margin: "var(--space-sm)" }} onClick={() => fetchRuns(20, runs.length)} disabled={runsLoading}>
+                    {runsLoading ? "Loading..." : "Load More"}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
-          <div className="settings-placeholder-box">
-            <p style={{ margin: 0, fontSize: "var(--font-body-sm-size)", color: "var(--ink)" }}>
-              Check history will appear here
-            </p>
-            <p style={{ margin: "var(--space-xs) 0 0 0", fontSize: "var(--font-caption-size)", color: "var(--ink-muted)" }}>
-              Check history will be added soon.
-            </p>
-          </div>
-        </div>
-      </section>
+        </section>
 
       {/* Disconnect confirmation dialog */}
       {showDisconnectModal && (

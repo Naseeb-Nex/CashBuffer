@@ -4,6 +4,7 @@ import {
   GmailDisconnectResult,
   GmailStatus,
   IngressConfig,
+  IngressRunsList,
   IngressStatus,
   IngressTriggerResult,
   UpdateIngressConfigInput,
@@ -14,6 +15,7 @@ import {
   BackendGmailDisconnectDto,
   BackendGmailStatusDto,
   BackendIngressConfigDto,
+  BackendIngressRunsListDto,
   BackendIngressStatusDto,
   BackendIngressTriggerDto,
   toBackendUpdateIngressPayload,
@@ -21,6 +23,7 @@ import {
   toDomainGmailDisconnectResult,
   toDomainGmailStatus,
   toDomainIngressConfig,
+  toDomainIngressRunsList,
   toDomainIngressStatus,
   toDomainIngressTriggerResult,
 } from "../mappers/ingress.mapper";
@@ -58,6 +61,14 @@ export class ApiIngressRepository implements IngressRepository {
       token,
     });
     return toDomainIngressStatus(data);
+  }
+
+  async getIngressRuns(limit: number = 20, offset: number = 0, token?: string): Promise<IngressRunsList> {
+    const data = await this.http.get<BackendIngressRunsListDto>("/ingress/runs", {
+      params: { limit, offset },
+      token,
+    });
+    return toDomainIngressRunsList(data);
   }
 
   async getGmailStatus(token?: string): Promise<GmailStatus> {
