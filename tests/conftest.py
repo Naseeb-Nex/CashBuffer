@@ -1,8 +1,15 @@
+import os
+from cryptography.fernet import Fernet
+os.environ.setdefault("ENCRYPTION_KEY", Fernet.generate_key().decode())
+
 import asyncio
 import os
 import subprocess
 import time
 import uuid
+
+from cryptography.fernet import Fernet
+os.environ.setdefault("ENCRYPTION_KEY", Fernet.generate_key().decode())
 
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient

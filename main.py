@@ -15,7 +15,8 @@ from app.api.notifications import router as notifications_router
 from app.api.rules import router as rules_router
 from app.api.telegram import router as telegram_router
 from app.api.transactions import router as transactions_router
-from app.core.config import settings
+from app.core.config import settings, validate_settings
+validate_settings(settings)
 from app.infrastructure.persistence.db_pool import close_db_pool, get_db_pool
 
 logging.basicConfig(level=logging.INFO)
