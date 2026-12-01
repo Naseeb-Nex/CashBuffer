@@ -1,36 +1,36 @@
-import Link from "next/link";
-import type { Metadata } from "next";
-
-export const metadata: Metadata = {
-  title: "Login - CashBuffer",
-  description: "Sign in to CashBuffer household cash-flow tracking",
-};
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const router = useRouter();
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch("/api/local/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+
+    if (res.ok) {
+      router.push("/dashboard");
+    } else {
+      setError("Invalid credentials");
+    }
+  };
+
   return (
     <div className="login-container">
-      <div className="card login-card">
-        <div className="landing-card-badge" style={{ marginBottom: "var(--space-sm)" }}>
-          CashBuffer Auth
-        </div>
-        <h1 className="login-title">Sign In to CashBuffer</h1>
-        <p className="login-subtitle">
-          Household cash-flow intelligence and autonomous AI assistant. Sign in with your account or register a new household.
-        </p>
-        <div className="login-actions">
-          <Link href="/api/auth/login" className="btn btn-primary">
-            Sign In
-          </Link>
-          <Link href="/api/auth/register" className="btn btn-secondary">
-            Register
-          </Link>
-        </div>
-        <div style={{ marginTop: "var(--space-lg)", borderTop: "1px solid var(--border-subtle)", paddingTop: "var(--space-md)" }}>
-          <Link href="/" className="nav-item" style={{ fontSize: "var(--font-caption-size)" }}>
-            ← Back to Home
-          </Link>
-        </div>
-      </div>
+      <form onSubmit={handleLogin} className="card login-card">
+        <h1>Sign In</h1>
+        {error && <p style={{ color: "red" }}>{error}</p>}
+        <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" required />
+        <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Password" required />
+        <button type="submit">Sign In</button>
+      </form>
     </div>
   );
 }
