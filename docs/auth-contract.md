@@ -1,40 +1,47 @@
-# Auth Contract
+## Authentication Service Contract
 
-## Overview
+### Overview
 CashBuffer auth modes: `kinde`, `local`, `test`.
+All auth routes enforce `Cache-Control: no-store`.
 
-## API Endpoints
+### Common Error Responses
+- 401 Unauthorized: `{"error": "Unauthorized"}`
+- 404 Not Found: Returned for `/local/*` endpoints if `AUTH_MODE != "local"`.
 
-### GET /api/v1/auth/mode
-Returns current auth mode.
+### Endpoints
+
+#### GET /api/v1/auth/mode
+Returns current configured authentication mode.
 - Response: `{"mode": "kinde" | "local" | "test"}`
 - Status: 200
 
-### POST /api/v1/auth/local/register
-- Body: `{"email": "...", "password": "..."}`
+#### POST /api/v1/auth/local/register
+Registers a new local account.
+- Request: `{"email": "...", "password": "..."}`
 - Response: `{"message": "User registered"}`
-- Status: 201 | 400 (Validation) | 404 (Auth mode not local)
+- Status: 201 | 400 (Validation Error) | 404 (If mode != local)
 
-### POST /api/v1/auth/local/login
-- Body: `{"email": "...", "password": "..."}`
-- Set-Cookie: `access_token=...; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=900`
-- Set-Cookie: `refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=1209600`
-- Status: 200 | 401 | 404
+#### POST /api/v1/auth/local/login
+Authenticates user and returns tokens via cookies.
+- Request: `{"email": "...", "password": "..."}`
+- Response: `{"message": "Login successful"}`
+- Set-Cookie: 
+  - `access_token`: `HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=900` (15 min)
+  - `refresh_token`: `HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=1209600` (14 days)
+- Status: 200 | 401 (Invalid Credentials) | 404 (If mode != local)
 
-### POST /api/v1/auth/local/refresh
-- Cookie: `refresh_token`
-- Response: New `access_token` cookie.
+#### POST /api/v1/auth/local/refresh
+Refreshes access token.
+- Cookie (Required): `refresh_token`
+- Response: Sets new `access_token` cookie.
 - Status: 200 | 401
 
-### POST /api/v1/auth/local/logout
-- Set-Cookie: `access_token=; Max-Age=0`, `refresh_token=; Max-Age=0`
+#### POST /api/v1/auth/local/logout
+Clears auth cookies.
+- Set-Cookie: `access_token=; Max-Age=0; Path=/`, `refresh_token=; Max-Age=0; Path=/`
 - Status: 200
 
-### POST /api/v1/auth/local/change-password
-- Body: `{"old": "...", "new": "..."}`
+#### POST /api/v1/auth/local/change-password
+Updates password.
+- Request: `{"old": "...", "new": "..."}`
 - Status: 200 | 401
-
-## Error Handling
-- 401 Unauthorized: `{"error": "Unauthorized"}` (identical body for all 401s)
-- 404 Not Found: Returned for `/local/*` routes when not in `local` mode.
-- Cache-Control: `no-store` on all auth routes.
