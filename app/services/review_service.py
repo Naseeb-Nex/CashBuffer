@@ -73,7 +73,8 @@ async def undo_batch(repo: ReviewRepository, household_id, user_id, batch_id: uu
             await repo.add_event(household_id, user_id, e["tx_id"], "undo", batch_id=batch_id,
                                  prev_category_id=e["new_category_id"], new_category_id=e["prev_category_id"])
             reverted += 1
-        if e["kind"] == "manual" and e["rule_id"] is not None:
+        # rules created by this batch: a resolve that remembered the vendor, or a backfill rule event (no tx)
+        if e["rule_id"] is not None and (e["kind"] == "manual" or (e["kind"] == "bulk_apply" and e["tx_id"] is None)):
             created_rules.append(e["rule_id"])
     for rid in created_rules:
         await repo.delete_rule(household_id, rid)
