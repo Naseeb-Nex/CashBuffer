@@ -5,7 +5,7 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Synchronize authenticated user with Neon DB on access
+  // Synchronize authenticated user with backend on access
   await getAuthenticatedUser();
   return <>{children}</>;
 }

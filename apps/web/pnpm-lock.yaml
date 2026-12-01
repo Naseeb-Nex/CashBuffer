@@ -178,9 +178,6 @@ importers:
       '@kinde-oss/kinde-auth-nextjs':
         specifier: ^2.13.2
         version: 2.13.2(next@16.4.6(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@neondatabase/serverless':
-        specifier: ^1.2.1
-        version: 1.2.1
       next:
         specifier: ^16.4.6
         version: 16.4.6(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -396,10 +393,6 @@ packages:
 
   '@kinde/jwt-validator@0.4.6':
     resolution: {integrity: sha512-mEmOfuDm9devLK9Dxp2H48dgEva9B3NOUe7Nrv4Q/vCNy/pAaLA7q/NrESpNTmPU9Keu9MO+8w33r2MKqBrVrQ==}
-
-  '@neondatabase/serverless@1.2.1':
-    resolution: {integrity: sha512-PI2JjuyEFE7oZDTkV/s6WP4KEceCwnjQHClfunhysuIATtvcVTBLdA4UgHTnJo7C0mkK+OZ6U7SV1NDnYa0HgA==}
-    engines: {node: '>=19.0.0'}
 
   '@next/env@16.4.6':
     resolution: {integrity: sha512-SunBjJ6t+oBtecS3dTjdVuMhUogP5wD/vrGL5EVuQYM1iS4O5ilL51HkiJ3sPjMzRHiCChvr4dbaSJbR7F3lxA==}
@@ -864,8 +857,6 @@ snapshots:
     dependencies:
       '@kinde/jwt-decoder': 0.2.7
       jsrsasign: 11.1.5
-
-  '@neondatabase/serverless@1.2.1': {}
 
   '@next/env@16.4.6': {}
 

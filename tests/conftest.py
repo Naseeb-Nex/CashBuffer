@@ -91,6 +91,12 @@ async def setup_test_database():
     yield
 
 @pytest_asyncio.fixture(autouse=True)
+def isolate_test_auth_settings(monkeypatch):
+    """Isolate tests from local .env KINDE_DOMAIN unless explicitly patched in test."""
+    monkeypatch.setattr(settings, "KINDE_DOMAIN", "")
+    yield
+
+@pytest_asyncio.fixture(autouse=True)
 def setup_test_repos():
     test_in_mem_repo = InMemoryIngressRepository()
     app.dependency_overrides[get_ingress_repository] = lambda: test_in_mem_repo
