@@ -12,6 +12,8 @@ import {
 } from "@/features/ingress/domain/ingress.service";
 import { IngressIntervalMinutes } from "@/features/ingress/domain/ingress.model";
 import { useIngress } from "@/features/ingress/infrastructure/hooks/useIngress";
+import { validateTransactionInput } from "@/features/transactions/domain/transaction.service";
+import { useTransactions } from "@/features/transactions/infrastructure/hooks/useTransactions";
 
 export default function SettingsPage() {
   const {
@@ -25,11 +27,19 @@ export default function SettingsPage() {
     updateConfig,
     triggerSync,
   } = useIngress();
+  const { createTransaction } = useTransactions();
 
   const [savingSchedule, setSavingSchedule] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [noticeDismissed, setNoticeDismissed] = useState(false);
+
+  // Quick Direct Ingestion state
+  const [vendorInput, setVendorInput] = useState("");
+  const [amountInput, setAmountInput] = useState("");
+  const [isInflowInput, setIsInflowInput] = useState(false);
+  const [ingestError, setIngestError] = useState<string | null>(null);
+  const [submittingIngest, setSubmittingIngest] = useState(false);
 
   const syncingRef = useRef(false);
   const noticeTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -52,6 +62,37 @@ export default function SettingsPage() {
     },
     [clearNoticeTimer]
   );
+
+  const handleAddTransaction = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const amountNum = parseFloat(amountInput);
+    const err = validateTransactionInput(amountNum, vendorInput);
+    if (err) {
+      setIngestError(err);
+      return;
+    }
+
+    setIngestError(null);
+    setSubmittingIngest(true);
+    try {
+      await createTransaction({
+        amount: amountNum,
+        vendorRaw: vendorInput.trim(),
+        isInflow: isInflowInput,
+        currency: "INR",
+        autoCategorize: true,
+      });
+      setVendorInput("");
+      setAmountInput("");
+      setIsInflowInput(false);
+      showActionNotice("Transaction recorded successfully.");
+      refresh();
+    } catch (err: unknown) {
+      setIngestError(err instanceof Error ? err.message : "Failed to record transaction");
+    } finally {
+      setSubmittingIngest(false);
+    }
+  };
 
   // Clear timers on unmount
   useEffect(() => {
@@ -366,6 +407,59 @@ export default function SettingsPage() {
               </Link>
             </div>
           </div>
+        </div>
+
+        {/* Quick Direct Ingestion */}
+        <div className="card" style={{ marginBottom: "var(--space-lg)" }} aria-labelledby="add-tx-heading">
+          <div className="card-title" id="add-tx-heading" style={{ marginBottom: "var(--space-md)" }}>
+            Quick Direct Ingestion
+          </div>
+          {ingestError && (
+            <div role="alert" style={{ color: "#ef4444", fontSize: "var(--font-caption-size)", marginBottom: "var(--space-sm)", opacity: 0.95 }}>
+              {ingestError}
+            </div>
+          )}
+          <form onSubmit={handleAddTransaction} style={{ display: "flex", gap: "var(--space-md)", flexWrap: "wrap", alignItems: "flex-end" }}>
+            <div className="form-group" style={{ flex: "2", minWidth: "200px", marginBottom: 0 }}>
+              <label htmlFor="tx-vendor" className="form-label">Vendor / Narration</label>
+              <input
+                id="tx-vendor"
+                type="text"
+                placeholder="e.g. Swiggy, Netflix, Salary"
+                className="form-input"
+                value={vendorInput}
+                onChange={(e) => setVendorInput(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-group" style={{ flex: "1", minWidth: "130px", marginBottom: 0 }}>
+              <label htmlFor="tx-amount" className="form-label">Amount (INR)</label>
+              <input
+                id="tx-amount"
+                type="number"
+                step="0.01"
+                min="0.01"
+                placeholder="0.00"
+                className="form-input"
+                value={amountInput}
+                onChange={(e) => setAmountInput(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-group" style={{ marginBottom: 0, justifyContent: "center" }}>
+              <label className="form-label" style={{ display: "flex", alignItems: "center", gap: "var(--space-xs)", cursor: "pointer", height: "42px" }}>
+                <input
+                  type="checkbox"
+                  checked={isInflowInput}
+                  onChange={(e) => setIsInflowInput(e.target.checked)}
+                />
+                <span>Inflow (Income)</span>
+              </label>
+            </div>
+            <button type="submit" disabled={submittingIngest} className="btn btn-primary btn-sm" style={{ height: "42px" }}>
+              {submittingIngest ? "Ingesting..." : "Record Transaction"}
+            </button>
+          </form>
         </div>
 
         {/* Card 5: Logs */}
