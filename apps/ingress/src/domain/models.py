@@ -19,6 +19,7 @@ class IngressJob:
     interval_minutes: int
     next_run_at: datetime
     status: str
+    backfill_window_days: int = 30
 
 @dataclass
 class ParsedAlert:
