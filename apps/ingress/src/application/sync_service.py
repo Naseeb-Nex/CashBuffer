@@ -84,7 +84,13 @@ class IngressSyncService:
                 return {"success": False, "skipped": True, "reason": "no_credentials"}
 
             checkpoint = await self.repository.get_checkpoint(job.household_id)
-            after_date = checkpoint.last_email_internal_date if checkpoint else None
+            after_date = None
+            if checkpoint and checkpoint.last_email_internal_date:
+                after_date = checkpoint.last_email_internal_date
+            else:
+                import time
+                window_days = getattr(job, "backfill_window_days", 30) or 30
+                after_date = int((time.time() - window_days * 86400) * 1000)
 
             messages = await client.fetch_alert_messages(
                 query="label:INBOX",
@@ -116,16 +122,26 @@ class IngressSyncService:
                         increment_processed=1,
                     )
                 else:
-                    # Unrecognized alert format -> Quarantine
-                    await self.repository.quarantine_email(
+                    # Unrecognized alert format -> Quarantine (without storing email body)
+                    # Note: checkpoint is updated for both successful quarantine and duplicate skip
+                    quarantined = await self.repository.quarantine_email(
                         household_id=job.household_id,
                         user_id=job.user_id,
                         raw_email_id=raw_id,
                         email_url=email_url,
-                        email_text=body,
+                        email_text=None,
                         error_reason="Unrecognized alert pattern",
                     )
-                    quarantined_count += 1
+                    if quarantined:
+                        quarantined_count += 1
+                    else:
+                        skipped_count += 1
+
+                    await self.repository.update_checkpoint(
+                        household_id=job.household_id,
+                        last_email_internal_date=internal_date,
+                        increment_processed=1,
+                    )
 
             await self.repository.mark_job_status(
                 job_id=job.id,

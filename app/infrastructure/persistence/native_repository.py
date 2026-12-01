@@ -890,7 +890,7 @@ class NativeRepository:
             async with conn.cursor(row_factory=dict_row) as cur:
                 await cur.execute(
                     """
-                    SELECT id, household_id, user_id, provider, is_enabled, interval_minutes, last_run_at, next_run_at, status
+                    SELECT id, household_id, user_id, provider, is_enabled, interval_minutes, last_run_at, next_run_at, status, last_error
                     FROM ingress_configs
                     WHERE household_id = %s AND provider = %s
                     LIMIT 1;
