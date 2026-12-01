@@ -134,11 +134,14 @@ class IngressSyncService:
                     )
                     quarantined_count += 1
 
+            # Determine trigger
+            trigger = "manual" if job.manual_requested_at else "scheduled"
             finished_at = datetime.now(timezone.utc)
+
             try:
                 await self.repository.record_run(
                     household_id=job.household_id,
-                    trigger="scheduled",
+                    trigger=trigger,
                     started_at=started_at,
                     finished_at=finished_at,
                     status="partial" if quarantined_count > 0 else "success",
@@ -168,13 +171,34 @@ class IngressSyncService:
             if isinstance(e, (RefreshError, OAuthDecryptionError)):
                 error_kind = "auth/revoked"
             elif isinstance(e, HttpError):
+                status = getattr(e, "status_code", None)
+                if status is None and getattr(e, "resp", None) is not None:
+                    status = getattr(e.resp, "status", None)
+                if status in (401, 403):
+                    error_kind = "auth/revoked"
+                elif status == 429:
+                    error_kind = "rate_limit"
+                elif status is not None and status >= 500:
+                    error_kind = "server"
+                else:
+                    error_kind = "unknown"
+            elif isinstance(e, (TimeoutError, ConnectionError, OSError)):
                 error_kind = "network"
-            
-            error_message = f"Job execution failure: {e.__class__.__name__}"
+            else:
+                err_str = str(e).lower()
+                if any(k in err_str for k in ["auth", "unauthorized", "forbidden", "token", "revoke", "401", "403"]):
+                    error_kind = "auth/revoked"
+                elif "429" in err_str or "rate limit" in err_str:
+                    error_kind = "rate_limit"
+                elif any(k in err_str for k in ["500", "502", "503", "504", "server"]):
+                    error_kind = "server"
+
+            error_message = e.__class__.__name__
+            trigger = "manual" if job.manual_requested_at else "scheduled"
             try:
                 await self.repository.record_run(
                     household_id=job.household_id,
-                    trigger="scheduled",
+                    trigger=trigger,
                     started_at=started_at,
                     finished_at=finished_at,
                     status="failed",

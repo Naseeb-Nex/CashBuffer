@@ -11,15 +11,31 @@ from app.domain.ingress_schemas import (
     IngressTriggerResponse,
     UpdateIngressConfigRequest,
 )
+from google.auth.exceptions import RefreshError
+from googleapiclient.errors import HttpError
+from apps.ingress.src.infrastructure.gmail.client import OAuthDecryptionError
 
 def map_error_kind(exc: Exception) -> str:
     """Map exception to a tight, well-defined error kind."""
-    name = exc.__class__.__name__
-    msg = str(exc)
-    if isinstance(exc, (TimeoutError, ConnectionError, OSError)):
-        return "network"
+    if isinstance(exc, (RefreshError, OAuthDecryptionError)):
+        return "auth/revoked"
     if isinstance(exc, (ValueError, TypeError, KeyError, SyntaxError)):
         return "parse"
+    if isinstance(exc, HttpError):
+        status = getattr(exc, "status_code", None)
+        if status is None and getattr(exc, "resp", None) is not None:
+            status = getattr(exc.resp, "status", None)
+        if status in (401, 403):
+            return "auth/revoked"
+        if status == 429:
+            return "rate_limit"
+        if status is not None and status >= 500:
+            return "server"
+        return "unknown"
+    if isinstance(exc, (TimeoutError, ConnectionError, OSError)):
+        return "network"
+    name = exc.__class__.__name__
+    msg = str(exc)
     if any(k in name.lower() or k in msg.lower() for k in ["auth", "unauthorized", "forbidden", "credential", "revoke", "token", "401", "403"]):
         return "auth/revoked"
     return "unknown"

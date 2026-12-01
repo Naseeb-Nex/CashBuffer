@@ -18,6 +18,3 @@ CREATE TABLE IF NOT EXISTS ingress_runs (
 CREATE INDEX IF NOT EXISTS idx_ingress_runs_household_started ON ingress_runs(household_id, started_at DESC);
 
 ALTER TABLE ingress_configs ADD COLUMN IF NOT EXISTS manual_requested_at TIMESTAMPTZ NULL;
-
-
-ALTER TABLE ingress_configs ADD COLUMN IF NOT EXISTS manual_requested_at TIMESTAMPTZ NULL;
