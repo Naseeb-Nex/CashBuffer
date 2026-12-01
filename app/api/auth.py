@@ -155,15 +155,22 @@ async def get_current_user(
             )
 
     # Fallback for dev / unconfigured local environments
-    try:
-        payload = jwt.decode(token, options={"verify_signature": False})
-        user_id = payload.get("sub") or payload.get("user_id")
-        if user_id:
-            return str(user_id)
-    except Exception:
-        pass
+    if settings.AUTH_MODE == "test":
+        try:
+            payload = jwt.decode(
+                token,
+                key=settings.LOCAL_JWT_SECRET,
+                algorithms=["HS256"],
+                options={"verify_exp": False},
+            )
+            return str(payload.get("sub") or payload.get("user_id"))
+        except jwt.PyJWTError:
+            pass
 
-    return str(token)
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Unauthorized",
+    )
 
 class SyncUserPayload(BaseModel):
     idp_user_id: str | None = None
