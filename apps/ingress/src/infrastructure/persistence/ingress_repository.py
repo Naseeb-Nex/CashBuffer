@@ -126,7 +126,7 @@ class NativeIngressRepository(IngressRepository):
                 async with conn.cursor(row_factory=dict_row) as cur:
                     await cur.execute(
                         insert_sql,
-                        (household_id, user_id, raw_email_id, email_url, email_text, error_reason),
+                        (household_id, user_id, raw_email_id, email_url, None, error_reason),
                     )
                     row = await cur.fetchone()
                     return row is not None
