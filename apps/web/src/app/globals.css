@@ -1022,3 +1022,29 @@ tbody tr:hover {
 }
 
 
+
+/* Chart Kit Tokens */
+:root {
+  --chart-1: #D4F53C; /* lime */
+  --chart-2: #6F8CFF;
+  --chart-3: #3DDBC0;
+  --chart-4: #FFB84D;
+  --chart-5: #FF7AA8;
+  --chart-6: #B08CFF;
+  --chart-7: #5CC8FF;
+  --chart-8: #9EAFC9; /* grey */
+  --chart-inflow: var(--chart-1);
+  --chart-outflow: var(--chart-2);
+}
+
+.chart-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
