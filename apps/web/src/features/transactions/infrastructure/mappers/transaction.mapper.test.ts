@@ -79,5 +79,22 @@ test("transaction.mapper: converts create inputs to snake_case payload", () => {
   assert.equal(payload.amount, 150);
   assert.equal(payload.vendor_raw, "Uber");
   assert.equal(payload.is_inflow, false);
+  assert.equal(payload.currency, "INR");
+  assert.equal(payload.auto_categorize, true);
   assert.equal(payload.record_date, "2026-11-17");
+});
+
+test("transaction.mapper: converts create inputs with defaults for direct ingestion", () => {
+  const payload = toBackendCreatePayload({
+    amount: 500.5,
+    vendorRaw: "Swiggy",
+    isInflow: false,
+  });
+  assert.equal(payload.amount, 500.5);
+  assert.equal(payload.vendor_raw, "Swiggy");
+  assert.equal(payload.is_inflow, false);
+  assert.equal(payload.currency, "INR");
+  assert.equal(payload.category_id, null);
+  assert.equal(payload.auto_categorize, true);
+  assert.ok(payload.record_date);
 });

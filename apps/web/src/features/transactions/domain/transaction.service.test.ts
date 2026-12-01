@@ -33,9 +33,11 @@ test("transaction.service: isQuarantined correctly detects status", () => {
 test("transaction.service: validateTransactionInput checks positive amount and vendor", () => {
   assert.equal(validateTransactionInput(0, "Vendor"), "Amount must be a positive number");
   assert.equal(validateTransactionInput(-5, "Vendor"), "Amount must be a positive number");
+  assert.equal(validateTransactionInput(NaN, "Vendor"), "Amount must be a positive number");
   assert.equal(validateTransactionInput(10, ""), "Vendor/Description is required");
   assert.equal(validateTransactionInput(10, "   "), "Vendor/Description is required");
   assert.equal(validateTransactionInput(10, "Swiggy"), null);
+  assert.equal(validateTransactionInput(9999.99, "Salary Credited"), null);
 });
 
 test("transaction.service: getStatusBadgeVariant returns correct theme tokens", () => {
