@@ -34,10 +34,6 @@ def map_error_kind(exc: Exception) -> str:
         return "unknown"
     if isinstance(exc, (TimeoutError, ConnectionError, OSError)):
         return "network"
-    name = exc.__class__.__name__
-    msg = str(exc)
-    if any(k in name.lower() or k in msg.lower() for k in ["auth", "unauthorized", "forbidden", "credential", "revoke", "token", "401", "403"]):
-        return "auth/revoked"
     return "unknown"
 
 class IngressControlService:

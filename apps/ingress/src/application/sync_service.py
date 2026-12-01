@@ -185,13 +185,7 @@ class IngressSyncService:
             elif isinstance(e, (TimeoutError, ConnectionError, OSError)):
                 error_kind = "network"
             else:
-                err_str = str(e).lower()
-                if any(k in err_str for k in ["auth", "unauthorized", "forbidden", "token", "revoke", "401", "403"]):
-                    error_kind = "auth/revoked"
-                elif "429" in err_str or "rate limit" in err_str:
-                    error_kind = "rate_limit"
-                elif any(k in err_str for k in ["500", "502", "503", "504", "server"]):
-                    error_kind = "server"
+                error_kind = "unknown"
 
             error_message = e.__class__.__name__
             trigger = "manual" if job.manual_requested_at else "scheduled"
