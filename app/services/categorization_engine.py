@@ -39,7 +39,10 @@ async def decide(repo: CategorizationRepository, household_id: str, vendor_raw: 
 
 async def record_auto_assignment(repo: CategorizationRepository, household_id: str, user_id: str, tx_id: int,
                                  decision: Decision, prev_status: str, batch_id: uuid.UUID | None = None) -> None:
-    """Audit row (kind='auto', carries prev_* for undo) + rule hit_count."""
+    """Audit row (kind='auto', carries prev_* for undo) + rule hit_count. Once per tx: a duplicate insert that
+    returned an already-categorized row must not count a second hit."""
+    if await repo.has_auto_event(household_id, tx_id):
+        return
     await repo.increment_hit(household_id, decision.rule_id)
     await repo.add_event(household_id, user_id, tx_id, "auto", batch_id=batch_id, prev_category_id=None,
                          prev_status=prev_status, prev_source=None, new_category_id=decision.category_id,

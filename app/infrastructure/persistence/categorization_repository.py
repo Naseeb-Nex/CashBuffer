@@ -92,6 +92,11 @@ class CategorizationRepository:
              kind, batch_id), one=True)
         return row["id"]
 
+    async def has_auto_event(self, household_id: UUID, tx_id: int) -> bool:
+        row = await self._fetch("SELECT 1 AS x FROM categorization_events WHERE household_id = %s AND tx_id = %s "
+                                "AND kind = 'auto' LIMIT 1;", (household_id, tx_id), one=True)
+        return row is not None
+
     async def list_events_by_batch(self, household_id: UUID, batch_id: UUID) -> list[dict]:
         return await self._fetch(
             f"SELECT {_EVENT_COLS} FROM categorization_events WHERE household_id = %s AND batch_id = %s ORDER BY id;",

@@ -116,3 +116,15 @@ async def test_legacy_regex_rule_only_on_engine_miss(native_repo):
     assert tx.category_source is None and tx.rule_id is None and tx.review_reason is None
     rules = await native_repo.get_vendor_rules(u.id)
     assert all(r.vendor_regex for r in rules)
+
+
+async def test_record_auto_assignment_is_once_per_tx(native_repo):
+    from app.services.categorization_engine import Decision, record_auto_assignment
+    u, hid, cat = await _user(native_repo, "a")
+    cr = CategorizationRepository(native_repo.pool)
+    rule = await cr.upsert_rule(hid, u.id, "zomato", False, cat.id, "manual")
+    tx = await create_transaction(native_repo, u.idp_user_id, 10, vendor_raw="ZOMATO", record_date=date(2026, 12, 1))
+    d = Decision("zomato", cat.id, rule["id"])
+    await record_auto_assignment(cr, hid, u.id, tx.id, d, "parsed")  # simulated duplicate-insert replay
+    assert (await cr.get_rule(hid, "zomato", False))["hit_count"] == 1
+    assert len(await _events(native_repo, hid)) == 1
