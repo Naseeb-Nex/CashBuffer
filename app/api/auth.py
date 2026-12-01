@@ -112,11 +112,9 @@ async def get_current_user(
                 headers={"WWW-Authenticate": "Bearer"},
             )
 
-    else:
+    if credentials is None:
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Invalid AUTH_MODE",
-        )
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing authorization bearer token",
             headers={"WWW-Authenticate": "Bearer"},
         )

@@ -1,5 +1,5 @@
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
 
 class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5432/cashbuffer"
@@ -26,20 +26,22 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    def __init__(self, **data):
-        super().__init__(**data)
+    @model_validator(mode='after')
+    def validate_settings(self) -> 'Settings':
         if not self.AUTH_MODE:
             raise ValueError("AUTH_MODE must be set")
         if self.AUTH_MODE not in ["kinde", "local", "test"]:
             raise ValueError("AUTH_MODE must be one of: kinde, local, test")
-        if self.AUTH_MODE == "local":
+        
+        if self.AUTH_MODE in ["local", "test"]:
             if not self.LOCAL_JWT_SECRET or len(self.LOCAL_JWT_SECRET) < 32:
-                raise ValueError("LOCAL_JWT_SECRET must be at least 32 chars for local mode")
+                raise ValueError("LOCAL_JWT_SECRET must be at least 32 chars for local/test mode")
+        
         if self.AUTH_MODE == "kinde":
             if not self.KINDE_DOMAIN or not self.KINDE_AUDIENCE:
                 raise ValueError("KINDE_DOMAIN and KINDE_AUDIENCE required for kinde mode")
+        
         if self.AUTH_MODE == "test" and self.APP_ENV != "test":
-            raise ValueError("test mode allowed only in APP_ENV=test")
-
-
-settings = Settings()
+            raise ValueError("test mode allowed only when APP_ENV=test")
+        
+        return self
