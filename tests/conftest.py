@@ -94,6 +94,7 @@ async def setup_test_database():
 def isolate_test_auth_settings(monkeypatch):
     """Isolate tests from local .env KINDE_DOMAIN unless explicitly patched in test."""
     monkeypatch.setattr(settings, "KINDE_DOMAIN", "")
+    monkeypatch.setattr(settings, "LOCAL_JWT_SECRET", "test-only-secret-not-for-production-32b!")
     yield
 
 @pytest_asyncio.fixture(autouse=True)
@@ -128,10 +129,22 @@ def unique_user_alice():
 def unique_user_bob():
     return f"user_bob_{uuid.uuid4().hex[:8]}"
 
+import jwt
+
 @pytest_asyncio.fixture
 def auth_headers_alice(unique_user_alice):
-    return {"Authorization": f"Bearer {unique_user_alice}"}
+    token = jwt.encode(
+        {"sub": unique_user_alice, "exp": time.time() + 3600},
+        settings.LOCAL_JWT_SECRET,
+        algorithm="HS256"
+    )
+    return {"Authorization": f"Bearer {token}"}
 
 @pytest_asyncio.fixture
 def auth_headers_bob(unique_user_bob):
-    return {"Authorization": f"Bearer {unique_user_bob}"}
+    token = jwt.encode(
+        {"sub": unique_user_bob, "exp": time.time() + 3600},
+        settings.LOCAL_JWT_SECRET,
+        algorithm="HS256"
+    )
+    return {"Authorization": f"Bearer {token}"}
