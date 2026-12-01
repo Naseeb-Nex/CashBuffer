@@ -5,10 +5,33 @@ import type {
   GmailStatus,
   IngressConfig,
   IngressIntervalMinutes,
+  IngressRun,
+  IngressRunsList,
   IngressStatus,
   IngressTriggerResult,
   UpdateIngressConfigInput,
 } from "../../domain/ingress.model";
+
+export interface BackendIngressRunDto {
+  id: string;
+  household_id: string;
+  trigger: "scheduled" | "manual";
+  started_at: string;
+  finished_at: string | null;
+  status: "success" | "partial" | "failed";
+  emails_checked: number;
+  transactions_added: number;
+  unparsed_count: number;
+  error_kind: string | null;
+  error_message: string | null;
+}
+
+export interface BackendIngressRunsListDto {
+  items: BackendIngressRunDto[];
+  total: number;
+  limit: number;
+  offset: number;
+}
 
 export interface BackendIngressConfigDto {
   id: string;
@@ -37,6 +60,7 @@ export interface BackendIngressStatusDto {
   last_history_id: string | null;
   last_email_internal_date: number | null;
   checkpoint_updated_at: string | null;
+  last_run?: BackendIngressRunDto | null;
 }
 
 export interface BackendIngressTriggerDto {
@@ -62,6 +86,31 @@ export interface BackendGmailAuthorizeDto {
 export interface BackendGmailDisconnectDto {
   success: boolean;
   message: string;
+}
+
+export function toDomainIngressRun(dto: BackendIngressRunDto): IngressRun {
+  return {
+    id: dto.id,
+    householdId: dto.household_id,
+    trigger: dto.trigger || "scheduled",
+    startedAt: dto.started_at,
+    finishedAt: dto.finished_at,
+    status: dto.status || "success",
+    emailsChecked: dto.emails_checked ?? 0,
+    transactionsAdded: dto.transactions_added ?? 0,
+    unparsedCount: dto.unparsed_count ?? 0,
+    errorKind: dto.error_kind ?? null,
+    errorMessage: dto.error_message ?? null,
+  };
+}
+
+export function toDomainIngressRunsList(dto: BackendIngressRunsListDto): IngressRunsList {
+  return {
+    items: (dto.items || []).map(toDomainIngressRun),
+    total: dto.total ?? 0,
+    limit: dto.limit ?? 20,
+    offset: dto.offset ?? 0,
+  };
 }
 
 export function toDomainIngressConfig(dto: BackendIngressConfigDto): IngressConfig {
@@ -94,6 +143,7 @@ export function toDomainIngressStatus(dto: BackendIngressStatusDto): IngressStat
     lastHistoryId: dto.last_history_id,
     lastEmailInternalDate: dto.last_email_internal_date,
     checkpointUpdatedAt: dto.checkpoint_updated_at,
+    lastRun: dto.last_run ? toDomainIngressRun(dto.last_run) : null,
   };
 }
 
@@ -138,7 +188,6 @@ export function toDomainGmailDisconnectResult(dto: BackendGmailDisconnectDto): G
 }
 
 export function toBackendUpdateIngressPayload(input: UpdateIngressConfigInput): Record<string, unknown> {
-
   const payload: Record<string, unknown> = {
     provider: input.provider || "gmail",
   };

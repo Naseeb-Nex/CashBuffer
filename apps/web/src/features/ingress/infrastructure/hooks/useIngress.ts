@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   GmailStatus,
   IngressConfig,
+  IngressRun,
   IngressStatus,
   UpdateIngressConfigInput,
 } from "../../domain/ingress.model";
@@ -14,10 +15,30 @@ export function useIngress(provider: string = "gmail") {
   const [status, setStatus] = useState<IngressStatus | null>(null);
   const [gmailStatus, setGmailStatus] = useState<GmailStatus | null>(null);
   const [gmailConfigError, setGmailConfigError] = useState<unknown | null>(null);
+  const [runs, setRuns] = useState<IngressRun[]>([]);
+  const [totalRuns, setTotalRuns] = useState<number>(0);
+  const [runsLoading, setRunsLoading] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
   const [syncing, setSyncing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const fetchRuns = useCallback(async (limit: number = 20, offset: number = 0) => {
+    setRunsLoading(true);
+    try {
+      const data = await defaultIngressRepository.getIngressRuns(limit, offset);
+      if (offset === 0) {
+        setRuns(data.items);
+      } else {
+        setRuns((prev) => [...prev, ...data.items]);
+      }
+      setTotalRuns(data.total);
+    } catch {
+      // Ignore
+    } finally {
+      setRunsLoading(false);
+    }
+  }, []);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -35,12 +56,13 @@ export function useIngress(provider: string = "gmail") {
       setConfig(cfg);
       setStatus(stat);
       setGmailStatus(gStat);
+      fetchRuns();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to load email settings");
     } finally {
       setLoading(false);
     }
-  }, [provider]);
+  }, [provider, fetchRuns]);
 
   useEffect(() => {
     fetchData();
@@ -97,6 +119,10 @@ export function useIngress(provider: string = "gmail") {
   };
 
   return {
+    runs,
+    totalRuns,
+    runsLoading,
+    fetchRuns,
     config,
     status,
     gmailStatus,

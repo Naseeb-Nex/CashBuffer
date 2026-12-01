@@ -45,7 +45,7 @@ export function getStatusColor(status: string): "idle" | "running" | "error" | "
   return "idle";
 }
 
-export type ConnectionStateKey = "connected" | "not_connected" | "needs_reconnect" | "not_configured" | "error";
+export type ConnectionStateKey = "connected" | "not_connected" | "needs_reconnect" | "not_configured" | "error" | "not_set_up";
 
 export interface EmailConnectionInfo {
   state: ConnectionStateKey;
@@ -337,5 +337,34 @@ export function mapGmailApiError(error: unknown): string {
   }
 
   return sanitizeErrorMessage(error);
+}
+
+export interface RunBadgeInfo {
+  label: string;
+  badgeClass: string;
+}
+
+export function formatRunStatusBadge(status: string | null | undefined): RunBadgeInfo {
+  if (!status) return { label: "Unknown", badgeClass: "badge-dark" };
+  const s = status.toLowerCase();
+  switch (s) {
+    case "success":
+      return { label: "Success", badgeClass: "badge-success" };
+    case "partial":
+      return { label: "Partial", badgeClass: "badge-warning" };
+    case "failed":
+      return { label: "Failed", badgeClass: "badge-danger" };
+    default:
+      return { label: status, badgeClass: "badge-dark" };
+  }
+}
+
+export function formatTriggerBadge(trigger: string | null | undefined): RunBadgeInfo {
+  if (!trigger) return { label: "Scheduled", badgeClass: "badge-dark" };
+  const t = trigger.toLowerCase();
+  if (t === "manual") {
+    return { label: "Manual", badgeClass: "badge-info" };
+  }
+  return { label: "Scheduled", badgeClass: "badge-dark" };
 }
 
