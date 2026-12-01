@@ -54,7 +54,7 @@ class IngressRepository(ABC):
         user_id: uuid.UUID,
         alert: ParsedAlert,
     ) -> bool:
-        """Insert transaction with dedupe protection. Returns True if inserted, False if duplicate."""
+        """Insert transaction with dedupe protection. Returns True if inserted, False if duplicate (ON CONFLICT DO NOTHING on (household_id, raw_email_id))."""
         pass
 
     @abstractmethod
@@ -64,10 +64,10 @@ class IngressRepository(ABC):
         user_id: uuid.UUID,
         raw_email_id: str | None,
         email_url: str | None,
-        email_text: str,
+        email_text: str | None,
         error_reason: str,
-    ) -> None:
-        """Record unparseable or erroring alert into quarantined_emails."""
+    ) -> bool:
+        """Record unparseable or erroring alert into quarantined_emails. Returns True if inserted, False if duplicate (ON CONFLICT DO NOTHING on (household_id, raw_email_id)). Never persists the email body (email_text stored as None)."""
         pass
 
     @abstractmethod
