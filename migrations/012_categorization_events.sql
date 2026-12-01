@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS categorization_events (
     prev_source TEXT,
     new_category_id INTEGER REFERENCES categories (id) ON DELETE SET NULL,
     rule_id INTEGER REFERENCES vendor_rules (id) ON DELETE SET NULL,
-    kind TEXT NOT NULL CHECK (kind IN ('manual', 'bulk_apply', 'undo')),
+    kind TEXT NOT NULL CHECK (kind IN ('auto', 'manual', 'bulk_apply', 'undo')),
     batch_id UUID,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
