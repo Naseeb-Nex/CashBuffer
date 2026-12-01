@@ -13,14 +13,14 @@ from app.domain.ingress_schemas import (
 )
 
 def map_error_kind(exc: Exception) -> str:
-    name = exc.__class__.__name__.lower()
-    msg = str(exc).lower()
-    if any(k in name or k in msg for k in ["auth", "unauthorized", "forbidden", "credential", "revoke", "token", "401", "403"]):
-        return "auth/revoked"
-    if any(k in name or k in msg for k in ["timeout", "connect", "network", "request", "http"]):
+    """Map exception to a tight, well-defined error kind."""
+    name = exc.__class__.__name__
+    if isinstance(exc, (TimeoutError, ConnectionError, OSError)):
         return "network"
-    if any(k in name or k in msg for k in ["parse", "value", "key", "format"]):
+    if isinstance(exc, (ValueError, TypeError, KeyError, SyntaxError)):
         return "parse"
+    if "auth" in name.lower() or "token" in name.lower() or "unauthorized" in name.lower() or "forbidden" in name.lower():
+        return "auth/revoked"
     return "unknown"
 
 class IngressControlService:
@@ -57,12 +57,12 @@ class IngressControlService:
         trigger: str,
         check_func: Any = None,
         *args,
-        emails_checked: int = 0,
-        transactions_added: int = 0,
-        unparsed_count: int = 0,
         **kwargs,
     ) -> Any:
         started_at = datetime.now(timezone.utc)
+        emails_checked = 0
+        transactions_added = 0
+        unparsed_count = 0
         try:
             if check_func:
                 if inspect.iscoroutinefunction(check_func):
@@ -71,6 +71,12 @@ class IngressControlService:
                     res = check_func(*args, **kwargs)
             else:
                 res = None
+
+            if isinstance(res, dict):
+                emails_checked = res.get("emails_checked", res.get("inserted", 0) + res.get("skipped", 0) + res.get("quarantined", 0))
+                transactions_added = res.get("transactions_added", res.get("inserted", 0))
+                unparsed_count = res.get("unparsed_count", res.get("quarantined", 0))
+
             finished_at = datetime.now(timezone.utc)
             status = "partial" if unparsed_count > 0 else "success"
             await self.repo.record_run(
@@ -87,7 +93,7 @@ class IngressControlService:
         except Exception as e:
             finished_at = datetime.now(timezone.utc)
             error_kind = map_error_kind(e)
-            error_message = str(e)[:200]
+            error_message = f"Check failed: {e.__class__.__name__}"
             await self.repo.record_run(
                 household_id=household_id,
                 trigger=trigger,
@@ -106,11 +112,9 @@ class IngressControlService:
         self, idp_user_id: str, provider: str = "gmail"
     ) -> IngressTriggerResponse:
         user_id, household_id = await self.repo.get_or_create_user_and_household(idp_user_id)
-        async def _trigger():
-            return await self.repo.trigger_sync(
-                household_id=household_id, user_id=user_id, provider=provider
-            )
-        config = await self.run_check(household_id, "manual", _trigger)
+        config = await self.repo.trigger_sync(
+            household_id=household_id, user_id=user_id, provider=provider
+        )
         cfg_resp = IngressConfigResponse(**config)
         return IngressTriggerResponse(
             message="Sync triggered successfully",

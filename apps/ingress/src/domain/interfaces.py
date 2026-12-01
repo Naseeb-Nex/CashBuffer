@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any
+from datetime import datetime
 import uuid
 
 from apps.ingress.src.domain.models import (
@@ -86,14 +86,20 @@ class IngressRepository(ABC):
         pass
 
     @abstractmethod
-    async def mark_job_status(
+    async def record_run(
         self,
-        job_id: uuid.UUID,
+        household_id: uuid.UUID,
+        trigger: str,
+        started_at: datetime,
+        finished_at: datetime,
         status: str,
-        interval_minutes: int,
-        error: str | None = None,
+        emails_checked: int = 0,
+        transactions_added: int = 0,
+        unparsed_count: int = 0,
+        error_kind: str | None = None,
+        error_message: str | None = None,
     ) -> None:
-        """Update job status and set next_run_at."""
+        """Record sync run outcome."""
         pass
 
     @abstractmethod

@@ -161,6 +161,61 @@ class NativeIngressRepository(IngressRepository):
                     (household_id, last_email_internal_date, increment_processed),
                 )
 
+    async def record_run(
+        self,
+        household_id: uuid.UUID,
+        trigger: str,
+        started_at: datetime,
+        finished_at: datetime,
+        status: str,
+        emails_checked: int = 0,
+        transactions_added: int = 0,
+        unparsed_count: int = 0,
+        error_kind: str | None = None,
+        error_message: str | None = None,
+    ) -> None:
+        query = """
+            INSERT INTO ingress_runs (
+                id, household_id, trigger, started_at, finished_at,
+                status, emails_checked, transactions_added, unparsed_count,
+                error_kind, error_message
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
+        """
+        async with self.pool.connection() as conn:
+            async with conn.cursor() as cur:
+                await cur.execute(
+                    query,
+                    (
+                        uuid.uuid4(),
+                        household_id,
+                        trigger,
+                        started_at,
+                        finished_at,
+                        status,
+                        emails_checked,
+                        transactions_added,
+                        unparsed_count,
+                        error_kind,
+                        error_message,
+                    ),
+                )
+
+        # Retention: delete runs beyond newest 200
+        delete_query = """
+            DELETE FROM ingress_runs
+            WHERE household_id = %s
+              AND id NOT IN (
+                  SELECT id FROM ingress_runs
+                  WHERE household_id = %s
+                  ORDER BY started_at DESC
+                  LIMIT 200
+              );
+        """
+        async with self.pool.connection() as conn:
+            async with conn.cursor() as cur:
+                await cur.execute(delete_query, (household_id, household_id))
+
     async def mark_job_status(
         self,
         job_id: uuid.UUID,
