@@ -45,3 +45,4 @@ class Settings(BaseSettings):
             raise ValueError("test mode allowed only when APP_ENV=test")
         
         return self
+settings = Settings()
