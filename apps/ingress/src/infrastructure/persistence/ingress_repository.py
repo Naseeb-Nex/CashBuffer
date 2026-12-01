@@ -112,19 +112,30 @@ class NativeIngressRepository(IngressRepository):
         email_url: str | None,
         email_text: str | None,
         error_reason: str,
-    ) -> None:
-        query = """
+    ) -> bool:
+        insert_sql = """
             INSERT INTO quarantined_emails (
                 household_id, user_id, raw_email_id, email_url, email_text, error_reason, created_at
             )
-            VALUES (%s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP);
+            VALUES (%s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
+            ON CONFLICT DO NOTHING
+            RETURNING id;
         """
-        async with self.pool.connection() as conn:
-            async with conn.cursor() as cur:
-                await cur.execute(
-                    query,
-                    (household_id, user_id, raw_email_id, email_url, None, error_reason),
-                )
+        try:
+            async with self.pool.connection() as conn:
+                async with conn.cursor(row_factory=dict_row) as cur:
+                    await cur.execute(
+                        insert_sql,
+                        (household_id, user_id, raw_email_id, email_url, email_text, error_reason),
+                    )
+                    row = await cur.fetchone()
+                    return row is not None
+        except Exception as e:
+            err_str = str(e).lower()
+            if "unique constraint" in err_str or "duplicate key" in err_str or "violates unique constraint" in err_str:
+                logger.info("Duplicate quarantined email skipped: household=%s, email_id=%s", household_id, raw_email_id)
+                return False
+            raise e
 
     async def get_checkpoint(self, household_id: uuid.UUID) -> SyncCheckpoint | None:
         query = """
