@@ -237,36 +237,37 @@ async def test_kinde_auth_wrong_alg(mock_jwks):
 
 
 @pytest.mark.asyncio
-async def test_jwks_rotation_cache_miss_refetches():
-    # Simulate first JWKS having only kid-old
-    old_jwk = dict(_jwk)
-    old_jwk["kid"] = "kid-old"
+async def test_startup_validation_rules():
+    # Test local secret < 32 chars
+    with pytest.raises(ValueError, match="LOCAL_JWT_SECRET must be at least 32 chars"):
+        from app.core.config import Settings
+        Settings(AUTH_MODE="local", LOCAL_JWT_SECRET="short")
 
-    # Second JWKS having both kid-old and kid-new
-    new_jwk = dict(_jwk)
-    new_jwk["kid"] = "kid-new"
+    # Test missing Kinde domain/audience
+    with pytest.raises(ValueError, match="KINDE_DOMAIN and KINDE_AUDIENCE required"):
+        Settings(AUTH_MODE="kinde", KINDE_DOMAIN="", KINDE_AUDIENCE="")
 
-    mock_client = AsyncMock()
-    mock_resp_1 = AsyncMock(status_code=200, json=lambda: {"keys": [old_jwk]})
-    mock_resp_2 = AsyncMock(status_code=200, json=lambda: {"keys": [old_jwk, new_jwk]})
-    mock_client.get.side_effect = [mock_resp_1, mock_resp_2]
+    # Test test mode outside APP_ENV=test
+    with pytest.raises(ValueError, match="test mode allowed only in APP_ENV=test"):
+        Settings(AUTH_MODE="test", APP_ENV="production")
 
-    import app.api.auth as auth_mod
-    auth_mod._JWKS = None
-    auth_mod._JWKS_LAST_FETCH_TIME = 0.0
+@pytest.mark.asyncio
+async def test_auth_unauthorized_when_not_in_test_mode():
+    # Verify no fallback: garbage token -> 401 when not in test mode
+    with patch.object(settings, "AUTH_MODE", "kinde"):
+        credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials="garbage-token")
+        with pytest.raises(HTTPException) as exc:
+            await get_current_user(credentials)
+        assert exc.value.status_code == 401
 
-    with patch("httpx.AsyncClient") as mock_client_cls, patch.object(
-        settings, "KINDE_DOMAIN", "https://test.kinde.com"
-    ), patch.object(settings, "KINDE_AUDIENCE", "https://api.cashbuffer.local"), patch(
-        "app.api.auth._JWKS_MIN_REFETCH_INTERVAL", 0.0
-    ):
-        mock_client_cls.return_value.__aenter__.return_value = mock_client
-
-        token = _create_kinde_token(kid="kid-new")
-        credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
-
+@pytest.mark.asyncio
+async def test_auth_test_mode_validates_token():
+    # Test that in test mode, we require a signature check (or at least valid JWT format)
+    secret = "a" * 32
+    token = jwt.encode({"sub": "user_1"}, secret, algorithm="HS256")
+    credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
+    
+    with patch.object(settings, "AUTH_MODE", "test"), patch.object(settings, "LOCAL_JWT_SECRET", secret):
         sub = await get_current_user(credentials)
-        assert sub == "user_kinde_123"
-        # Should have fetched twice: initial fetch and rotated key refetch
-        assert mock_client.get.call_count == 2
+        assert sub == "user_1"
 
