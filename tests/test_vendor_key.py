@@ -46,8 +46,6 @@ def test_none_never_auto(raw):
 
 @pytest.mark.parametrize("raw,key", CASES)
 def test_idempotent(raw, key):
-    if key == "atm cash":  # shortcut: atm cash is a channel-derived key, not re-normalizable
-        return
     assert normalize_vendor(key).key == key
 
 
@@ -70,3 +68,47 @@ def test_channel_and_type():
     assert normalize_vendor("UPI/P2M/412398765432/SWIGGY").channel == "upi"
     with pytest.raises(Exception):
         r.key = "x"  # frozen
+
+
+# Different merchants must NEVER share a key (a wrong key = a wrong auto-category).
+PAIRS = [
+    ("Axis Mutual Fund", "Axis Bank Charges"), ("HDFC Bank Charges", "HDFC Mutual Fund"),
+    ("Paytm Payments Bank fee", "Paytm Mall"), ("Bank of India ATM fee", "Bank of India Home Loan"),
+    ("Coca-Cola", "Coca Cola Store"), ("Mc-Donald", "Mc Donald Hotels"), ("T-Mobile", "T Systems"),
+    ("7-Eleven", "7 Star Mart"), ("Agoda2", "Agoda"), ("Studio54", "Studio"), ("Route66", "Route"),
+    ("Bigbasket2", "Bigbasket"), ("Delhi Darbar", "Mumbai Darbar"), ("Pos Systems", "Neft Systems"),
+    ("India Today", "Today"), ("Payment Gateway Co", "Transfer Gateway Co"), ("Axis Pharmacy", "HDFC Pharmacy"),
+    ("UPI/P2M/1/Alpha Foods", "UPI/P2M/1/Beta Foods"), ("Kotak Securities", "Kotak Mahindra Prime"),
+    ("Yes Madam", "Yes Mart"), ("Union Cafe", "Union Garage"),
+]
+
+
+@pytest.mark.parametrize("a,b", PAIRS)
+def test_collision_pairs(a, b):
+    ka, kb = normalize_vendor(a).key, normalize_vendor(b).key
+    assert ka is not None and kb is not None and ka != kb
+
+
+@pytest.mark.parametrize("raw", ["HDFC Bank", "Axis Bank", "Paytm Payments Bank", "Bank of India", "paytm", "UPI/P2M/1/HDFC BANK"])
+def test_bank_only_is_none(raw):
+    assert normalize_vendor(raw).key is None
+
+
+@pytest.mark.parametrize("raw,key", [("Coca-Cola", "coca-cola"), ("7-Eleven", "7-eleven"), ("T-Mobile", "t-mobile"),
+                                     ("Agoda2", "agoda2"), ("Studio54", "studio54"), ("Route66", "route66"),
+                                     ("UPI/P2M/111111111111/Bigbasket2", "bigbasket2")])
+def test_hyphens_and_digits_kept(raw, key):
+    assert normalize_vendor(raw).key == key
+
+
+def test_vpa_trailing_digits_only_for_local_part():
+    assert normalize_vendor("shop99@ybl").key == "shop"
+    assert normalize_vendor("UPI/P2M/1/Agoda2/agoda2@ybl").key == "agoda2"
+
+
+def test_person_rule_narrow():
+    assert normalize_vendor("UPI/P2M/1/foo@ybl").is_person is False
+    assert normalize_vendor("UPI/9876543210@ybl").is_person is True
+    assert normalize_vendor("UPI/P2M/9876543210@ybl").is_person is False
+    assert normalize_vendor("IMPS/RELIANCE/123").is_person is False
+    assert normalize_vendor("zomato@okaxis").is_person is False
