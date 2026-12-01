@@ -13,11 +13,6 @@ def get_test_token(user_id="TEST_USER_1"):
         algorithm="HS256"
     )
 
-import pytest
-from httpx import ASGITransport, AsyncClient
-
-from main import app
-
 
 @pytest.mark.asyncio
 async def test_idempotency_direct_ingestion():
