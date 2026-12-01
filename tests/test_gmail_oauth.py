@@ -630,6 +630,7 @@ async def test_status_endpoint_states(
         "last_synced_at": None,
         "interval_minutes": 60,
         "is_enabled": False,
+        "last_error": None,
     }
 
     # 2. Connected
