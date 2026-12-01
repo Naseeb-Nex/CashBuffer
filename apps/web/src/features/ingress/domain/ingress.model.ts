@@ -41,3 +41,24 @@ export interface IngressTriggerResult {
   status: string;
   config: IngressConfig;
 }
+
+export type GmailConnectionStatusType = "not_connected" | "connected" | "needs_reconnect";
+
+export interface GmailStatus {
+  connected: boolean;
+  status: GmailConnectionStatusType;
+  accountEmail: string | null;
+  lastSyncedAt: string | null;
+  intervalMinutes: number;
+  isEnabled: boolean;
+}
+
+export interface GmailAuthorizeResult {
+  authorizationUrl: string;
+}
+
+export interface GmailDisconnectResult {
+  success: boolean;
+  message: string;
+}
+

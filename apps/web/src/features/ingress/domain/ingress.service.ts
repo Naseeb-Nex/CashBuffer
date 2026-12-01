@@ -45,7 +45,7 @@ export function getStatusColor(status: string): "idle" | "running" | "error" | "
   return "idle";
 }
 
-export type ConnectionStateKey = "connected" | "not_set_up" | "error";
+export type ConnectionStateKey = "connected" | "not_connected" | "needs_reconnect" | "not_configured" | "error";
 
 export interface EmailConnectionInfo {
   state: ConnectionStateKey;
@@ -53,6 +53,7 @@ export interface EmailConnectionInfo {
   badgeClass: string;
   message: string;
 }
+
 
 const SENSITIVE_PATTERNS = [
   // Stack traces & code lines
@@ -164,6 +165,81 @@ export function getEmailConnectionStatus(
   };
 }
 
+
+export function getGmailCardState(
+  status: { connected: boolean; status: string; accountEmail: string | null } | null | undefined,
+  configError?: unknown
+): {
+  state: ConnectionStateKey;
+  label: string;
+  badgeClass: string;
+  message: string;
+  accountEmail: string | null;
+  buttonLabel: string;
+  isActionable: boolean;
+} {
+  // Check if server is unconfigured (503 / gmail_not_configured)
+  const errObj = configError as { statusCode?: number; details?: { code?: string } } | undefined;
+  if (errObj && (errObj.statusCode === 503 || errObj.details?.code === "gmail_not_configured")) {
+    return {
+      state: "not_configured",
+      label: "Not set up",
+      badgeClass: "badge-dark",
+      message: "Email connection is not set up on the server yet. Ask the person who runs CashBuffer to add the Google sign-in keys.",
+      accountEmail: null,
+      buttonLabel: "Connect Gmail",
+      isActionable: false,
+    };
+  }
+
+  if (!status || status.status === "not_connected" || (!status.connected && status.status !== "needs_reconnect")) {
+    return {
+      state: "not_connected",
+      label: "Not connected",
+      badgeClass: "badge-dark",
+      message: "Connect your Gmail account to automatically import transactions.",
+      accountEmail: null,
+      buttonLabel: "Connect Gmail",
+      isActionable: true,
+    };
+  }
+
+  if (status.status === "needs_reconnect") {
+    return {
+      state: "needs_reconnect",
+      label: "Needs reconnect",
+      badgeClass: "badge-warning",
+      message: "Google asked us to sign in again",
+      accountEmail: status.accountEmail ?? null,
+      buttonLabel: "Reconnect Gmail",
+      isActionable: true,
+    };
+  }
+
+  if (status.connected || status.status === "connected") {
+    return {
+      state: "connected",
+      label: "Connected",
+      badgeClass: "badge-success",
+      message: status.accountEmail ? `Connected as ${status.accountEmail}` : "Connected to Gmail",
+      accountEmail: status.accountEmail ?? null,
+      buttonLabel: "Disconnect",
+      isActionable: true,
+    };
+  }
+
+  return {
+    state: "not_connected",
+    label: "Not connected",
+    badgeClass: "badge-dark",
+    message: "Connect your Gmail account to automatically import transactions.",
+    accountEmail: null,
+    buttonLabel: "Connect Gmail",
+    isActionable: true,
+  };
+}
+
+
 export interface ExecutionBadgeInfo {
   label: "Waiting" | "Checking now..." | "Needs attention";
   badgeClass: string;
@@ -221,3 +297,45 @@ export function formatFriendlyNextRun(
   }
   return formatFriendlyDateTime(dateStr, timeZone);
 }
+
+export function mapOAuthErrorMessage(code: string | null | undefined): string {
+  if (!code) return "An unexpected error occurred while connecting your email.";
+  const normalized = code.toLowerCase().trim();
+
+  switch (normalized) {
+    case "gmail_consent_denied":
+    case "access_denied":
+      return "Google sign-in was cancelled or permission was denied. You can connect again whenever you are ready.";
+    case "no_refresh_token":
+      return "Google did not provide continuous access. Please reconnect and make sure to approve access.";
+    case "gmail_not_configured":
+      return "Email connection is not set up on the server yet. Ask the person who runs CashBuffer to add the Google sign-in keys.";
+    case "invalid_state":
+      return "The connection request expired or was invalid. Please try connecting again.";
+    case "missing_code":
+      return "Google did not return an authorization code. Please try connecting again.";
+    case "token_exchange_failed":
+      return "Could not complete sign-in with Google. Please try again.";
+    default:
+      return "Could not connect to Google. Please try again.";
+  }
+}
+
+export function mapGmailApiError(error: unknown): string {
+  if (!error) return "An unexpected error occurred.";
+
+  const errObj = error as { statusCode?: number; details?: { code?: string; message?: string; detail?: string }; message?: string };
+  const statusCode = errObj.statusCode;
+  const detailCode = errObj.details?.code;
+
+  if (statusCode === 503 || detailCode === "gmail_not_configured") {
+    return "Email connection is not set up on the server yet. Ask the person who runs CashBuffer to add the Google sign-in keys.";
+  }
+
+  if (statusCode === 403) {
+    return "Only the household owner can disconnect Gmail.";
+  }
+
+  return sanitizeErrorMessage(error);
+}
+
