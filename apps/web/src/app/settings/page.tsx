@@ -14,6 +14,7 @@ import {
 } from "@/features/ingress/domain/ingress.service";
 import { IngressIntervalMinutes } from "@/features/ingress/domain/ingress.model";
 import { useIngress } from "@/features/ingress/infrastructure/hooks/useIngress";
+import { IngressRunsCard } from "@/features/ingress/ui/IngressRunsCard";
 import { validateTransactionInput } from "@/features/transactions/domain/transaction.service";
 import { useTransactions } from "@/features/transactions/infrastructure/hooks/useTransactions";
 
@@ -32,6 +33,10 @@ export default function SettingsPage() {
     triggerSync,
     connectGmail,
     disconnectGmail,
+    runs,
+    totalRuns,
+    runsLoading,
+    fetchRuns,
   } = useIngress();
   const { createTransaction } = useTransactions();
 
@@ -563,19 +568,12 @@ export default function SettingsPage() {
         </div>
 
         {/* Card 5: Logs */}
-        <div className="card" aria-labelledby="card-logs-heading">
-          <div className="card-title" id="card-logs-heading">
-            Activity Logs
-          </div>
-          <div className="settings-placeholder-box">
-            <p style={{ margin: 0, fontSize: "var(--font-body-sm-size)", color: "var(--ink)" }}>
-              Check history will appear here
-            </p>
-            <p style={{ margin: "var(--space-xs) 0 0 0", fontSize: "var(--font-caption-size)", color: "var(--ink-muted)" }}>
-              Check history will be added soon.
-            </p>
-          </div>
-        </div>
+        <IngressRunsCard
+          runs={runs}
+          total={totalRuns}
+          loading={runsLoading}
+          onLoadMore={() => fetchRuns(20, runs.length)}
+        />
       </section>
 
       {/* Disconnect confirmation dialog */}

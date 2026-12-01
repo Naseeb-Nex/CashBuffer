@@ -11,6 +11,8 @@ import {
   toDomainGmailDisconnectResult,
   toDomainGmailStatus,
   toDomainIngressConfig,
+  toDomainIngressRun,
+  toDomainIngressRunsList,
   toDomainIngressStatus,
   toDomainIngressTriggerResult,
 } from "./ingress.mapper.ts";
@@ -139,3 +141,52 @@ test("ingress.mapper: maps backend gmail status, authorize and disconnect dtos",
 });
 
 
+
+const runDto = {
+  id: "r1",
+  household_id: "h1",
+  trigger: "manual" as const,
+  started_at: "2026-12-02T10:00:00Z",
+  finished_at: "2026-12-02T10:00:05Z",
+  status: "failed" as const,
+  emails_checked: 3,
+  transactions_added: 1,
+  unparsed_count: 2,
+  error_kind: "rate_limit",
+  error_message: "HttpError",
+};
+
+test("ingress.mapper: maps a run DTO to the domain model", () => {
+  const run = toDomainIngressRun(runDto);
+  assert.equal(run.householdId, "h1");
+  assert.equal(run.trigger, "manual");
+  assert.equal(run.emailsChecked, 3);
+  assert.equal(run.transactionsAdded, 1);
+  assert.equal(run.unparsedCount, 2);
+  assert.equal(run.errorKind, "rate_limit");
+  assert.equal(run.errorMessage, "HttpError");
+});
+
+test("ingress.mapper: maps a runs list and defaults missing counts", () => {
+  const list = toDomainIngressRunsList({
+    items: [{ ...runDto, error_kind: null, error_message: null }],
+    total: 5,
+    limit: 20,
+    offset: 0,
+  });
+  assert.equal(list.total, 5);
+  assert.equal(list.items.length, 1);
+  assert.equal(list.items[0].errorKind, null);
+  assert.deepEqual(toDomainIngressRunsList({ items: [], total: 0, limit: 20, offset: 0 }).items, []);
+});
+
+test("ingress.mapper: status lastRun is null when absent and mapped when present", () => {
+  const base = {
+    household_id: "h1", provider: "gmail", is_enabled: true, interval_minutes: 60,
+    last_run_at: null, next_run_at: null, status: "idle", last_error: null,
+    total_processed: 0, last_history_id: null, last_email_internal_date: null,
+    checkpoint_updated_at: null,
+  };
+  assert.equal(toDomainIngressStatus(base as never).lastRun, null);
+  assert.equal(toDomainIngressStatus({ ...base, last_run: runDto } as never).lastRun?.id, "r1");
+});
