@@ -40,4 +40,7 @@ async def test_enabling_schedule_recalculates_next_run_at():
     sql, params = cursor.execute.call_args.args
     assert "next_run_at = CASE" in sql
     assert "CURRENT_TIMESTAMP + make_interval" in sql
+    assert "WHEN COALESCE(%s, TRUE)" in sql
+    # First pair drives new-row scheduling; final pair drives conflict updates.
+    assert params[6:8] == (True, 30)
     assert params[-2:] == (True, 30)

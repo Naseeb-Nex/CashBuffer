@@ -194,7 +194,15 @@ class PsycopgIngressRepository:
                             id, household_id, user_id, provider, is_enabled,
                             interval_minutes, status, next_run_at, created_at
                         )
-                        VALUES (%s, %s, %s, %s, COALESCE(%s, TRUE), COALESCE(%s, 60), 'idle', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                        VALUES (
+                            %s, %s, %s, %s, COALESCE(%s, TRUE), COALESCE(%s, 60), 'idle',
+                            CASE
+                                WHEN COALESCE(%s, TRUE)
+                                THEN CURRENT_TIMESTAMP + make_interval(mins => COALESCE(%s, 60))
+                                ELSE CURRENT_TIMESTAMP
+                            END,
+                            CURRENT_TIMESTAMP
+                        )
                         ON CONFLICT (household_id, provider) DO UPDATE
                         SET is_enabled = COALESCE(%s, ingress_configs.is_enabled),
                             interval_minutes = COALESCE(%s, ingress_configs.interval_minutes),
@@ -211,6 +219,8 @@ class PsycopgIngressRepository:
                             household_id,
                             user_id,
                             provider,
+                            is_enabled,
+                            interval_minutes,
                             is_enabled,
                             interval_minutes,
                             is_enabled,
