@@ -123,6 +123,7 @@ class IngressSyncService:
                     )
                 else:
                     # Unrecognized alert format -> Quarantine (without storing email body)
+                    # Note: checkpoint is updated for both successful quarantine and duplicate skip
                     quarantined = await self.repository.quarantine_email(
                         household_id=job.household_id,
                         user_id=job.user_id,
