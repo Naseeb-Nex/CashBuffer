@@ -1,156 +1,164 @@
 "use client";
 
-import { useState } from "react";
-import { formatCurrency, formatDate } from "@/features/transactions/domain/transaction.service";
-import { useQuarantine } from "@/features/quarantine/infrastructure/hooks/useQuarantine";
+import { AutoRecentRow } from "@/features/review-inbox/components/AutoRecentRow";
+import { EmailRow } from "@/features/review-inbox/components/EmailRow";
+import { EmptyState } from "@/features/review-inbox/components/EmptyState";
+import { ErrorState } from "@/features/review-inbox/components/ErrorState";
+import { InboxRow } from "@/features/review-inbox/components/InboxRow";
+import { UndoToast } from "@/features/review-inbox/components/UndoToast";
+import { rememberDefault } from "@/features/review-inbox/domain/mappers";
+import { useReviewInbox } from "@/features/review-inbox/hooks/useReviewInbox";
 
 export default function QuarantinePage() {
   const {
     items,
+    total,
+    tab,
+    setTab,
+    autoItems,
     categories,
     loading,
-    actionInProgress,
     error,
-    notice,
+    remember,
+    setRemember,
+    selectedCategory,
+    setSelectedCategory,
+    notSpendingCategory,
+    undoState,
+    resolve,
+    notSpending,
+    markHandled,
+    fixAuto,
+    undo,
+    dismissUndo,
     refresh,
-    resolveItem,
-    dismissItem,
-    reEvaluate,
-  } = useQuarantine();
+  } = useReviewInbox();
 
-  const [selectedCategories, setSelectedCategories] = useState<Record<number, number>>({});
-
-  const handleCategoryChange = (txId: number, categoryId: number) => {
-    setSelectedCategories((prev) => ({ ...prev, [txId]: categoryId }));
-  };
-
-  const handleResolve = async (txId: number) => {
-    const categoryId = selectedCategories[txId] || (categories[0] ? categories[0].id : null);
-    if (!categoryId) {
-      alert("Please select a category first");
-      return;
-    }
-    await resolveItem({
-      transactionId: txId,
-      categoryId,
-    });
-  };
+  const isInitialLoading = loading && items.length === 0 && autoItems.length === 0;
 
   return (
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Quarantine Review</h1>
+          <h1 className="page-title">Review inbox</h1>
           <p className="page-subtitle">
-            Transactions requiring verification or categorization confirmation
+            Verify new vendors, unparsed alerts, and recent auto-categorizations
           </p>
         </div>
-        <div style={{ display: "flex", gap: "var(--space-md)" }}>
-          <button
-            onClick={() => reEvaluate()}
-            disabled={actionInProgress}
-            className="btn btn-secondary btn-sm"
-            aria-label="Re-evaluate all items against vendor rules"
-          >
-            Run Rule Engine
-          </button>
-          <button
-            onClick={() => refresh()}
-            disabled={loading}
-            className="btn btn-secondary btn-sm"
-            aria-label="Refresh quarantine list"
-          >
-            Refresh
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => refresh()}
+          disabled={loading}
+          className="btn btn-secondary btn-sm"
+          aria-label="Refresh review inbox"
+        >
+          {loading ? "Refreshing…" : "Refresh"}
+        </button>
       </div>
 
-      {notice && (
-        <div role="status" aria-live="polite" className="notice-box">
-          {notice}
-        </div>
-      )}
+      <div className="ri-tabs" role="tablist" aria-label="Review inbox views">
+        <button
+          type="button"
+          role="tab"
+          id="ri-tab-review"
+          aria-selected={tab === "review"}
+          aria-controls="ri-panel-review"
+          className="ri-tab"
+          onClick={() => setTab("review")}
+        >
+          Needs review ({total})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="ri-tab-auto"
+          aria-selected={tab === "auto"}
+          aria-controls="ri-panel-auto"
+          className="ri-tab"
+          onClick={() => setTab("auto")}
+        >
+          Recently auto-categorized
+        </button>
+      </div>
 
       {error && (
-        <div role="alert" className="alert-box">
-          {error}
+        <div style={{ marginBottom: "var(--space-base)" }}>
+          <ErrorState message={error} onRetry={refresh} retrying={loading} />
         </div>
       )}
 
-      {/* Quarantine Table */}
-      <div className="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Date</th>
-              <th scope="col">Vendor / Description</th>
-              <th scope="col">Amount</th>
-              <th scope="col">Assign Category</th>
-              <th scope="col" style={{ textAlign: "right" }}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.length === 0 ? (
-              <tr>
-                <td colSpan={5} style={{ textAlign: "center", padding: "2.5rem", color: "var(--text-dark-muted)" }}>
-                  {loading ? "Loading quarantined items..." : "All caught up. Zero items in quarantine review."}
-                </td>
-              </tr>
-            ) : (
-              items.map((tx) => {
-                const selectedCat = selectedCategories[tx.id] ?? (tx.categoryId || (categories[0] ? categories[0].id : ""));
-                return (
-                  <tr key={tx.id}>
-                    <td>{formatDate(tx.recordDate)}</td>
-                    <td style={{ fontWeight: 500 }}>{tx.vendorRaw}</td>
-                    <td style={{ fontWeight: 500 }}>
-                      {tx.isInflow ? "+" : "-"}
-                      {formatCurrency(tx.amount, tx.currency)}
-                    </td>
-                    <td>
-                      <select
-                        aria-label={`Assign category for ${tx.vendorRaw}`}
-                        className="form-select"
-                        value={selectedCat}
-                        onChange={(e) => handleCategoryChange(tx.id, Number(e.target.value))}
-                        disabled={actionInProgress}
-                        style={{ padding: "6px 12px", fontSize: "var(--font-caption-size)" }}
-                      >
-                        {categories.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td style={{ textAlign: "right" }}>
-                      <div style={{ display: "inline-flex", gap: "var(--space-sm)" }}>
-                        <button
-                          onClick={() => handleResolve(tx.id)}
-                          disabled={actionInProgress}
-                          className="btn btn-primary btn-sm"
-                          aria-label={`Approve and categorize ${tx.vendorRaw}`}
-                        >
-                          Approve
-                        </button>
-                        <button
-                          onClick={() => dismissItem(tx.id)}
-                          disabled={actionInProgress}
-                          className="btn btn-secondary btn-sm"
-                          style={{ borderColor: "var(--hairline)", color: "var(--ink)" }}
-                          aria-label={`Dismiss ${tx.vendorRaw}`}
-                        >
-                          Dismiss
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+      {isInitialLoading ? (
+        <div className="ri-state-card" role="status" aria-live="polite">
+          <p className="ri-state-text">Loading review inbox…</p>
+        </div>
+      ) : tab === "review" ? (
+        <section
+          id="ri-panel-review"
+          role="tabpanel"
+          aria-labelledby="ri-tab-review"
+        >
+          {items.length === 0 ? (
+            !error && <EmptyState />
+          ) : (
+            <div className="ri-list">
+              {items.map((item) =>
+                item.kind === "email" ? (
+                  <EmailRow
+                    key={`email-${item.id}`}
+                    item={item}
+                    onMarkHandled={markHandled}
+                  />
+                ) : (
+                  <InboxRow
+                    key={`tx-${item.id}`}
+                    item={item}
+                    categories={categories}
+                    selectedCategoryId={selectedCategory[item.id]}
+                    remember={remember[item.id] ?? rememberDefault(item)}
+                    notSpendingCategory={notSpendingCategory}
+                    onSelectCategory={setSelectedCategory}
+                    onToggleRemember={setRemember}
+                    onApprove={resolve}
+                    onNotSpending={notSpending}
+                  />
+                )
+              )}
+            </div>
+          )}
+        </section>
+      ) : (
+        <section
+          id="ri-panel-auto"
+          role="tabpanel"
+          aria-labelledby="ri-tab-auto"
+        >
+          {autoItems.length === 0 ? (
+            !error && (
+              <EmptyState
+                title="All caught up"
+                subtitle="No recently auto-categorized transactions."
+              />
+            )
+          ) : (
+            <div className="ri-list">
+              {autoItems.map((item) => (
+                <AutoRecentRow
+                  key={`auto-${item.id}`}
+                  item={item}
+                  categories={categories}
+                  onFixAuto={fixAuto}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      <UndoToast
+        undoState={undoState}
+        onUndo={undo}
+        onDismiss={dismissUndo}
+      />
     </div>
   );
 }
