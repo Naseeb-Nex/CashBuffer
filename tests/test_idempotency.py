@@ -17,7 +17,7 @@ async def test_idempotency_direct_ingestion():
             "vendor_raw": "Starbucks Coffee",
             "auto_categorize": False,
         }
-        headers = {"Authorization": "Bearer TEST_TOKEN_USER_1"}
+        headers = {"Authorization": f"Bearer {create_test_token("TEST_USER_1")}"}
 
         r1 = await client.post("/api/v1/ingestion/direct", json=payload, headers=headers)
         assert r1.status_code == 200
@@ -54,7 +54,7 @@ async def test_idempotency_batch_ingestion():
             ],
             "auto_categorize": False,
         }
-        headers = {"Authorization": "Bearer TEST_TOKEN_USER_1"}
+        headers = {"Authorization": f"Bearer {create_test_token("TEST_USER_1")}"}
 
         r = await client.post("/api/v1/ingestion/batch", json=payload, headers=headers)
         assert r.status_code == 200

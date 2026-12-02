@@ -55,7 +55,7 @@ async def test_kinde_auth_valid_token(mock_jwks):
 
     with patch.object(settings, "KINDE_DOMAIN", "https://test.kinde.com"), patch.object(
         settings, "KINDE_AUDIENCE", "https://api.cashbuffer.local"
-    ):
+    ), patch.object(settings, "AUTH_MODE", "kinde"):
         sub = await get_current_user(credentials)
         assert sub == "user_kinde_123"
 
