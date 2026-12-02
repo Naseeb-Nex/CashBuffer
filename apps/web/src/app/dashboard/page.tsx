@@ -8,69 +8,62 @@ import {
 import { TRANSACTION_STATUS_OPTIONS } from "@/features/transactions/domain/referentials/transaction.referentials";
 import { useTransactions } from "@/features/transactions/infrastructure/hooks/useTransactions";
 import { TransactionStatus } from "@/features/transactions/domain/transaction.model";
+import { useAnalyticsOverview } from "@/features/analytics/infrastructure/hooks/useAnalyticsOverview";
+import { KpiStrip, PeriodSelect } from "@/features/analytics/ui/components";
 
 export default function DashboardPage() {
   const {
     transactions,
-    summary,
-    categories,
     filter,
     setFilter,
-    loading,
-    error,
-    refresh,
+    loading: txLoading,
+    error: txError,
+    refresh: txRefresh,
   } = useTransactions();
+  
+  const { overview, setPeriod, periodKey, loading: analyticsLoading, error: analyticsError, refresh: analyticsRefresh } = useAnalyticsOverview();
+
+  const loading = txLoading || analyticsLoading;
+  const error = txError || analyticsError;
+
+  const refresh = () => {
+    txRefresh();
+    analyticsRefresh();
+  };
 
   return (
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Expenses Dashboard</h1>
-          <p className="page-subtitle">
-            Household cash-flow tracking and categorization
-          </p>
+          <h1 className="page-title">Dashboard</h1>
         </div>
-        <button onClick={() => refresh()} className="btn btn-secondary btn-sm" aria-label="Refresh financial data">
-          Refresh
-        </button>
+        <div style={{ display: 'flex', gap: 'var(--space-md)', alignItems: 'center' }}>
+          <PeriodSelect current={periodKey} onChange={setPeriod} />
+          <button onClick={() => refresh()} className="btn btn-secondary btn-sm" aria-label="Refresh financial data">
+            Refresh
+          </button>
+        </div>
       </div>
 
       {error && (
         <div role="alert" className="alert-box">
-          {error}
+          {error.message}
         </div>
       )}
 
-      {/* KPI Cards */}
-      <section aria-labelledby="summary-heading">
-        <h2 id="summary-heading" className="sr-only">Financial Summary</h2>
-        <div className="grid-stats">
-          <div className="card">
-            <div className="card-title">Net Cash Buffer</div>
-            <div className="card-value">
-              {summary ? formatCurrency(summary.netBuffer) : "-"}
-            </div>
-          </div>
-          <div className="card">
-            <div className="card-title">Total Inflow</div>
-            <div className="card-value">
-              {summary ? formatCurrency(summary.totalInflow) : "-"}
-            </div>
-          </div>
-          <div className="card">
-            <div className="card-title">Total Outflow</div>
-            <div className="card-value">
-              {summary ? formatCurrency(summary.totalOutflow) : "-"}
-            </div>
-          </div>
-          <div className="card">
-            <div className="card-title">Needs Review / Quarantined</div>
-            <div className="card-value">
-              {summary ? summary.uncategorizedCount : "-"}
-            </div>
-          </div>
+      {overview?.mixedCurrencies && (
+        <div className="alert-box">
+          Mixed currencies detected. Transfers and credit-card bill payments are counted like any other transaction.
         </div>
-      </section>
+      )}
+
+      {overview ? <KpiStrip overview={overview} /> : <div className="dash-skeleton" style={{ height: '100px', marginBottom: 'var(--space-lg)' }} />}
+
+      {(overview?.review.needsReviewCount ?? 0) + (overview?.review.uncategorizedCount ?? 0) > 0 && (
+        <div className="alert-box" style={{ marginBottom: 'var(--space-md)' }}>
+          <a href="/quarantine">{(overview?.review.needsReviewCount ?? 0) + (overview?.review.uncategorizedCount ?? 0)} transactions need review</a>
+        </div>
+      )}
 
       {/* Filter Bar */}
       <section style={{ display: "flex", gap: "var(--space-md)", flexWrap: "wrap", alignItems: "center", marginBottom: "var(--space-md)" }} aria-label="Transaction Filters">
@@ -125,12 +118,11 @@ export default function DashboardPage() {
               </tr>
             ) : (
               transactions.map((tx) => {
-                const category = categories.find((c) => c.id === tx.categoryId);
                 return (
                   <tr key={tx.id}>
                     <td>{formatDate(tx.recordDate)}</td>
                     <td style={{ fontWeight: 500 }}>{tx.vendorRaw}</td>
-                    <td>{category ? category.name : <span style={{ color: "var(--text-dark-muted)" }}>Unassigned</span>}</td>
+                    <td>{tx.categoryName ?? <span style={{ color: "var(--text-dark-muted)" }}>Unassigned</span>}</td>
                     <td>
                       <span className="badge">
                         {tx.status}
@@ -147,6 +139,9 @@ export default function DashboardPage() {
           </tbody>
         </table>
       </div>
+      <p style={{ color: "var(--text-muted)", fontSize: "12px", marginTop: "var(--space-lg)" }}>
+        Transfers and credit-card bill payments are counted like any other transaction.
+      </p>
     </div>
   );
 }
