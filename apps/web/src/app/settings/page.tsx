@@ -6,17 +6,23 @@ import { INGRESS_INTERVAL_OPTIONS } from "@/features/ingress/domain/referentials
 import {
   formatFriendlyDateTime,
   formatFriendlyNextRun,
-  getEmailConnectionStatus,
   getExecutionStatusBadge,
+  getGmailCardState,
+  mapGmailApiError,
+  mapOAuthErrorMessage,
   sanitizeErrorMessage,
 } from "@/features/ingress/domain/ingress.service";
 import { IngressIntervalMinutes } from "@/features/ingress/domain/ingress.model";
 import { useIngress } from "@/features/ingress/infrastructure/hooks/useIngress";
+import { validateTransactionInput } from "@/features/transactions/domain/transaction.service";
+import { useTransactions } from "@/features/transactions/infrastructure/hooks/useTransactions";
 
 export default function SettingsPage() {
   const {
     config,
     status,
+    gmailStatus,
+    gmailConfigError,
     loading,
     syncing,
     error,
@@ -24,15 +30,29 @@ export default function SettingsPage() {
     refresh,
     updateConfig,
     triggerSync,
+    connectGmail,
+    disconnectGmail,
   } = useIngress();
+  const { createTransaction } = useTransactions();
 
   const [savingSchedule, setSavingSchedule] = useState(false);
+  const [connectingGmail, setConnectingGmail] = useState(false);
+  const [disconnectingGmail, setDisconnectingGmail] = useState(false);
+  const [showDisconnectModal, setShowDisconnectModal] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [noticeDismissed, setNoticeDismissed] = useState(false);
 
+  // Quick Direct Ingestion state
+  const [vendorInput, setVendorInput] = useState("");
+  const [amountInput, setAmountInput] = useState("");
+  const [isInflowInput, setIsInflowInput] = useState(false);
+  const [ingestError, setIngestError] = useState<string | null>(null);
+  const [submittingIngest, setSubmittingIngest] = useState(false);
+
   const syncingRef = useRef(false);
   const noticeTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const disconnectCancelRef = useRef<HTMLButtonElement | null>(null);
 
   const clearNoticeTimer = useCallback(() => {
     if (noticeTimerRef.current) {
@@ -53,6 +73,37 @@ export default function SettingsPage() {
     [clearNoticeTimer]
   );
 
+  const handleAddTransaction = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const amountNum = parseFloat(amountInput);
+    const err = validateTransactionInput(amountNum, vendorInput);
+    if (err) {
+      setIngestError(err);
+      return;
+    }
+
+    setIngestError(null);
+    setSubmittingIngest(true);
+    try {
+      await createTransaction({
+        amount: amountNum,
+        vendorRaw: vendorInput.trim(),
+        isInflow: isInflowInput,
+        currency: "INR",
+        autoCategorize: true,
+      });
+      setVendorInput("");
+      setAmountInput("");
+      setIsInflowInput(false);
+      showActionNotice("Transaction recorded successfully.");
+      refresh();
+    } catch (err: unknown) {
+      setIngestError(err instanceof Error ? err.message : "Failed to record transaction");
+    } finally {
+      setSubmittingIngest(false);
+    }
+  };
+
   // Clear timers on unmount
   useEffect(() => {
     return () => {
@@ -60,11 +111,40 @@ export default function SettingsPage() {
     };
   }, [clearNoticeTimer]);
 
-  const connectionInfo = getEmailConnectionStatus(status || config);
+  // Read query params from URL without triggering reload
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const searchParams = new URLSearchParams(window.location.search);
+    const gmailParam = searchParams.get("gmail");
+    const errorParam = searchParams.get("error");
+
+    if (gmailParam === "connected") {
+      showActionNotice("Gmail connected successfully.");
+      refresh();
+      const cleanUrl = window.location.pathname;
+      window.history.replaceState({}, "", cleanUrl);
+    } else if (errorParam) {
+      const friendlyMsg = mapOAuthErrorMessage(errorParam);
+      setActionError(friendlyMsg);
+      const cleanUrl = window.location.pathname;
+      window.history.replaceState({}, "", cleanUrl);
+    }
+  }, [showActionNotice, refresh]);
+
+  // Focus modal cancel button when disconnect dialog opens
+  useEffect(() => {
+    if (showDisconnectModal) {
+      disconnectCancelRef.current?.focus();
+    }
+  }, [showDisconnectModal]);
+
+  const gmailCard = getGmailCardState(gmailStatus, gmailConfigError);
   const executionBadge = getExecutionStatusBadge(status?.status || config?.status);
 
   const isEnabled = config?.isEnabled ?? true;
   const intervalMinutes = (config?.intervalMinutes ?? 60) as IngressIntervalMinutes;
+
+  const isGmailConnected = gmailCard.state === "connected";
 
   const handleToggleEnabled = async () => {
     if (!config || savingSchedule) return;
@@ -109,6 +189,37 @@ export default function SettingsPage() {
       setActionError(sanitizeErrorMessage(err));
     } finally {
       syncingRef.current = false;
+    }
+  };
+
+  const handleConnectGmail = async () => {
+    if (connectingGmail) return;
+    setConnectingGmail(true);
+    setActionError(null);
+    try {
+      const authUrl = await connectGmail();
+      if (authUrl) {
+        window.location.href = authUrl;
+      }
+    } catch (err: unknown) {
+      setActionError(mapGmailApiError(err));
+      setConnectingGmail(false);
+    }
+  };
+
+  const handleDisconnectGmail = async () => {
+    if (disconnectingGmail) return;
+    setDisconnectingGmail(true);
+    setActionError(null);
+    try {
+      await disconnectGmail();
+      setShowDisconnectModal(false);
+      showActionNotice("Gmail disconnected successfully.");
+    } catch (err: unknown) {
+      setShowDisconnectModal(false);
+      setActionError(mapGmailApiError(err));
+    } finally {
+      setDisconnectingGmail(false);
     }
   };
 
@@ -180,7 +291,7 @@ export default function SettingsPage() {
       )}
 
       {(error || actionError) && (
-        <div role="alert" className="alert-box">
+        <div role="alert" aria-live="assertive" className="alert-box">
           {actionError || sanitizeErrorMessage(error)}
         </div>
       )}
@@ -207,25 +318,49 @@ export default function SettingsPage() {
               <h3 id="card-connection-heading" className="card-title">
                 Connection
               </h3>
-              <span className={`badge ${connectionInfo.badgeClass}`} aria-label={`Status: ${connectionInfo.label}`}>
-                {connectionInfo.label}
+              <span className={`badge ${gmailCard.badgeClass}`} aria-label={`Status: ${gmailCard.label}`}>
+                {gmailCard.label}
               </span>
             </div>
             <div className="settings-card-body">
-              <p style={{ margin: 0, fontSize: "var(--font-body-sm-size)", color: "var(--ink-muted)" }}>
-                {connectionInfo.message}
-              </p>
+              {gmailCard.state === "connected" && gmailCard.accountEmail ? (
+                <div>
+                  <div style={{ fontSize: "var(--font-caption-size)", color: "var(--ink-muted)", marginBottom: "var(--space-2xs)" }}>
+                    Connected account
+                  </div>
+                  <div style={{ fontSize: "var(--font-body-base-size)", color: "var(--ink)", fontWeight: 500, wordBreak: "break-all" }}>
+                    {gmailCard.accountEmail}
+                  </div>
+                </div>
+              ) : (
+                <p style={{ margin: 0, fontSize: "var(--font-body-sm-size)", color: "var(--ink-muted)", lineHeight: 1.5 }}>
+                  {gmailCard.message}
+                </p>
+              )}
             </div>
             <div className="settings-card-footer">
-              <button
-                type="button"
-                disabled
-                className="btn btn-secondary btn-sm"
-                aria-disabled="true"
-                title="Connect Gmail coming soon"
-              >
-                Connect Gmail (Coming soon)
-              </button>
+              {gmailCard.state === "connected" ? (
+                <button
+                  type="button"
+                  onClick={() => setShowDisconnectModal(true)}
+                  disabled={disconnectingGmail || loading}
+                  className="btn btn-secondary btn-sm"
+                  aria-label="Disconnect Gmail"
+                >
+                  {disconnectingGmail ? "Disconnecting..." : "Disconnect"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleConnectGmail}
+                  disabled={!gmailCard.isActionable || connectingGmail || loading}
+                  className="btn btn-primary btn-sm"
+                  aria-disabled={!gmailCard.isActionable}
+                  aria-label={gmailCard.buttonLabel}
+                >
+                  {connectingGmail ? "Connecting..." : gmailCard.buttonLabel}
+                </button>
+              )}
             </div>
           </div>
 
@@ -253,6 +388,11 @@ export default function SettingsPage() {
               </button>
             </div>
             <div className="settings-card-body">
+              {!isGmailConnected && (
+                <p style={{ margin: 0, fontSize: "var(--font-caption-size)", color: "var(--amber-accent)", lineHeight: 1.4 }}>
+                  Connect Gmail first to start checking your email.
+                </p>
+              )}
               <div className="form-group" style={{ marginBottom: "var(--space-sm)" }}>
                 <label htmlFor="check-interval-select" className="form-label">
                   Check my email every
@@ -293,6 +433,7 @@ export default function SettingsPage() {
               </button>
             </div>
           </div>
+
 
           {/* Card 3: Last Check */}
           <div className="card settings-card" aria-labelledby="card-last-check-heading">
@@ -368,6 +509,59 @@ export default function SettingsPage() {
           </div>
         </div>
 
+        {/* Quick Direct Ingestion */}
+        <div className="card" style={{ marginBottom: "var(--space-lg)" }} aria-labelledby="add-tx-heading">
+          <div className="card-title" id="add-tx-heading" style={{ marginBottom: "var(--space-md)" }}>
+            Quick Direct Ingestion
+          </div>
+          {ingestError && (
+            <div role="alert" style={{ color: "#ef4444", fontSize: "var(--font-caption-size)", marginBottom: "var(--space-sm)", opacity: 0.95 }}>
+              {ingestError}
+            </div>
+          )}
+          <form onSubmit={handleAddTransaction} style={{ display: "flex", gap: "var(--space-md)", flexWrap: "wrap", alignItems: "flex-end" }}>
+            <div className="form-group" style={{ flex: "2", minWidth: "200px", marginBottom: 0 }}>
+              <label htmlFor="tx-vendor" className="form-label">Vendor / Narration</label>
+              <input
+                id="tx-vendor"
+                type="text"
+                placeholder="e.g. Swiggy, Netflix, Salary"
+                className="form-input"
+                value={vendorInput}
+                onChange={(e) => setVendorInput(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-group" style={{ flex: "1", minWidth: "130px", marginBottom: 0 }}>
+              <label htmlFor="tx-amount" className="form-label">Amount (INR)</label>
+              <input
+                id="tx-amount"
+                type="number"
+                step="0.01"
+                min="0.01"
+                placeholder="0.00"
+                className="form-input"
+                value={amountInput}
+                onChange={(e) => setAmountInput(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-group" style={{ marginBottom: 0, justifyContent: "center" }}>
+              <label className="form-label" style={{ display: "flex", alignItems: "center", gap: "var(--space-xs)", cursor: "pointer", height: "42px" }}>
+                <input
+                  type="checkbox"
+                  checked={isInflowInput}
+                  onChange={(e) => setIsInflowInput(e.target.checked)}
+                />
+                <span>Inflow (Income)</span>
+              </label>
+            </div>
+            <button type="submit" disabled={submittingIngest} className="btn btn-primary btn-sm" style={{ height: "42px" }}>
+              {submittingIngest ? "Ingesting..." : "Record Transaction"}
+            </button>
+          </form>
+        </div>
+
         {/* Card 5: Logs */}
         <div className="card" aria-labelledby="card-logs-heading">
           <div className="card-title" id="card-logs-heading">
@@ -383,6 +577,53 @@ export default function SettingsPage() {
           </div>
         </div>
       </section>
+
+      {/* Disconnect confirmation dialog */}
+      {showDisconnectModal && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={() => {
+            if (!disconnectingGmail) setShowDisconnectModal(false);
+          }}
+        >
+          <div
+            className="modal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="disconnect-modal-title"
+            aria-describedby="disconnect-modal-desc"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="disconnect-modal-title" className="modal-title">
+              Disconnect Gmail?
+            </h3>
+            <p id="disconnect-modal-desc" className="modal-body">
+              Automated email checks will stop until you reconnect your account.
+            </p>
+            <div className="modal-actions">
+              <button
+                ref={disconnectCancelRef}
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setShowDisconnectModal(false)}
+                disabled={disconnectingGmail}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={handleDisconnectGmail}
+                disabled={disconnectingGmail}
+              >
+                {disconnectingGmail ? "Disconnecting..." : "Disconnect Gmail"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+

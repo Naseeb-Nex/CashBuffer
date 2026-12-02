@@ -35,9 +35,10 @@ class NativeRepository:
         """
         Resolves external `idp_user_id` to internal `User` (UUID).
         If user doesn't exist, creates user + default household + household_member.
+        Idempotent; updates email if changed for the existing user.
         """
-        if not email:
-            email = f"{idp_user_id}@cashbuffer.local"
+        normalized_email = email.strip().lower() if email else None
+        effective_email = normalized_email or f"{idp_user_id}@cashbuffer.local"
 
         async with self.pool.connection() as conn:
             async with conn.transaction():
@@ -49,6 +50,47 @@ class NativeRepository:
                     )
                     row = await cur.fetchone()
                     if row:
+                        if normalized_email and row["email"] != normalized_email:
+                            await cur.execute(
+                                "SELECT id FROM users WHERE email = %s AND id != %s;",
+                                (normalized_email, row["id"]),
+                            )
+                            conflict = await cur.fetchone()
+                            if conflict:
+                                raise ValueError("Email is already associated with another account")
+
+                            await cur.execute(
+                                "UPDATE users SET email = %s, updated_at = CURRENT_TIMESTAMP "
+                                "WHERE id = %s "
+                                "RETURNING id, idp_user_id, email, telegram_chat_id, created_at, updated_at;",
+                                (normalized_email, row["id"]),
+                            )
+                            row = await cur.fetchone()
+
+                        # Ensure household exists for user (idempotent)
+                        await cur.execute(
+                            "SELECT household_id FROM household_members WHERE user_id = %s LIMIT 1;",
+                            (row["id"],),
+                        )
+                        hh = await cur.fetchone()
+                        if not hh:
+                            household_id = str(uuid.uuid4())
+                            await cur.execute(
+                                """
+                                INSERT INTO households (id, name, created_by, created_at, updated_at)
+                                VALUES (%s, %s, %s, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+                                """,
+                                (household_id, f"{idp_user_id}'s Household", row["id"]),
+                            )
+                            await cur.execute(
+                                """
+                                INSERT INTO household_members (household_id, user_id, role, joined_at)
+                                VALUES (%s, %s, 'owner', CURRENT_TIMESTAMP)
+                                ON CONFLICT (household_id, user_id) DO NOTHING;
+                                """,
+                                (household_id, row["id"]),
+                            )
+
                         return User(
                             id=str(row["id"]),
                             idp_user_id=row["idp_user_id"],
@@ -57,6 +99,16 @@ class NativeRepository:
                             created_at=row["created_at"],
                             updated_at=row["updated_at"],
                         )
+
+                    # User doesn't exist by idp_user_id yet
+                    if normalized_email:
+                        await cur.execute(
+                            "SELECT id FROM users WHERE email = %s;",
+                            (normalized_email,),
+                        )
+                        conflict = await cur.fetchone()
+                        if conflict:
+                            raise ValueError("Email is already associated with another account")
 
                     # Create user
                     new_user_id = str(uuid.uuid4())
@@ -67,7 +119,7 @@ class NativeRepository:
                         ON CONFLICT (idp_user_id) DO UPDATE SET idp_user_id = EXCLUDED.idp_user_id
                         RETURNING id, idp_user_id, email, telegram_chat_id, created_at, updated_at;
                         """,
-                        (new_user_id, idp_user_id, email),
+                        (new_user_id, idp_user_id, effective_email),
                     )
                     row = await cur.fetchone()
                     user = User(

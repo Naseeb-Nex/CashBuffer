@@ -974,3 +974,51 @@ tbody tr:hover {
   color: var(--ink-muted);
 }
 
+/* Modal dialog backdrop and dialog box */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(5, 10, 36, 0.75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--space-md);
+}
+
+.modal-dialog {
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-deep);
+  max-width: 440px;
+  width: 100%;
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+.modal-title {
+  margin: 0;
+  font-size: var(--font-heading-md-size);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.modal-body {
+  margin: 0;
+  font-size: var(--font-body-base-size);
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+

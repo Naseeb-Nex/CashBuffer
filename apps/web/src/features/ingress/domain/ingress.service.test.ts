@@ -7,10 +7,14 @@ import {
   formatPresetIntervalLabel,
   getEmailConnectionStatus,
   getExecutionStatusBadge,
+  getGmailCardState,
   getStatusColor,
   isValidInterval,
+  mapGmailApiError,
+  mapOAuthErrorMessage,
   sanitizeErrorMessage,
 } from "./ingress.service.ts";
+
 import type { IngressConfig, IngressStatus } from "./ingress.model.ts";
 
 test("ingress.service: formatIntervalLabel formats standard intervals", () => {
@@ -219,3 +223,116 @@ test("ingress.service: sanitizeErrorMessage scrubs sensitive internals and handl
     "Mailbox is temporarily full"
   );
 });
+
+test("ingress.service: getGmailCardState maps status states accurately", () => {
+  // Not configured / 503
+  const notConfigured = getGmailCardState(null, { statusCode: 503 });
+  assert.equal(notConfigured.state, "not_configured");
+  assert.equal(notConfigured.label, "Not set up");
+  assert.equal(notConfigured.isActionable, false);
+  assert.equal(
+    notConfigured.message,
+    "Email connection is not set up on the server yet. Ask the person who runs CashBuffer to add the Google sign-in keys."
+  );
+
+  // Not connected
+  const notConnected = getGmailCardState({
+    connected: false,
+    status: "not_connected",
+    accountEmail: null,
+  });
+  assert.equal(notConnected.state, "not_connected");
+  assert.equal(notConnected.label, "Not connected");
+  assert.equal(notConnected.buttonLabel, "Connect Gmail");
+  assert.equal(notConnected.isActionable, true);
+
+  // Connected
+  const connected = getGmailCardState({
+    connected: true,
+    status: "connected",
+    accountEmail: "household@gmail.com",
+  });
+  assert.equal(connected.state, "connected");
+  assert.equal(connected.label, "Connected");
+  assert.equal(connected.badgeClass, "badge-success");
+  assert.equal(connected.accountEmail, "household@gmail.com");
+  assert.equal(connected.buttonLabel, "Disconnect");
+  assert.equal(connected.isActionable, true);
+
+  // Needs reconnect
+  const needsReconnect = getGmailCardState({
+    connected: false,
+    status: "needs_reconnect",
+    accountEmail: "household@gmail.com",
+  });
+  assert.equal(needsReconnect.state, "needs_reconnect");
+  assert.equal(needsReconnect.label, "Needs reconnect");
+  assert.equal(needsReconnect.badgeClass, "badge-warning");
+  assert.equal(needsReconnect.message, "Google asked us to sign in again");
+  assert.equal(needsReconnect.buttonLabel, "Reconnect Gmail");
+  assert.equal(needsReconnect.isActionable, true);
+});
+
+test("ingress.service: mapOAuthErrorMessage maps query error codes", () => {
+  assert.equal(
+    mapOAuthErrorMessage("gmail_consent_denied"),
+    "Google sign-in was cancelled or permission was denied. You can connect again whenever you are ready."
+  );
+  assert.equal(
+    mapOAuthErrorMessage("access_denied"),
+    "Google sign-in was cancelled or permission was denied. You can connect again whenever you are ready."
+  );
+  assert.equal(
+    mapOAuthErrorMessage("no_refresh_token"),
+    "Google did not provide continuous access. Please reconnect and make sure to approve access."
+  );
+  assert.equal(
+    mapOAuthErrorMessage("gmail_not_configured"),
+    "Email connection is not set up on the server yet. Ask the person who runs CashBuffer to add the Google sign-in keys."
+  );
+  assert.equal(
+    mapOAuthErrorMessage("invalid_state"),
+    "The connection request expired or was invalid. Please try connecting again."
+  );
+  assert.equal(
+    mapOAuthErrorMessage("missing_code"),
+    "Google did not return an authorization code. Please try connecting again."
+  );
+  assert.equal(
+    mapOAuthErrorMessage("token_exchange_failed"),
+    "Could not complete sign-in with Google. Please try again."
+  );
+  assert.equal(
+    mapOAuthErrorMessage("unknown_code"),
+    "Could not connect to Google. Please try again."
+  );
+  assert.equal(
+    mapOAuthErrorMessage(null),
+    "An unexpected error occurred while connecting your email."
+  );
+});
+
+test("ingress.service: mapGmailApiError maps 403 and 503 properly", () => {
+  // 403 forbidden disconnect
+  assert.equal(
+    mapGmailApiError({ statusCode: 403, message: "Forbidden" }),
+    "Only the household owner can disconnect Gmail."
+  );
+
+  // 503 unconfigured
+  assert.equal(
+    mapGmailApiError({ statusCode: 503, details: { code: "gmail_not_configured" } }),
+    "Email connection is not set up on the server yet. Ask the person who runs CashBuffer to add the Google sign-in keys."
+  );
+  assert.equal(
+    mapGmailApiError({ statusCode: 500, details: { code: "gmail_not_configured" } }),
+    "Email connection is not set up on the server yet. Ask the person who runs CashBuffer to add the Google sign-in keys."
+  );
+
+  // Generic error fallback
+  assert.equal(
+    mapGmailApiError({ statusCode: 500, message: "Internal server error" }),
+    "Internal server error"
+  );
+});
+
