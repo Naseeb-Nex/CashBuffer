@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 
 from app.api.auth import get_current_user
 from app.domain.models import TransactionStatus
 from app.infrastructure.persistence.deps import get_repository
 from app.infrastructure.persistence.native_repository import NativeRepository
+from app.services.explorer import count_user_transactions
 from app.services.transactions import (
     delete_transaction,
     get_financial_summary,
@@ -64,6 +65,7 @@ def _to_response(tx) -> TransactionResponse:
 
 @router.get("", response_model=list[TransactionResponse], summary="Get user transactions")
 async def list_transactions(
+    response: Response,
     repo: NativeRepository = Depends(get_repository),
     user_id: str = Depends(get_current_user),
     limit: int = Query(50, ge=1, le=100),
@@ -75,10 +77,18 @@ async def list_transactions(
     search: str | None = Query(None),
     min_amount: float | None = Query(None),
     max_amount: float | None = Query(None),
+    q: str | None = Query(None, description="search vendor text (same as search)"),
+    uncategorized: bool = Query(False),
+    direction: str | None = Query(None, pattern="^(in|out)$"),
 ):
     from datetime import date
     sd = date.fromisoformat(start_date) if start_date else None
     ed = date.fromisoformat(end_date) if end_date else None
+    search = search or q
+    if uncategorized and category_id is not None:
+        raise HTTPException(422, "uncategorized and category_id are mutually exclusive")
+    response.headers["X-Total-Count"] = str(await count_user_transactions(
+        repo, user_id, status_filter, category_id, sd, ed, search, min_amount, max_amount, uncategorized, direction))
 
     txs = await get_user_transactions(
         db=repo,
@@ -92,6 +102,8 @@ async def list_transactions(
         search=search,
         min_amount=min_amount,
         max_amount=max_amount,
+        uncategorized=uncategorized,
+        direction=direction,
     )
     return [_to_response(t) for t in txs]
 

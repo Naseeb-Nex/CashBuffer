@@ -15,6 +15,7 @@ from app.api.notifications import router as notifications_router
 from app.api.rules import router as rules_router
 from app.api.telegram import router as telegram_router
 from app.api.transactions import router as transactions_router
+from app.api.transactions_export import router as transactions_export_router
 from app.core.config import settings
 from app.infrastructure.persistence.db_pool import close_db_pool, get_db_pool
 
@@ -69,12 +70,14 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Total-Count"],
 )
 
 # Include v1 routers
 api_v1_routers = [
     auth_router,
     ingress_router,
+    transactions_export_router,  # /transactions/export.csv must precede /transactions/{id}
     transactions_router,
     categories_router,
     rules_router,
