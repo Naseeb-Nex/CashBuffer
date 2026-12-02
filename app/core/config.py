@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     ENCRYPTION_KEY: str = "REMOVED_KEY"
     AUTH_MODE: str  # kinde | local | test
     LOCAL_JWT_SECRET: str = ""
+    ALLOW_REGISTRATION: bool = False
     # Allowed CORS Origins (comma-separated, e.g. "https://cashbuffer.example.com,http://localhost:3000")
     ALLOWED_ORIGINS: str = ""
     # Kinde Configurations
