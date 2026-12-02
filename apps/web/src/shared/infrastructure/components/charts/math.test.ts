@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import * as assert from 'node:assert';
-import { linearScale, bandScale, niceTicks, donutSlices, arcPath, sparklinePath, moneyFormatter } from './math.ts';
+import { linearScale, bandScale, niceTicks, donutSlices, arcPath, sparklinePath, moneyFormatter, heatmapLayout, heatLevel } from './math.ts';
 
 test('linearScale', () => {
   const scale = linearScale([0, 100], [0, 500]);
@@ -9,7 +9,8 @@ test('linearScale', () => {
 
 test('bandScale', () => {
   const scale = bandScale(['A', 'B'], [0, 100], 0);
-  assert.deepEqual(scale('A'), { x: 0, bandwidth: 50 });
+  assert.strictEqual(scale('A'), 0);
+  assert.strictEqual(scale.bandwidth, 50);
 });
 
 test('niceTicks', () => {
@@ -20,6 +21,7 @@ test('donutSlices', () => {
   assert.deepEqual(donutSlices([10, 10]), [{ start: 0, end: 0.5, share: 0.5 }, { start: 0.5, end: 1, share: 0.5 }]);
   assert.deepEqual(donutSlices([]), []);
   assert.deepEqual(donutSlices([0, 0]), []);
+  assert.deepEqual(donutSlices([-10, 10]), [{ start: 0, end: 0.5, share: 0.5 }, { start: 0.5, end: 1, share: 0.5 }]);
 });
 
 test('arcPath', () => {
@@ -29,6 +31,7 @@ test('arcPath', () => {
 test('sparklinePath', () => {
   assert.strictEqual(sparklinePath([10, 20], 100, 50), 'M 0 50 L 100 0');
   assert.strictEqual(sparklinePath([10], 100, 50), '');
+  assert.strictEqual(sparklinePath([], 100, 50), '');
 });
 
 test('moneyFormatter', () => {
@@ -36,4 +39,20 @@ test('moneyFormatter', () => {
   assert.strictEqual(moneyFormatter(-1500), '-₹1.5K');
   assert.strictEqual(moneyFormatter(200000), '₹2.0L');
   assert.strictEqual(moneyFormatter(10000000), '₹1.0Cr');
+});
+
+test('heatmapLayout', () => {
+  // 2024-01-01 is Monday (1st day index 1, offset 0 -> col 0, row 0)
+  assert.deepEqual(heatmapLayout(2024, 0)[0], { day: 1, col: 0, row: 0 });
+  // Feb 2024: 29 days
+  assert.strictEqual(heatmapLayout(2024, 1).length, 29);
+});
+
+test('heatLevel', () => {
+  const vals = [0, 10, 20, 30, 40];
+  assert.strictEqual(heatLevel(0, vals), 0);
+  assert.strictEqual(heatLevel(5, vals), 1);
+  assert.strictEqual(heatLevel(15, vals), 2);
+  assert.strictEqual(heatLevel(25, vals), 3);
+  assert.strictEqual(heatLevel(35, vals), 4);
 });

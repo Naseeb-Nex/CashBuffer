@@ -15,25 +15,31 @@ export const Donut: React.FC<DonutProps> = ({ data, size = 100, thickness = 20, 
   const slices = donutSlices(data.map(d => d.value));
 
   return (
-    <div className="chart-donut" role="img" aria-label={ariaLabel} style={{ width: size, height: size, position: 'relative' }}>
-      <table className="chart-sr-only">
-        <thead><tr><th>Label</th><th>Value</th></tr></thead>
-        <tbody>{data.map((d, i) => <tr key={i}><td>{d.label}</td><td>{d.value}</td></tr>)}</tbody>
-      </table>
-      <svg viewBox={`0 0 ${size} ${size}`}>
-        {slices.map((slice, i) => (
-          <path
-            key={i}
-            d={arcPath(radius, radius, arcRadius, slice.start, slice.end)}
-            fill="none"
-            stroke={data[i].color || 'var(--chart-inflow)'}
-            strokeWidth={thickness}
-          >
-            <title>{data[i].label}: {data[i].value}</title>
-          </path>
-        ))}
-      </svg>
-      {centerLabel && <div className="chart-center-label">{centerLabel}</div>}
+    <div className="chart-donut" role="img" aria-label={ariaLabel}>
+      {data.length === 0 ? (
+        <p className="chart-empty">No data</p>
+      ) : (
+        <>
+          <table className="chart-sr-only">
+            <thead><tr><th>Label</th><th>Value</th></tr></thead>
+            <tbody>{data.map((d, i) => <tr key={i}><td>{d.label}</td><td>{d.value}</td></tr>)}</tbody>
+          </table>
+          <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size}>
+            {slices.map((slice, i) => (
+              <path
+                key={i}
+                d={arcPath(radius, radius, arcRadius, slice.start, slice.end)}
+                fill="none"
+                stroke="var(--chart-inflow)"
+                strokeWidth={thickness}
+              >
+                <title>{data[i].label}: {data[i].value}</title>
+              </path>
+            ))}
+          </svg>
+          {centerLabel && <div className="chart-center-label">{centerLabel}</div>}
+        </>
+      )}
     </div>
   );
 };

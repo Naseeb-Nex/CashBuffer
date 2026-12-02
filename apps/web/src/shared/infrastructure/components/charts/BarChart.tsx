@@ -18,21 +18,42 @@ export const BarChart: React.FC<BarChartProps> = ({ data, width = 400, height = 
 
   return (
     <div className="chart-bar-chart" role="img" aria-label={ariaLabel}>
-      <span className="chart-sr-only">
-        {ariaLabel}: {data.map(d => `${d.label}: ${d.value}`).join(', ')}
-      </span>
-      <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height}>
-        {data.map((d, i) => (
-          <rect
-            key={i}
-            x={xScale(d.label)}
-            y={yScale(d.value)}
-            width={width / data.length * 0.8}
-            height={height - yScale(d.value)}
-            fill="var(--chart-inflow)"
-          />
-        ))}
-      </svg>
+      {data.length === 0 ? (
+        <p className="chart-empty">No data</p>
+      ) : (
+        <>
+          <table className="chart-sr-only">
+            <thead>
+              <tr>
+                <th>Label</th>
+                <th>Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.map((d, i) => (
+                <tr key={i}>
+                  <td>{d.label}</td>
+                  <td>{d.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height}>
+            {data.map((d, i) => (
+              <rect
+                key={i}
+                x={xScale(d.label)}
+                y={yScale(d.value)}
+                width={xScale.bandwidth}
+                height={height - yScale(d.value)}
+                className="chart-bar"
+              >
+                <title>{`${d.label}: ${d.value}`}</title>
+              </rect>
+            ))}
+          </svg>
+        </>
+      )}
     </div>
   );
 };
