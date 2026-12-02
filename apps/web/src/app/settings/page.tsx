@@ -457,9 +457,9 @@ export default function SettingsPage() {
                 </div>
                 <div
                   style={{ fontSize: "var(--font-heading-sm-size)", color: "var(--ink)" }}
-                  title={status?.lastRunAt || undefined}
+                  title={(status?.lastRunAt ?? status?.lastRun?.startedAt) || undefined}
                 >
-                  {formatFriendlyDateTime(status?.lastRunAt)}
+                  {formatFriendlyDateTime(status?.lastRunAt ?? status?.lastRun?.startedAt)}
                 </div>
               </div>
 

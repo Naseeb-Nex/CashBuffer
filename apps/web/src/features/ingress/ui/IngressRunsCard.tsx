@@ -13,6 +13,12 @@ interface IngressRunsCardProps {
   onLoadMore: () => void;
 }
 
+const FAILED_BADGE_STYLE = {
+  color: "#fca5a5",
+  borderColor: "#ef4444",
+  background: "rgba(239, 68, 68, 0.15)",
+};
+
 export function IngressRunsCard({ runs, total, loading, onLoadMore }: IngressRunsCardProps) {
   return (
     <div className="card" aria-labelledby="card-logs-heading">
@@ -27,47 +33,41 @@ export function IngressRunsCard({ runs, total, loading, onLoadMore }: IngressRun
         </div>
       )}
       {runs.length > 0 && (
-        <div className="table-wrapper">
-          <table>
-            <thead>
-              <tr style={{ fontSize: "var(--font-caption-size)", color: "var(--ink-muted)" }}>
-                <th style={{ padding: "var(--space-xs)" }}>Time</th>
-                <th style={{ padding: "var(--space-xs)" }}>Trigger</th>
-                <th style={{ padding: "var(--space-xs)" }}>Status</th>
-                <th style={{ padding: "var(--space-xs)" }}>Stats</th>
-              </tr>
-            </thead>
-            <tbody>
-              {runs.map((run) => {
-                const badge = getExecutionStatusBadge(run.status);
-                return (
-                  <tr key={run.id} style={{ borderTop: "1px solid var(--border)" }}>
-                    <td style={{ padding: "var(--space-xs)" }}>
-                      {formatFriendlyDateTime(run.startedAt)}
-                    </td>
-                    <td style={{ padding: "var(--space-xs)", textTransform: "capitalize" }}>
-                      {run.trigger}
-                    </td>
-                    <td style={{ padding: "var(--space-xs)" }}>
-                      <span className={`badge ${badge.badgeClass}`}>
-                        {run.status}
-                      </span>
-                    </td>
-                    <td style={{ padding: "var(--space-xs)", fontSize: "var(--font-caption-size)" }}>
-                      {run.emailsChecked} emails, {run.transactionsAdded} txs
-                      {run.unparsedCount > 0 && ` (${run.unparsedCount} unparsed)`}
-                      {run.status === "failed" && run.errorMessage && (
-                        <div style={{ color: "var(--error)", marginTop: "var(--space-xxs)" }}>
-                          {run.errorKind}: {run.errorMessage}
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+          {runs.map((run) => {
+            const badge = getExecutionStatusBadge(run.status);
+            return (
+              <li
+                key={run.id}
+                style={{ padding: "var(--space-sm) 0", borderTop: "1px solid var(--border)" }}
+              >
+                {/* Stacked rows wrap on narrow screens instead of clipping a table. */}
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-xs) var(--space-sm)" }}>
+                  <span>{formatFriendlyDateTime(run.startedAt)}</span>
+                  <span style={{ color: "var(--ink-muted)", fontSize: "var(--font-caption-size)" }}>
+                    {run.trigger === "manual" ? "Manual" : "Scheduled"}
+                  </span>
+                  <span
+                    className={`badge ${badge.badgeClass}`}
+                    style={run.status === "failed" ? FAILED_BADGE_STYLE : undefined}
+                  >
+                    {run.status}
+                  </span>
+                </div>
+                <div style={{ marginTop: "var(--space-xxs)", fontSize: "var(--font-caption-size)", color: "var(--ink-muted)" }}>
+                  {run.emailsChecked} emails, {run.transactionsAdded} txs
+                  {run.unparsedCount > 0 && ` (${run.unparsedCount} unparsed)`}
+                </div>
+                {run.status === "failed" && run.errorKind && (
+                  <div style={{ marginTop: "var(--space-xxs)", fontSize: "var(--font-caption-size)", color: "#fca5a5" }}>
+                    {run.errorKind}
+                    {run.errorMessage ? `: ${run.errorMessage}` : ""}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       )}
       {runs.length < total && (
         <button
