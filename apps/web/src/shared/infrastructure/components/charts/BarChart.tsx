@@ -12,7 +12,7 @@ export const BarChart: React.FC<BarChartProps> = ({ data, width = 400, height = 
   const labels = data.map(d => d.label);
   const values = data.map(d => d.value);
   const max = Math.max(...values, 0);
-  
+
   const xScale = bandScale(labels, [0, width]);
   const yScale = linearScale([0, max], [height, 0]);
 

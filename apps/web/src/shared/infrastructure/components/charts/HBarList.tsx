@@ -11,20 +11,46 @@ export const HBarList: React.FC<HBarListProps> = ({ data, ariaLabel }) => {
 
   return (
     <div className="chart-h-bar-list" role="img" aria-label={ariaLabel}>
-      <span className="chart-sr-only">
-        {ariaLabel}: {data.map(d => `${d.label}: ${d.value}`).join(', ')}
-      </span>
-      {data.map((d, i) => (
-        <div key={i} style={{ marginBottom: '8px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-            <span>{d.label}</span>
-            <span>{moneyFormatter(d.value)}</span>
-          </div>
-          <div style={{ background: 'var(--border-subtle)', height: '8px', borderRadius: '4px' }}>
-            <div style={{ background: 'var(--chart-inflow)', height: '100%', width: `${(d.value / (max || 1)) * 100}%`, borderRadius: '4px' }} />
-          </div>
-        </div>
-      ))}
+      {data.length === 0 ? (
+        <p className="chart-empty">No data</p>
+      ) : (
+        <>
+          <table className="chart-sr-only">
+            <thead>
+              <tr>
+                <th>Label</th>
+                <th>Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.map((d, i) => (
+                <tr key={i}>
+                  <td>{d.label}</td>
+                  <td>{moneyFormatter(d.value)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {data.map((d, i) => (
+            <div key={i} className="chart-hbar-row" title={`${d.label}: ${moneyFormatter(d.value)}`}>
+              <div className="chart-hbar-label">
+                <span>{d.label}</span>
+                <span>{moneyFormatter(d.value)}</span>
+              </div>
+              <svg className="chart-hbar-track" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+                <rect
+                  className="chart-hbar-fill"
+                  x={0}
+                  y={0}
+                  width={(d.value / (max || 1)) * 100}
+                  height={8}
+                  rx={4}
+                />
+              </svg>
+            </div>
+          ))}
+        </>
+      )}
     </div>
   );
 };

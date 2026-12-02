@@ -21,8 +21,20 @@ export const Donut: React.FC<DonutProps> = ({ data, size = 100, thickness = 20, 
       ) : (
         <>
           <table className="chart-sr-only">
-            <thead><tr><th>Label</th><th>Value</th></tr></thead>
-            <tbody>{data.map((d, i) => <tr key={i}><td>{d.label}</td><td>{d.value}</td></tr>)}</tbody>
+            <thead>
+              <tr>
+                <th>Label</th>
+                <th>Value</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.map((d, i) => (
+                <tr key={i}>
+                  <td>{d.label}</td>
+                  <td>{d.value}</td>
+                </tr>
+              ))}
+            </tbody>
           </table>
           <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size}>
             {slices.map((slice, i) => (
@@ -30,14 +42,14 @@ export const Donut: React.FC<DonutProps> = ({ data, size = 100, thickness = 20, 
                 key={i}
                 d={arcPath(radius, radius, arcRadius, slice.start, slice.end)}
                 fill="none"
-                stroke="var(--chart-inflow)"
+                stroke={data[i].color ?? `var(--chart-${(i % 8) + 1})`}
                 strokeWidth={thickness}
               >
-                <title>{data[i].label}: {data[i].value}</title>
+                <title>{`${data[i].label}: ${data[i].value}`}</title>
               </path>
             ))}
           </svg>
-          {centerLabel && <div className="chart-center-label">{centerLabel}</div>}
+          {centerLabel && <div className="chart-donut-center">{centerLabel}</div>}
         </>
       )}
     </div>
