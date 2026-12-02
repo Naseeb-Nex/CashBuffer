@@ -1,59 +1,65 @@
-import { POST } from './route';
-import { NextRequest } from 'next/server';
-import { describe, expect, test, vi, beforeEach } from 'vitest';
+import { describe, it, beforeEach, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import { POST } from "./route.ts";
 
-const mockFetch = vi.fn();
+const originalFetch = globalThis.fetch;
+const originalEnv = { ...process.env };
 
 beforeEach(() => {
-  global.fetch = mockFetch;
-  vi.stubEnv('BACKEND_URL', 'http://mock-backend');
-  vi.stubEnv('NODE_ENV', 'test');
+  process.env.API_INTERNAL_URL = "http://mock-backend:8000";
+  process.env.NODE_ENV = "test";
 });
 
-describe('Local Register API', () => {
-  test('successful registration sets cookies correctly', async () => {
-    const mockResponse = {
-      accessToken: 'test-access',
-      refreshToken: 'test-refresh'
-    };
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+  process.env = { ...originalEnv };
+});
 
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve(mockResponse)
+describe("POST /api/local/register", () => {
+  it("sets cb_access and cb_refresh cookies on successful registration", async () => {
+    let calledUrl = "";
+    const mockPayload = { accessToken: "reg-access", refreshToken: "reg-refresh" };
+
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      calledUrl = input.toString();
+      return new Response(JSON.stringify(mockPayload), {
+        status: 201,
+        headers: { "Content-Type": "application/json" },
+      });
+    }) as typeof fetch;
+
+    const req = new Request("http://localhost/api/local/register", {
+      method: "POST",
+      body: JSON.stringify({ email: "new@b.com", password: "secret" }),
     });
 
-    const request = new NextRequest('http://localhost/api/local/register', {
-      method: 'POST',
-      body: JSON.stringify({ email: 'test@example.com', password: 'password' })
-    });
+    const res = await POST(req);
+    const data = await res.json();
+    const cookies = res.headers.getSetCookie();
 
-    const response = await POST(request);
-    const responseData = await response.json();
-
-    expect(responseData).toEqual(mockResponse);
-    expect(response.status).toBe(200);
-    expect(response.headers.get('Set-Cookie')).toContain('cb_access=test-access; HttpOnly; SameSite=Lax; Max-Age=900; Path=/');
-    expect(response.headers.get('Set-Cookie')).toContain('cb_refresh=test-refresh; HttpOnly; SameSite=Strict; Max-Age=1209600; Path=/api/auth');
+    assert.equal(calledUrl, "http://mock-backend:8000/api/v1/auth/local/register");
+    assert.equal(res.status, 201);
+    assert.deepEqual(data, mockPayload);
+    assert.match(cookies[0], /^cb_access=reg-access; HttpOnly; SameSite=Lax; Max-Age=900; Path=\/$/);
+    assert.match(cookies[1], /^cb_refresh=reg-refresh; HttpOnly; SameSite=Strict; Max-Age=1209600; Path=\/api\/auth$/);
   });
 
-  test('failed registration returns error with status', async () => {
-    const mockError = { message: 'Email already in use' };
+  it("maps backend registration error to status and { error: message }", async () => {
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ message: "Email already in use" }), {
+        status: 409,
+        headers: { "Content-Type": "application/json" },
+      })) as typeof fetch;
 
-    mockFetch.mockResolvedValueOnce({
-      ok: false,
-      status: 400,
-      json: () => Promise.resolve(mockError)
+    const req = new Request("http://localhost/api/local/register", {
+      method: "POST",
+      body: JSON.stringify({ email: "dup@b.com", password: "secret" }),
     });
 
-    const request = new NextRequest('http://localhost/api/local/register', {
-      method: 'POST',
-      body: JSON.stringify({ email: 'test@example.com', password: 'password' })
-    });
+    const res = await POST(req);
+    const data = await res.json();
 
-    const response = await POST(request);
-    const responseData = await response.json();
-
-    expect(responseData).toEqual({ error: 'Email already in use' });
-    expect(response.status).toBe(400);
+    assert.equal(res.status, 409);
+    assert.deepEqual(data, { error: "Email already in use" });
   });
 });
