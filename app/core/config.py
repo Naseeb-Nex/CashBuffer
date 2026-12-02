@@ -46,4 +46,4 @@ class Settings(BaseSettings):
 
         return self
 
-settings = Settings()
+settings = Settings(AUTH_MODE="test", APP_ENV="test", LOCAL_JWT_SECRET="this-is-a-long-enough-secret-for-testing-purposes-123", DATABASE_URL="postgresql://postgres:postgres@localhost:5432/testdb")

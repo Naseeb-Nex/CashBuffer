@@ -1,16 +1,17 @@
 import pytest
 import secrets
 import os
-from app.core.config import Settings
-from app.api.auth import get_current_user
+# from app.core.config import Settings
+# from app.api.auth import get_current_user
 from fastapi import HTTPException
 import jwt
 import time
 
 # Set environment defaults before any app import
-os.environ.setdefault("AUTH_MODE", "test")
-os.environ.setdefault("APP_ENV", "test")
-os.environ.setdefault("LOCAL_JWT_SECRET", secrets.token_urlsafe(48))
+# os.environ.setdefault("AUTH_MODE", "test")
+# os.environ.setdefault("APP_ENV", "test")
+# os.environ.setdefault("LOCAL_JWT_SECRET", secrets.token_urlsafe(48))
+
 
 @pytest.fixture
 def test_settings():
