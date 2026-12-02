@@ -1141,3 +1141,52 @@ tbody tr:hover {
 
 
 
+@media (max-width: 480px) {
+  .app-container {
+    max-width: 100vw;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dash-header-actions {
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dash-period-select {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    min-width: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dash-period-select button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .dash-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dash-card {
+    min-width: 0;
+  }
+
+  .dash-card-value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-xs);
+    row-gap: 2px;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .dash-delta {
+    margin-left: 0;
+  }
+}
