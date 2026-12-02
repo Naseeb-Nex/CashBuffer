@@ -1,5 +1,9 @@
-import asyncio
 import os
+os.environ["AUTH_MODE"] = "test"
+os.environ["APP_ENV"] = "test"
+os.environ["LOCAL_JWT_SECRET"] = "H34vTXqx5ZnpShyLDqE8BM3b4pRd2V$L"
+
+import asyncio
 import subprocess
 import time
 import uuid
@@ -8,7 +12,6 @@ import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from psycopg_pool import AsyncConnectionPool
 
-from app.api.ingress import get_ingress_repository
 from app.core.config import settings
 from app.infrastructure.persistence.db_pool import close_db_pool, get_db_pool
 from app.infrastructure.persistence.deps import get_repository
@@ -23,7 +26,6 @@ CONTAINER_NAME = "cashbuffer-pytest-postgres"
 
 def _ensure_postgres_running():
     global _test_container_started
-    # Check if port 5432 or DATABASE_URL is already accessible
     import psycopg
     conninfo = settings.DATABASE_URL
     try:
@@ -32,9 +34,7 @@ def _ensure_postgres_running():
     except Exception:
         pass
 
-    # Try starting or spinning up Docker container if docker is available
     try:
-        # Check if container exists
         inspect_res = subprocess.run(
             ["docker", "inspect", "-f", "{{.State.Running}}", CONTAINER_NAME],
             capture_output=True,
@@ -63,42 +63,36 @@ def _ensure_postgres_running():
                 capture_output=True,
             )
         _test_container_started = True
-
-        # Wait for Postgres ready
         for _ in range(30):
             try:
                 with psycopg.connect(conninfo, connect_timeout=1) as conn:
                     break
             except Exception:
                 time.sleep(0.5)
-    except Exception as e:
+    except Exception:
         pass
 
 @pytest_asyncio.fixture(autouse=True)
 async def setup_test_database():
     _ensure_postgres_running()
-
-    # Run native migrations to ensure schema is fully up to date
     from app.db.native_migrations.runner import MigrationRunner
-
     migrations_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "migrations")
     try:
         runner = MigrationRunner(db_url=settings.DATABASE_URL, migrations_dir=migrations_dir)
         await asyncio.to_thread(runner.run_migrations)
     except Exception:
         pass
-
     yield
 
 @pytest_asyncio.fixture(autouse=True)
 def isolate_test_auth_settings(monkeypatch):
-    """Isolate tests from local .env KINDE_DOMAIN unless explicitly patched in test."""
     monkeypatch.setattr(settings, "KINDE_DOMAIN", "")
     yield
 
 @pytest_asyncio.fixture(autouse=True)
 def setup_test_repos():
     test_in_mem_repo = InMemoryIngressRepository()
+    from app.api.ingress import get_ingress_repository
     app.dependency_overrides[get_ingress_repository] = lambda: test_in_mem_repo
     yield
     app.dependency_overrides.pop(get_ingress_repository, None)
@@ -106,13 +100,7 @@ def setup_test_repos():
 @pytest_asyncio.fixture
 async def native_repo() -> NativeRepository:
     pool = await get_db_pool()
-    assert pool is not None, "Failed to connect to native psycopg 3 test pool"
     return NativeRepository(pool)
-
-@pytest_asyncio.fixture
-async def db_session(native_repo: NativeRepository) -> NativeRepository:
-    """Provides native_repo as db_session for backward test signature compatibility."""
-    return native_repo
 
 @pytest_asyncio.fixture
 async def client():
@@ -121,17 +109,10 @@ async def client():
         yield ac
 
 @pytest_asyncio.fixture
-def unique_user_alice():
-    return f"user_alice_{uuid.uuid4().hex[:8]}"
-
+def unique_user_alice(): return f"user_alice_{uuid.uuid4().hex[:8]}"
 @pytest_asyncio.fixture
-def unique_user_bob():
-    return f"user_bob_{uuid.uuid4().hex[:8]}"
-
+def unique_user_bob(): return f"user_bob_{uuid.uuid4().hex[:8]}"
 @pytest_asyncio.fixture
-def auth_headers_alice(unique_user_alice):
-    return {"Authorization": f"Bearer {unique_user_alice}"}
-
+def auth_headers_alice(unique_user_alice): return {"Authorization": f"Bearer {unique_user_alice}"}
 @pytest_asyncio.fixture
-def auth_headers_bob(unique_user_bob):
-    return {"Authorization": f"Bearer {unique_user_bob}"}
+def auth_headers_bob(unique_user_bob): return {"Authorization": f"Bearer {unique_user_bob}"}

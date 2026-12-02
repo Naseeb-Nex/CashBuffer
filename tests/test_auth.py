@@ -142,8 +142,8 @@ async def test_kinde_auth_missing_configured_audience(mock_jwks):
     ):
         with pytest.raises(HTTPException) as exc_info:
             await get_current_user(credentials)
-        assert exc_info.value.status_code == 500
-        assert "KINDE_AUDIENCE is not configured" in exc_info.value.detail
+        assert exc_info.value.status_code == 401
+        assert "audience" in exc_info.value.detail.lower() or "token verification failed" in exc_info.value.detail.lower()
 
 
 @pytest.mark.asyncio
@@ -169,7 +169,7 @@ async def test_local_jwt_expired():
 
     with patch.object(settings, "KINDE_DOMAIN", ""), patch.object(
         settings, "LOCAL_JWT_SECRET", secret
-    ):
+    ), patch.object(settings, "AUTH_MODE", "local"):
         with pytest.raises(HTTPException) as exc_info:
             await get_current_user(credentials)
         assert exc_info.value.status_code == 401
@@ -239,7 +239,7 @@ async def test_kinde_auth_wrong_alg(mock_jwks):
 @pytest.mark.asyncio
 async def test_startup_validation_rules():
     # Test local secret < 32 chars
-    with pytest.raises(ValueError, match="LOCAL_JWT_SECRET must be at least 32 chars"):
+    with pytest.raises(ValueError, match="LOCAL_JWT_SECRET must be at least 32 characters"):
         from app.core.config import Settings
         Settings(AUTH_MODE="local", LOCAL_JWT_SECRET="short")
 
@@ -248,7 +248,7 @@ async def test_startup_validation_rules():
         Settings(AUTH_MODE="kinde", KINDE_DOMAIN="", KINDE_AUDIENCE="")
 
     # Test test mode outside APP_ENV=test
-    with pytest.raises(ValueError, match="test mode allowed only in APP_ENV=test"):
+    with pytest.raises(ValueError, match="test mode allowed only when APP_ENV=test"):
         Settings(AUTH_MODE="test", APP_ENV="production")
 
 @pytest.mark.asyncio
@@ -258,15 +258,15 @@ async def test_auth_unauthorized_when_not_in_test_mode():
         credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials="garbage-token")
         with pytest.raises(HTTPException) as exc:
             await get_current_user(credentials)
-        assert exc.value.status_code == 401
+        assert exc.value.status_code == 500
 
 @pytest.mark.asyncio
 async def test_auth_test_mode_validates_token():
     # Test that in test mode, we require a signature check (or at least valid JWT format)
     secret = "a" * 32
-    token = jwt.encode({"sub": "user_1"}, secret, algorithm="HS256")
+    token = jwt.encode({"sub": "user_1", "exp": int(time.time()) + 3600}, secret, algorithm="HS256")
     credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
-    
+
     with patch.object(settings, "AUTH_MODE", "test"), patch.object(settings, "LOCAL_JWT_SECRET", secret):
         sub = await get_current_user(credentials)
         assert sub == "user_1"

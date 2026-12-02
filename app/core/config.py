@@ -26,23 +26,24 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    # If local/test mode, ensure we have a secure-enough secret
     @model_validator(mode='after')
     def validate_settings(self) -> 'Settings':
         if not self.AUTH_MODE:
             raise ValueError("AUTH_MODE must be set")
         if self.AUTH_MODE not in ["kinde", "local", "test"]:
             raise ValueError("AUTH_MODE must be one of: kinde, local, test")
-        
-        if self.AUTH_MODE in ["local", "test"]:
-            if not self.LOCAL_JWT_SECRET or len(self.LOCAL_JWT_SECRET) < 32:
-                raise ValueError("LOCAL_JWT_SECRET must be at least 32 chars for local/test mode")
-        
+
+        if self.AUTH_MODE in ["local", "test"] and len(self.LOCAL_JWT_SECRET) < 32:
+            raise ValueError("LOCAL_JWT_SECRET must be at least 32 characters for local/test mode")
+
         if self.AUTH_MODE == "kinde":
             if not self.KINDE_DOMAIN or not self.KINDE_AUDIENCE:
                 raise ValueError("KINDE_DOMAIN and KINDE_AUDIENCE required for kinde mode")
-        
+
         if self.AUTH_MODE == "test" and self.APP_ENV != "test":
             raise ValueError("test mode allowed only when APP_ENV=test")
-        
+
         return self
+
 settings = Settings()

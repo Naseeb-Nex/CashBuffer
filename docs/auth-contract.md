@@ -1,47 +1,52 @@
-## Authentication Service Contract
+# Auth Contract
 
-### Overview
-CashBuffer auth modes: `kinde`, `local`, `test`.
-All auth routes enforce `Cache-Control: no-store`.
+## Overview
+All `/auth/*` endpoints require Bearer token authentication in `test` and `local` modes unless specified. The API uses standard FastAPI `{"detail": "..."}` error structures.
 
-### Common Error Responses
-- 401 Unauthorized: `{"error": "Unauthorized"}`
-- 404 Not Found: Returned for `/local/*` endpoints if `AUTH_MODE != "local"`.
+## Endpoints
 
-### Endpoints
+### GET /auth/mode
+Returns the authentication mode configuration.
+- **Auth Required:** No
+- **Response:** `{"mode": "kinde" | "local" | "test", "registration_open": bool, "needs_bootstrap": bool}`
 
-#### GET /api/v1/auth/mode
-Returns current configured authentication mode.
-- Response: `{"mode": "kinde" | "local" | "test"}`
-- Status: 200
+### POST /auth/register
+Bootstrap the first user or register a new one.
+- **Auth Required:** No (if bootstrap)
+- **Request:** `{"email": "email@example.com", "password": "password123"}`
+- **Success:** `201 Created`
+- **Error:** `403 Forbidden` (if `ALLOW_REGISTRATION` is false), `409 Conflict` (duplicate email)
 
-#### POST /api/v1/auth/local/register
-Registers a new local account.
-- Request: `{"email": "...", "password": "..."}`
-- Response: `{"message": "User registered"}`
-- Status: 201 | 400 (Validation Error) | 404 (If mode != local)
+### POST /auth/login
+Authenticate user and return tokens.
+- **Auth Required:** No
+- **Request:** `{"email": "email@example.com", "password": "password123"}`
+- **Success:** `{"user": {"id": "uuid", "email": "email@example.com", "display_name": "name"}, "access_expires_at": "ISO8601", "refresh_expires_at": "ISO8601", "access_token": "...", "refresh_token": "..."}`
+- **Error:** `401 Unauthorized` ("Invalid credentials" for any failure), `429 Too Many Requests` (retry-after)
 
-#### POST /api/v1/auth/local/login
-Authenticates user and returns tokens via cookies.
-- Request: `{"email": "...", "password": "..."}`
-- Response: `{"message": "Login successful"}`
-- Set-Cookie: 
-  - `access_token`: `HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=900` (15 min)
-  - `refresh_token`: `HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=1209600` (14 days)
-- Status: 200 | 401 (Invalid Credentials) | 404 (If mode != local)
+### POST /auth/refresh
+Rotate access and refresh tokens.
+- **Auth Required:** No (expects `refresh_token` in body or cookie)
+- **Request:** `{"refresh_token": "..."}`
+- **Success:** Returns new token pair.
+- **Error:** `401 Unauthorized` (invalid/reused token)
 
-#### POST /api/v1/auth/local/refresh
-Refreshes access token.
-- Cookie (Required): `refresh_token`
-- Response: Sets new `access_token` cookie.
-- Status: 200 | 401
+### POST /auth/logout
+Revoke token family.
+- **Auth Required:** Yes
+- **Success:** `204 No Content`
 
-#### POST /api/v1/auth/local/logout
-Clears auth cookies.
-- Set-Cookie: `access_token=; Max-Age=0; Path=/`, `refresh_token=; Max-Age=0; Path=/`
-- Status: 200
+### POST /auth/change-password
+Change password and revoke all active sessions.
+- **Auth Required:** Yes
+- **Request:** `{"current_password": "...", "new_password": "..."}`
+- **Success:** `204 No Content`
 
-#### POST /api/v1/auth/local/change-password
-Updates password.
-- Request: `{"old": "...", "new": "..."}`
-- Status: 200 | 401
+## MCP Compatibility
+- **Algorithm:** `HS256`
+- **Claims:** `{sub: "local:<uuid>", iat: int, exp: int, typ: "access"}`
+- **Secret:** Must be reused across services for local authentication.
+
+## Cookie Specification (Client-side)
+- `cb_access`: Path=/, 15 min, HttpOnly, SameSite=Lax, Secure
+- `cb_refresh`: Path=/api/auth, 14 days, HttpOnly, SameSite=Lax, Secure
