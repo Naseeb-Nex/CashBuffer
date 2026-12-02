@@ -14,6 +14,8 @@ class User:
     idp_user_id: str  # External subject / identity string
     email: str | None = None
     telegram_chat_id: str | None = None
+    display_name: str | None = None
+    auth_provider: str = "kinde"
     created_at: datetime | None = None
     updated_at: datetime | None = None
 
