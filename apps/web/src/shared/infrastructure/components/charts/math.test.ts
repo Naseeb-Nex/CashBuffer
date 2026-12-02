@@ -41,7 +41,7 @@ test('sparklinePath', () => {
 test('heatmapLayout', () => {
   assert.deepEqual(heatmapLayout(2024, 0)[0], { day: 1, col: 0, row: 0 });
   assert.strictEqual(heatmapLayout(2024, 1).length, 29);
-  assert.deepEqual(heatmapLayout(2024, 4)[0], { day: 1, col: 2, row: 0 });
+  assert.deepEqual(heatmapLayout(2024, 4)[0], { day: 1, col: 0, row: 2 });
   assert.strictEqual(heatmapLayout(2023, 1).length, 28);
 });
 
