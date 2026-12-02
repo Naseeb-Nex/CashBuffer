@@ -1,97 +1,48 @@
-# Auth Contract
+# Auth contract (web <> FastAPI)
 
-## Overview
-All `/auth/*` endpoints require Bearer token authentication in `test` and `local` modes unless specified. The API uses standard FastAPI `{"detail": "..."}` error structures.
+Base URL `http://<api>/api/v1`. All `/auth/*` responses carry `Cache-Control: no-store`. Errors are FastAPI-shaped `{"detail": "<string>"}`. The web calls FastAPI with `Authorization: Bearer <access_token>`. FastAPI does NOT set cookies; the Next route handlers set them (see Cookies).
 
-## Endpoints
+`AUTH_MODE` is one of `kinde | local | test` (required server setting). All `/auth/local/*` routes return `404 {"detail":"Not Found"}` unless `AUTH_MODE=local`.
 
-### POST /local/register
-Register a new user.
-- **Path:** `/local/register`
-- **Auth Required:** No
-- **Request:** `{"email": "email@example.com", "password": "password123"}`
-- **Password Rules:** 12-128 chars
-- **Success:** `201 Created`
-- **Error:** `403 Forbidden` (if `ALLOW_REGISTRATION` is false), `409 Conflict` (duplicate email)
+## GET /auth/mode  (no auth, all modes)
+200 `{"mode":"kinde|local|test","registration_open":bool,"needs_bootstrap":bool}`
+`needs_bootstrap` = local mode and no user exists yet (first user may register). `registration_open` = needs_bootstrap OR `ALLOW_REGISTRATION=true`. For kinde/test both are false.
 
-### POST /local/login
-Authenticate user and return tokens.
-- **Path:** `/local/login`
-- **Auth Required:** No
-- **Request:** `{"email": "email@example.com", "password": "password123"}`
-- **Success:** `{"user": {"id": "uuid", "email": "email@example.com", "display_name": "name"}, "access_expires_at": "ISO8601", "refresh_expires_at": "ISO8601", "access_token": "...", "refresh_token": "..."}`
-- **Error:** `401 Unauthorized` ("Invalid credentials" for any failure), `429 Too Many Requests` (retry-after)
+## POST /auth/local/register  (no auth)
+Request `{"email":"a@b.com","password":""<12-128 chars>"}`
+- 201 `{"user":{"id":""<uuid>","email":"a@b.com","display_name":null}}` (no tokens; the client then calls login)
+- 403 `{"detail":"Registration is closed"}` (a user exists and ALLOW_REGISTRATION is false)
+- 409 `{"detail":"Email already registered"}` (only reachable when registration is open; account enumeration accepted for self-host)
+- 422 FastAPI validation error (bad email, password length outside 12-128)
 
-### POST /local/refresh
-Rotate access and refresh tokens.
-- **Path:** `/local/refresh`
-- **Auth Required:** No (expects `refresh_token` in body or cookie)
-- **Request:** `{"refresh_token": "..."}`
-- **Success:** Returns new token pair.
-- **Error:** `401 Unauthorized` (invalid/reused token)
+## POST /auth/local/login  (no auth)
+Request `{"email":"a@b.com","password":"..."}`
+- 200 `{"user":{"id":""<uuid>","email":"a@b.com","display_name":null},"access_token":""<jwt>,"access_expires_at":""<ISO8601 UTC>,"refresh_token":""<opaque>,"refresh_expires_at":""<ISO8601 UTC>}`
+- 401 `{"detail":"Invalid credentials"}` identical for unknown email, wrong password and a locked account (5 consecutive failures lock the account for a cool-down; still the same 401 body)
+- 429 `{"detail":"Too many attempts"}` + header `Retry-After: <seconds>` (per-IP limiter)
 
-### POST /local/logout
-Revoke token family.
-- **Path:** `/local/logout`
-- **Auth Required:** Yes
-- **Success:** `204 No Content`
+## POST /auth/local/refresh  (no auth header; refresh token in body)
+Request `{"refresh_token":""<opaque>}`
+- 200 same body as login (new pair; the old refresh token is consumed: rotation)
+- 401 `{"detail":"Invalid credentials"}` for unknown/expired/revoked token. Reusing an already-rotated token also returns 401 and revokes the whole session family.
 
-### POST /local/change-password
-Change password and revoke all active sessions.
-- **Path:** `/local/change-password`
-- **Auth Required:** Yes
-- **Request:** `{"current_password": "...", "new_password": "..."}`
-- **Password Rules:** 12-128 chars
-- **Success:** `204 No Content`
+## POST /auth/local/logout  (Bearer)
+Request `{"refresh_token":""<opaque>}` (optional) -> 204, no body. Revokes that session family.
 
-### POST /local/*
-- **Path:** `/local/*`
-- **Behavior:** Returns `404 Not Found` unless `AUTH_MODE=local`
-- **Cache-Control:** `no-store`
-- **Note:** All `/local/*` endpoints are disabled unless `AUTH_MODE=local` is set.
+## POST /auth/local/change-password  (Bearer)
+Request `{"current_password":"...","new_password":""<12-128 chars>"}`
+- 204 no body; all sessions of the user are revoked (client must log in again)
+- 401 `{"detail":"Invalid credentials"}` (wrong current password)
+- 422 validation error (new password length)
 
-### GET /auth/mode
-Returns the authentication mode configuration.
-- **Auth Required:** No
-- **Response:** `{"mode": "kinde" | "local" | "test", "registration_open": bool, "needs_bootstrap": bool}`
+## Access token (HS256 JWT)
+Signed with `LOCAL_JWT_SECRET` (>= 32 chars). Claims `{"sub":"local:<uuid>","iat":<int>,"exp":<iat+900>,"typ":"access"}`. 15 minutes. Refresh token: opaque random string, 14 days, stored hashed (SHA-256) server side.
+Any protected route with a missing/invalid/expired token: 401 `{"detail":"Unauthorized"}`.
 
-### POST /auth/register
-Bootstrap the first user or register a new one.
-- **Auth Required:** No (if bootstrap)
-- **Request:** `{"email": "email@example.com", "password": "password123"}`
-- **Success:** `201 Created`
-- **Error:** `403 Forbidden` (if `ALLOW_REGISTRATION` is false), `409 Conflict` (duplicate email)
+## Cookies (set by the Next route handlers, not by FastAPI)
+- `cb_access`: value access_token, `Path=/`, `Max-Age=900`, HttpOnly, SameSite=Lax, Secure when served over https
+- `cb_refresh`: value refresh_token, `Path=/api/auth`, `Max-Age=1209600`, HttpOnly, SameSite=Lax, Secure when https
+Logout clears both (`Max-Age=0`).
 
-### POST /auth/login
-Authenticate user and return tokens.
-- **Auth Required:** No
-- **Request:** `{"email": "email@example.com", "password": "password123"}`
-- **Success:** `{"user": {"id": "uuid", "email": "email@example.com", "display_name": "name"}, "access_expires_at": "ISO8601", "refresh_expires_at": "ISO8601", "access_token": "...", "refresh_token": "..."}`
-- **Error:** `401 Unauthorized` ("Invalid credentials" for any failure), `429 Too Many Requests` (retry-after)
-
-### POST /auth/refresh
-Rotate access and refresh tokens.
-- **Auth Required:** No (expects `refresh_token` in body or cookie)
-- **Request:** `{"refresh_token": "..."}`
-- **Success:** Returns new token pair.
-- **Error:** `401 Unauthorized` (invalid/reused token)
-
-### POST /auth/logout
-Revoke token family.
-- **Auth Required:** Yes
-- **Success:** `204 No Content`
-
-### POST /auth/change-password
-Change password and revoke all active sessions.
-- **Auth Required:** Yes
-- **Request:** `{"current_password": "...", "new_password": "..."}`
-- **Success:** `204 No Content`
-
-## MCP Compatibility
-- **Algorithm:** `HS256`
-- **Claims:** `{sub: "local:<uuid>", iat: int, exp: int, typ: "access"}`
-- **Secret:** Must be reused across services for local authentication.
-
-## Cookie Specification (Client-side)
-- `cb_access`: Path=/, 15 min, HttpOnly, SameSite=Lax, Secure
-- `cb_refresh`: Path=/api/auth, 14 days, HttpOnly, SameSite=Lax, Secure
+## MCP compatibility
+The MCP service verifies HS256 with the same secret (`LOCAL_JWT_SECRET` used as its `JWT_SECRET`) and reads `sub`; our tokens satisfy that (HS256, `sub`, `exp`). Status: to be re-confirmed against the MCP service code before merge.
