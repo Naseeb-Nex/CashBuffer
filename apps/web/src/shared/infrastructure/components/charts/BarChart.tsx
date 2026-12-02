@@ -10,19 +10,58 @@ interface BarChartProps {
 }
 
 export const BarChart: React.FC<BarChartProps> = ({ series, labels, mode, netLine, ariaLabel }) => {
-  const flattened = series.flatMap(s => s.values);
-  let min = Math.min(...flattened, 0);
-  let max = Math.max(...flattened, 0);
-  if (netLine) {
+  let min = 0;
+  let max = 0;
+
+  if (mode === "stacked") {
+    for (let j = 0; j < labels.length; j++) {
+      let posSum = 0;
+      let negSum = 0;
+      for (const s of series) {
+        const v = s.values[j] ?? 0;
+        if (v >= 0) posSum += v;
+        else negSum += v;
+      }
+      if (posSum > max) max = posSum;
+      if (negSum < min) min = negSum;
+    }
+  } else {
+    const flattened = series.flatMap(s => s.values);
+    min = Math.min(...flattened, 0);
+    max = Math.max(...flattened, 0);
+  }
+
+  if (netLine && netLine.length > 0) {
     min = Math.min(min, ...netLine);
     max = Math.max(max, ...netLine);
   }
-  const yDomain: [number, number] = [min, max];
+
+  const span = max - min;
+  let ticks: number[];
+  if (span <= 0) {
+    ticks = [0];
+  } else {
+    const base = niceTicks(span, 4);
+    const step = base[1] || Math.ceil(span / 4) || 1;
+    const negSteps = min < 0 ? Math.ceil(-min / step) : 0;
+    const posSteps = max > 0 ? Math.ceil(max / step) : 0;
+    ticks = [];
+    for (let k = -negSteps; k <= posSteps; k++) {
+      ticks.push(k * step);
+    }
+  }
+  const domainMin = ticks[0] ?? 0;
+  const domainMax = ticks[ticks.length - 1] ?? 0;
+  const yDomain: [number, number] = [domainMin, domainMax];
+
+  const leftMargin = 44;
+  const bottomMargin = 20;
+  const topMargin = 14;
   const width = 400;
   const height = 200;
-  const xScale = bandScale(labels, [0, width]);
-  const yScale = linearScale(yDomain, [height, 0]);
-  const ticks = niceTicks(max - min, 5);
+  const plotBottom = height - bottomMargin;
+  const xScale = bandScale(labels, [leftMargin, width]);
+  const yScale = linearScale(yDomain, [plotBottom, topMargin]);
 
   return (
     <div className="chart-bar-chart" role="img" aria-label={ariaLabel}>
@@ -43,18 +82,40 @@ export const BarChart: React.FC<BarChartProps> = ({ series, labels, mode, netLin
           </table>
           <svg viewBox={`0 0 ${width} ${height}`} className="chart-svg">
             {ticks.map((t, i) => (
-              <line key={i} x1="0" y1={yScale(t)} x2={width} y2={yScale(t)} className="chart-gridline" />
+              <line key={i} x1={leftMargin} y1={yScale(t)} x2={width} y2={yScale(t)} className="chart-gridline" />
             ))}
             {ticks.map((t, i) => (
-              <text key={i} x="0" y={yScale(t)} fontSize="10">{moneyFormatter(t)}</text>
+              <text key={i} x={0} y={yScale(t) - 2} textAnchor="start" className="chart-axis-label">{moneyFormatter(t)}</text>
+            ))}
+            {labels.map((label, j) => (
+              <text
+                key={`x-${j}`}
+                x={xScale(label) + xScale.bandwidth / 2}
+                y={height - 4}
+                textAnchor="middle"
+                className="chart-axis-label"
+              >
+                {label}
+              </text>
             ))}
             {labels.map((label, j) => {
-              let stackedOffset = 0;
+              let posOffset = 0;
+              let negOffset = 0;
               return series.map((s, i) => {
-                const v = s.values[j];
+                const v = s.values[j] ?? 0;
                 const h = Math.abs(yScale(v) - yScale(0));
-                const y = mode === "stacked" ? yScale(stackedOffset + v) : yScale(Math.max(0, v));
-                if (mode === "stacked") stackedOffset += v;
+                let y: number;
+                if (mode === "stacked") {
+                  if (v >= 0) {
+                    y = yScale(posOffset + v);
+                    posOffset += v;
+                  } else {
+                    y = yScale(negOffset);
+                    negOffset += v;
+                  }
+                } else {
+                  y = v >= 0 ? yScale(v) : yScale(0);
+                }
                 return (
                   <rect
                     key={`${i}-${j}`}
@@ -72,7 +133,7 @@ export const BarChart: React.FC<BarChartProps> = ({ series, labels, mode, netLin
             {netLine && (
               <polyline
                 className="chart-netline"
-                points={labels.map((l, j) => `${xScale(l) + xScale.bandwidth / 2},${yScale(netLine[j])}`).join(' ')}
+                points={labels.map((l, j) => `${xScale(l) + xScale.bandwidth / 2},${yScale(netLine[j] ?? 0)}`).join(' ')}
               />
             )}
           </svg>

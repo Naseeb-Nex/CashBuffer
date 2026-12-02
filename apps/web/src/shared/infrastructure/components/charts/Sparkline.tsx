@@ -41,7 +41,7 @@ export const Sparkline: React.FC<SparklineProps> = ({ data, width = 100, height 
               ))}
             </tbody>
           </table>
-          <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height}>
+          <svg viewBox={`0 0 ${width} ${height}`} className="chart-svg">
             <polyline fill="none" stroke={color} strokeWidth="2" points={points} />
           </svg>
         </>
