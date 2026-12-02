@@ -18,7 +18,7 @@ export const bandScale = (domain: string[], range: [number, number], padding = 0
     return rMin + index * step + gap / 2;
   };
   (scale as any).bandwidth = bandWidth;
-  return scale as ((value: string) => number) & { bandwidth: number };
+  return Object.assign(scale, { bandwidth: bandWidth });
 };
 
 export const niceTicks = (max: number, count: number = 5): number[] => {
