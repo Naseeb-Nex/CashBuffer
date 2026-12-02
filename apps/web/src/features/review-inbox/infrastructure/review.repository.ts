@@ -1,4 +1,5 @@
 import { ApiError } from "@/shared/domain/errors";
+import { MockReviewRepository } from "./review.mock";
 import { HttpClient, defaultHttpClient } from "@/shared/infrastructure/http-client";
 import {
   type BackendAutoRecentResponseDto,
@@ -184,4 +185,7 @@ export class ApiReviewRepository implements ReviewRepository {
   }
 }
 
-export const reviewRepository: ReviewRepository = new ApiReviewRepository();
+export const reviewRepository: ReviewRepository =
+  process.env.NEXT_PUBLIC_REVIEW_MOCK === "1"
+    ? new MockReviewRepository()
+    : new ApiReviewRepository();
