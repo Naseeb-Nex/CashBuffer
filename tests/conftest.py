@@ -16,6 +16,10 @@ from psycopg_pool import AsyncConnectionPool
 
 from app.api.ingress import get_ingress_repository
 from app.core.config import settings
+
+if os.environ.get("DATABASE_URL"):
+    settings.DATABASE_URL = os.environ["DATABASE_URL"]
+settings.LOCAL_JWT_SECRET = os.environ["LOCAL_JWT_SECRET"]
 from app.infrastructure.persistence.db_pool import close_db_pool, get_db_pool
 from app.infrastructure.persistence.deps import get_repository
 from app.infrastructure.persistence.ingress_repository import (

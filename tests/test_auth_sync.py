@@ -242,7 +242,7 @@ async def test_sync_with_kinde_access_token_audience(client: AsyncClient, mock_j
 
     with patch.object(settings, "KINDE_DOMAIN", "https://test.kinde.com"), patch.object(
         settings, "KINDE_AUDIENCE", "https://api.cashbuffer.local"
-    ):
+    ), patch.object(settings, "AUTH_MODE", "kinde"):
         resp = await client.post(
             "/api/v1/auth/sync",
             headers=headers,
