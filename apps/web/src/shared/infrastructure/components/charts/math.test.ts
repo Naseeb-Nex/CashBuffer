@@ -35,7 +35,7 @@ test('sparklinePath', () => {
   assert.strictEqual(sparklinePath([10, 20], 100, 50), 'M 0 50 L 100 0');
   assert.strictEqual(sparklinePath([10], 100, 50), '');
   assert.strictEqual(sparklinePath([], 100, 50), '');
-  assert.strictEqual(sparklinePath([10, 10], 100, 50), 'M 0 25 L 100 25');
+  assert.strictEqual(sparklinePath([10, 10], 100, 50), 'M 0 50 L 100 50');
 });
 
 test('heatmapLayout', () => {

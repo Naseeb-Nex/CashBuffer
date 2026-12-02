@@ -81,6 +81,8 @@ export const heatmapLayout = (year: number, month: number): { day: number, col: 
 };
 
 export const heatLevel = (value: number, allValues: number[]): number => {
+  if (allValues.length === 0) return 0;
+  if (allValues.every(v => v === 0)) return 0;
   const sorted = [...allValues].sort((a, b) => a - b);
   const q1 = sorted[Math.floor(sorted.length * 0.25)];
   const q2 = sorted[Math.floor(sorted.length * 0.5)];
