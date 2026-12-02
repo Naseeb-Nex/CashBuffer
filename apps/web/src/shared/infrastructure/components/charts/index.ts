@@ -1,4 +1,4 @@
-import { linearScale, bandScale, moneyFormatter, heatmapLayout, heatLevel } from './math.ts';
+import { linearScale, bandScale, niceTicks, moneyFormatter, heatmapLayout, heatLevel } from './math.ts';
 import { Sparkline } from './Sparkline.tsx';
 import { BarChart } from './BarChart.tsx';
 import { Donut } from './Donut.tsx';
@@ -10,9 +10,6 @@ export {
   linearScale,
   bandScale,
   niceTicks,
-  moneyFormatter,
-  linearScale,
-  bandScale,
   moneyFormatter,
   heatmapLayout,
   heatLevel,
