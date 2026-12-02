@@ -5,8 +5,12 @@ from __future__ import annotations
 import asyncio
 import functools
 import hashlib
+import math
 import secrets
+import threading
+import time
 import uuid
+from collections import deque
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
@@ -47,6 +51,54 @@ class EmailAlreadyRegisteredError(LocalAuthError):
 
 class PasswordValidationError(ValueError, LocalAuthError):
     """Raised when a password violates length constraints."""
+
+
+class RateLimitExceededError(LocalAuthError):
+    """Raised when per-IP login rate limit is exceeded."""
+
+    def __init__(self, retry_after: int) -> None:
+        self.retry_after = retry_after
+        super().__init__("Too many attempts")
+
+
+# Shortcut: single-process only (in-memory sliding window; does not share state across workers).
+class SlidingWindowRateLimiter:
+    """Per-IP in-memory sliding-window rate limiter (single-process only)."""
+
+    def __init__(self, max_attempts: int = 20, window_seconds: int = 60) -> None:
+        self.max_attempts = max_attempts
+        self.window_seconds = window_seconds
+        self._attempts: dict[str, deque[float]] = {}
+        self._lock = threading.Lock()
+
+    def check(self, key: str) -> None:
+        now = time.monotonic()
+        cutoff = now - self.window_seconds
+        with self._lock:
+            bucket = self._attempts.get(key)
+            if bucket is None:
+                bucket = deque()
+                self._attempts[key] = bucket
+            while bucket and bucket[0] <= cutoff:
+                bucket.popleft()
+            if len(bucket) >= self.max_attempts:
+                retry_after = max(1, math.ceil(bucket[0] + self.window_seconds - now))
+                raise RateLimitExceededError(retry_after=retry_after)
+            bucket.append(now)
+            if len(self._attempts) > 10000:
+                stale = [k for k, q in self._attempts.items() if not q or q[-1] <= cutoff]
+                for k in stale:
+                    del self._attempts[k]
+
+    def reset(self, key: str | None = None) -> None:
+        with self._lock:
+            if key is None:
+                self._attempts.clear()
+            else:
+                self._attempts.pop(key, None)
+
+
+login_rate_limiter = SlidingWindowRateLimiter(max_attempts=20, window_seconds=60)
 
 
 @dataclass(frozen=True)
@@ -214,6 +266,9 @@ async def authenticate(
     db: NativeRepository | AsyncConnectionPool | None = None,
 ) -> User:
     """Authenticate a local user by email and password with 5-failure 15-minute lockout."""
+    if ip:
+        login_rate_limiter.check(ip)
+
     normalized_email = (email or "").strip().lower()
     if not normalized_email or not password:
         await asyncio.to_thread(verify_password, password or "", None)
