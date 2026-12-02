@@ -133,36 +133,50 @@ Params: `from`, `to`, `currency`, `compare`, `direction=out|in` (default `out`).
 
 ---
 
-## GET /analytics/merchants  (P3-N5a, later PR)
+## GET /analytics/merchants  (P3-N5a)
 
 Params: `from`, `to`, `currency`, `direction=out|in` (default `out`), `limit` (1-50, default 10).
+Same defaults and 422 rules as above.
 
 ```json
 {
   "direction": "out",
   "currency": "INR",
+  "period": { "from": "2026-11-01", "to": "2026-11-30" },
   "items": [
-    { "merchant": "SWIGGY", "sample_raw": "UPI/SWIGGY/4412/Food", "total": 5400.0, "count": 18, "avg": 300.0, "last_date": "2026-11-28" }
+    { "merchant": "Swiggy", "key": "swiggy", "sample_raw": "UPI/SWIGGY/4412/Food", "total": 5400.0, "count": 18, "avg": 300.0, "last_date": "2026-11-28" }
   ]
 }
 ```
 
-Sorted by `total` desc, then `merchant`. `merchant` is the normalized vendor name (one swappable function).
+- Rows are grouped by a normalized vendor key (`app.domain.vendor_key.normalize_vendor`, from Phase 2). `merchant` is its
+  display name (title case), `key` the stable grouping key. Vendors the normalizer cannot name (key `null`, for example
+  a bare bank string) are grouped by their upper-cased raw text, so no spend is dropped.
+- `sample_raw` is the raw text of the newest row of the group. `avg` = total / count. `last_date` = newest `record_date`.
+- Sorted by `total` desc, then `merchant`, then `key`. Person-to-person UPI transfers are included like any other spend.
 
-## GET /analytics/recurring  (P3-N5a, later PR)
+## GET /analytics/recurring  (P3-N5a)
 
-Params: `currency`. Looks back 12 months from today. No `from`/`to`.
+Params: `currency`. Looks back 12 months from today (Asia/Kolkata), outflows only. No `from`/`to`.
 
 ```json
 {
   "currency": "INR",
-  "total_monthly": 1198.0,
+  "total_monthly": 768.0,
   "items": [
-    { "merchant": "NETFLIX", "cadence": "monthly", "avg_amount": 649.0, "occurrences": 6, "last_date": "2026-11-05", "next_expected": "2026-12-05", "confidence": 0.92 }
+    { "merchant": "Netflix", "key": "netflix", "cadence": "monthly", "avg_amount": 649.0, "occurrences": 6,
+      "last_date": "2026-11-05", "next_expected": "2026-12-05", "confidence": 0.97 }
   ]
 }
 ```
 
-Rule: at least 3 occurrences, gaps within +-20 % of the cadence (`weekly` 7, `monthly` ~30, `yearly` ~365 days),
-amounts within +-15 % of their average. `total_monthly` converts weekly (x52/12) and yearly (/12) amounts.
-Sorted by monthly equivalent desc, then `merchant`.
+- A group qualifies when it has at least 3 occurrences, every gap between consecutive occurrences is within +-20 % of
+  the group's median gap, the median gap is near a cadence (`weekly` 7 days, `monthly` 30, `yearly` 365, each +-20 %),
+  and every amount is within +-15 % of the average.
+- Dropped as stale: the last occurrence is more than 2 gaps before today (probably cancelled).
+- With a 12 month look-back, `yearly` needs 3 payments inside it, so in practice only weekly and monthly are found.
+- `confidence` = 1 - (largest relative gap deviation + largest relative amount deviation), floored at 0, 2 decimals.
+  The UI should hide items under 0.5.
+- `next_expected` = last date + 1 calendar month (monthly), + 7 days (weekly), + 1 year (yearly).
+- `total_monthly` = sum of monthly equivalents (weekly x 52/12, yearly / 12). Sorted by monthly equivalent desc, then
+  `merchant`, then `key`.
