@@ -1,5 +1,5 @@
 import React from 'react';
-import { bandScale, linearScale, niceTicks } from './math.ts';
+import { bandScale, linearScale, niceTicks, moneyFormatter } from './math.ts';
 
 interface BarChartProps {
   series: { key: string; label: string; values: number[] }[];
@@ -10,18 +10,19 @@ interface BarChartProps {
 }
 
 export const BarChart: React.FC<BarChartProps> = ({ series, labels, mode, netLine, ariaLabel }) => {
-  const max = Math.max(...series.flatMap(s => s.values), 0);
-  const min = Math.min(...series.flatMap(s => s.values), 0);
-  const yDomain: [number, number] = [min, max];
+  const flattened = series.flatMap(s => s.values);
+  let min = Math.min(...flattened, 0);
+  let max = Math.max(...flattened, 0);
   if (netLine) {
-    yDomain[0] = Math.min(min, ...netLine);
-    yDomain[1] = Math.max(max, ...netLine);
+    min = Math.min(min, ...netLine);
+    max = Math.max(max, ...netLine);
   }
-
+  const yDomain: [number, number] = [min, max];
   const width = 400;
   const height = 200;
   const xScale = bandScale(labels, [0, width]);
   const yScale = linearScale(yDomain, [height, 0]);
+  const ticks = niceTicks(max - min, 5);
 
   return (
     <div className="chart-bar-chart" role="img" aria-label={ariaLabel}>
@@ -30,12 +31,7 @@ export const BarChart: React.FC<BarChartProps> = ({ series, labels, mode, netLin
       ) : (
         <>
           <table className="chart-sr-only">
-            <thead>
-              <tr>
-                <th>Label</th>
-                {series.map(s => <th key={s.key}>{s.label}</th>)}
-              </tr>
-            </thead>
+            <thead><tr><th>Label</th>{series.map(s => <th key={s.key}>{s.label}</th>)}</tr></thead>
             <tbody>
               {labels.map((label, j) => (
                 <tr key={label}>
@@ -46,20 +42,33 @@ export const BarChart: React.FC<BarChartProps> = ({ series, labels, mode, netLin
             </tbody>
           </table>
           <svg viewBox={`0 0 ${width} ${height}`} className="chart-svg">
-            {series.map((s, i) => (
-              s.values.map((v, j) => (
-                <rect
-                  key={`${i}-${j}`}
-                  x={xScale(labels[j]) + (mode === "grouped" ? i * (xScale.bandwidth / series.length) : 0)}
-                  y={yScale(Math.max(0, v))}
-                  width={xScale.bandwidth / (mode === "grouped" ? series.length : 1)}
-                  height={Math.abs(yScale(v) - yScale(0))}
-                  className={`chart-c${i + 1}`}
-                >
-                  <title>{`${s.label}: ${v}`}</title>
-                </rect>
-              ))
+            {ticks.map((t, i) => (
+              <line key={i} x1="0" y1={yScale(t)} x2={width} y2={yScale(t)} className="chart-gridline" />
             ))}
+            {ticks.map((t, i) => (
+              <text key={i} x="0" y={yScale(t)} fontSize="10">{moneyFormatter(t)}</text>
+            ))}
+            {labels.map((label, j) => {
+              let stackedOffset = 0;
+              return series.map((s, i) => {
+                const v = s.values[j];
+                const h = Math.abs(yScale(v) - yScale(0));
+                const y = mode === "stacked" ? yScale(stackedOffset + v) : yScale(Math.max(0, v));
+                if (mode === "stacked") stackedOffset += v;
+                return (
+                  <rect
+                    key={`${i}-${j}`}
+                    x={xScale(label) + (mode === "grouped" ? i * (xScale.bandwidth / series.length) : 0)}
+                    y={y}
+                    width={xScale.bandwidth / (mode === "grouped" ? series.length : 1)}
+                    height={h}
+                    className={`chart-c${i + 1}`}
+                  >
+                    <title>{`${s.label}: ${v}`}</title>
+                  </rect>
+                );
+              });
+            })}
             {netLine && (
               <polyline
                 className="chart-netline"
