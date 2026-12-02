@@ -1,11 +1,12 @@
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.assistant import router as assistant_router
 from app.api.auth import router as auth_router
+from app.api.auth_local import router as auth_local_router
 from app.api.categories import router as categories_router
 from app.api.export import router as export_router
 from app.api.ingestion import router as ingestion_router
@@ -61,8 +62,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS configuration
-allowed_origins = [o.strip() for o in settings.ALLOWED_ORIGINS.split(",") if o.strip()] or ["*"]
+# CORS configuration (never allow "*" with credentials)
+allowed_origins = [
+    o.strip()
+    for o in settings.ALLOWED_ORIGINS.split(",")
+    if o.strip() and o.strip() != "*"
+]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
@@ -71,9 +76,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def add_auth_no_store_header(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/api/v1/auth"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 # Include v1 routers
 api_v1_routers = [
     auth_router,
+    auth_local_router,
     ingress_router,
     transactions_router,
     categories_router,
