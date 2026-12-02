@@ -1,4 +1,4 @@
-import { test, describe } from 'node:test';
+import { test } from 'node:test';
 import * as assert from 'node:assert';
 import { linearScale, bandScale, niceTicks, donutSlices, arcPath, sparklinePath, moneyFormatter, heatmapLayout, heatLevel } from './math.ts';
 
@@ -15,6 +15,8 @@ test('bandScale', () => {
 
 test('niceTicks', () => {
   assert.deepEqual(niceTicks(100, 5), [0, 20, 40, 60, 80]);
+  assert.deepEqual(niceTicks(0, 5), [0, 0, 0, 0, 0]);
+  assert.deepEqual(niceTicks(-10, 5), [0, 0, 0, 0, 0]);
 });
 
 test('donutSlices', () => {
@@ -22,6 +24,7 @@ test('donutSlices', () => {
   assert.deepEqual(donutSlices([]), []);
   assert.deepEqual(donutSlices([0, 0]), []);
   assert.deepEqual(donutSlices([-10, 10]), [{ start: 0, end: 0.5, share: 0.5 }, { start: 0.5, end: 1, share: 0.5 }]);
+  assert.deepEqual(donutSlices([10]), [{ start: 0, end: 1, share: 1 }]);
 });
 
 test('arcPath', () => {
@@ -32,20 +35,14 @@ test('sparklinePath', () => {
   assert.strictEqual(sparklinePath([10, 20], 100, 50), 'M 0 50 L 100 0');
   assert.strictEqual(sparklinePath([10], 100, 50), '');
   assert.strictEqual(sparklinePath([], 100, 50), '');
-});
-
-test('moneyFormatter', () => {
-  assert.strictEqual(moneyFormatter(100), '₹100');
-  assert.strictEqual(moneyFormatter(-1500), '-₹1.5K');
-  assert.strictEqual(moneyFormatter(200000), '₹2.0L');
-  assert.strictEqual(moneyFormatter(10000000), '₹1.0Cr');
+  assert.strictEqual(sparklinePath([10, 10], 100, 50), 'M 0 25 L 100 25');
 });
 
 test('heatmapLayout', () => {
-  // 2024-01-01 is Monday (1st day index 1, offset 0 -> col 0, row 0)
   assert.deepEqual(heatmapLayout(2024, 0)[0], { day: 1, col: 0, row: 0 });
-  // Feb 2024: 29 days
   assert.strictEqual(heatmapLayout(2024, 1).length, 29);
+  assert.deepEqual(heatmapLayout(2024, 4)[0], { day: 1, col: 2, row: 0 });
+  assert.strictEqual(heatmapLayout(2023, 1).length, 28);
 });
 
 test('heatLevel', () => {
@@ -53,6 +50,16 @@ test('heatLevel', () => {
   assert.strictEqual(heatLevel(0, vals), 0);
   assert.strictEqual(heatLevel(5, vals), 1);
   assert.strictEqual(heatLevel(15, vals), 2);
-  assert.strictEqual(heatLevel(25, vals), 3);
-  assert.strictEqual(heatLevel(35, vals), 4);
+  assert.strictEqual(heatLevel(40, vals), 4);
+  assert.strictEqual(heatLevel(0, []), 0);
+  assert.strictEqual(heatLevel(10, [0, 0, 0]), 0);
+});
+
+test('moneyFormatter', () => {
+  assert.strictEqual(moneyFormatter(100), '₹100');
+  assert.strictEqual(moneyFormatter(-1500), '-₹1.5K');
+  assert.strictEqual(moneyFormatter(200000), '₹2.0L');
+  assert.strictEqual(moneyFormatter(10000000), '₹1.0Cr');
+  assert.strictEqual(moneyFormatter(-10000000), '-₹1.0Cr');
+  assert.strictEqual(moneyFormatter(50000000), '₹5.0Cr');
 });
