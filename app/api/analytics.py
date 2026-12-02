@@ -6,6 +6,7 @@ from app.api.auth import get_current_user
 from app.infrastructure.persistence.deps import get_repository
 from app.infrastructure.persistence.native_repository import NativeRepository
 from app.services import analytics as svc
+from app.services import merchants as merchants_svc
 
 router = APIRouter(prefix="/analytics", tags=["Analytics"])
 
@@ -58,3 +59,26 @@ async def get_categories(
 ):
     d1, d2 = _range(from_, to, 1830)
     return await svc.categories(repo, user, d1, d2, currency, compare == "prev", direction)
+
+
+@router.get("/merchants", summary="Top merchants by total, grouped by normalized vendor")
+async def get_merchants(
+    from_: date | None = Query(None, alias="from"),
+    to: date | None = None,
+    currency: str | None = Query(None, min_length=3, max_length=3),
+    direction: str = Query("out", pattern="^(out|in)$"),
+    limit: int = Query(10, ge=1, le=50),
+    repo: NativeRepository = Depends(get_repository),
+    user: str = Depends(get_current_user),
+):
+    d1, d2 = _range(from_, to, 1830)
+    return await merchants_svc.merchants(repo, user, d1, d2, currency, direction, limit)
+
+
+@router.get("/recurring", summary="Subscriptions and other recurring payments (last 12 months)")
+async def get_recurring(
+    currency: str | None = Query(None, min_length=3, max_length=3),
+    repo: NativeRepository = Depends(get_repository),
+    user: str = Depends(get_current_user),
+):
+    return await merchants_svc.recurring(repo, user, currency)
