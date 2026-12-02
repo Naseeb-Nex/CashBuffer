@@ -1,5 +1,5 @@
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { type NextRequest, NextResponse } from "next/server";
+import { getAuthMode } from "@/shared/auth-mode";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,17 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  const authMode = getAuthMode();
+  if (authMode === "local" || authMode === "test") {
+    const token = req.cookies.get("cb_access")?.value;
+    if (!token) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    return NextResponse.json({ accessToken: token }, { status: 200 });
+  }
+
   try {
+    const { getKindeServerSession } = await import("@kinde-oss/kinde-auth-nextjs/server");
     const { isAuthenticated, getAccessTokenRaw } = getKindeServerSession();
     const authed = await isAuthenticated();
     if (!authed) {

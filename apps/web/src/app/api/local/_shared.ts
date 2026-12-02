@@ -8,10 +8,11 @@ export function getBackendApiV1Url(): string {
 }
 
 export function isSecureRequest(request: Request): boolean {
-  return (
-    process.env.NODE_ENV === "production" ||
-    request.headers.get("x-forwarded-proto") === "https"
-  );
+  const forwardedProto = request.headers.get("x-forwarded-proto");
+  if (forwardedProto) {
+    return forwardedProto.split(",")[0].trim() === "https";
+  }
+  return request.url.startsWith("https://");
 }
 
 function buildCookieHeader(

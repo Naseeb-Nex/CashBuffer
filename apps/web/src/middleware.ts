@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getAuthMode } from "./shared/auth-mode";
-import { withAuth } from "@kinde-oss/kinde-auth-nextjs/middleware";
 
 export default async function middleware(req: NextRequest) {
   const authMode = getAuthMode();
@@ -19,6 +18,7 @@ export default async function middleware(req: NextRequest) {
   }
 
   // Kinde
+  const { withAuth } = await import("@kinde-oss/kinde-auth-nextjs/middleware");
   return withAuth(req);
 }
 

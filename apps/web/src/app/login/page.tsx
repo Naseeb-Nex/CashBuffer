@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { getAuthMode } from "@/shared/auth-mode";
 import { LocalAuthForm } from "@/components/LocalAuthForm";
 
@@ -10,8 +12,12 @@ export const metadata: Metadata = {
   description: "Sign in to CashBuffer household cash-flow tracking",
 };
 
-export default function LoginPage() {
+export default async function LoginPage() {
   if (getAuthMode() === "local") {
+    const cookieStore = await cookies();
+    if (cookieStore.get("cb_access")?.value) {
+      redirect("/");
+    }
     return <LocalAuthForm mode="login" />;
   }
 

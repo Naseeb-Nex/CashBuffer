@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 
 interface LocalAuthFormProps {
   mode: "login" | "register";
@@ -14,7 +13,6 @@ export function LocalAuthForm({ mode }: LocalAuthFormProps) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,7 +34,7 @@ export function LocalAuthForm({ mode }: LocalAuthFormProps) {
         );
       }
 
-      router.push("/dashboard");
+      window.location.assign("/dashboard");
     } catch (err) {
       setError(
         err instanceof Error
@@ -68,6 +66,7 @@ export function LocalAuthForm({ mode }: LocalAuthFormProps) {
         {error && (
           <div
             role="alert"
+            data-testid="auth-error"
             style={{
               color: "#b91c1c",
               backgroundColor: "#fef2f2",

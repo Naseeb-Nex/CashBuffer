@@ -1,4 +1,3 @@
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { HttpClient } from "../http-client.ts";
 import { getAuthMode } from "../../../shared/auth-mode";
 import { cookies } from "next/headers";
@@ -53,6 +52,7 @@ export async function getAuthenticatedUser(): Promise<AuthenticatedSession> {
 
   // Kinde Auth implementation...
   try {
+    const { getKindeServerSession } = await import("@kinde-oss/kinde-auth-nextjs/server");
     const { isAuthenticated, getUser, getAccessTokenRaw, getIdTokenRaw } = getKindeServerSession();
     const authed = await isAuthenticated();
     if (!authed) {

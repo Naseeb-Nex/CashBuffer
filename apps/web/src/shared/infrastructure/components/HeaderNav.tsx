@@ -1,27 +1,26 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useKindeBrowserClient, LoginLink, LogoutLink } from "@kinde-oss/kinde-auth-nextjs";
 import { clearTokenCache } from "../token-resolver.ts";
 import { useLocalSession } from "../hooks/useLocalSession.ts";
-import { getAuthMode } from "../../auth-mode.ts";
+import type { AuthMode } from "../../auth-mode.ts";
 
-export function HeaderNav() {
+export function HeaderNav({ authMode = "kinde" }: { authMode?: AuthMode }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const authMode = getAuthMode();
+  const isLocal = authMode === "local" || authMode === "test";
   const kinde = useKindeBrowserClient();
-  const local = useLocalSession();
-  
-  const isAuthenticated = authMode === "local" ? local.isAuthenticated : kinde.isAuthenticated;
-  const user = authMode === "local" ? local.user : kinde.user;
+  const local = useLocalSession(isLocal, pathname);
+
+  const isAuthenticated = isLocal ? local.isAuthenticated : kinde.isAuthenticated;
+  const user = isLocal ? local.user : kinde.user;
 
   const handleLogout = async () => {
-    if (authMode === "local") {
-        await fetch("/api/local/logout", { method: "POST" });
-        router.push("/login");
+    if (isLocal) {
+      await fetch("/api/local/logout", { method: "POST" });
+      window.location.assign("/login");
     } else {
-        clearTokenCache();
+      clearTokenCache();
     }
   };
 
@@ -48,7 +47,7 @@ export function HeaderNav() {
             </ul>
             <div className="nav-user-profile">
               <span className="user-email-badge" title={user?.email}>{user?.email || "Account"}</span>
-              {authMode === "local" ? (
+              {isLocal ? (
                 <button onClick={handleLogout} className="btn btn-secondary btn-sm">Logout</button>
               ) : (
                 <LogoutLink className="btn btn-secondary btn-sm" onClick={() => clearTokenCache()}>Logout</LogoutLink>
@@ -60,7 +59,7 @@ export function HeaderNav() {
             {links.map((link) => (
                 <Link key={link.href} href={link.href} className="nav-item">{link.label}</Link>
             ))}
-            {authMode === "local" ? (
+            {isLocal ? (
                 <Link href="/login" className="btn btn-primary btn-sm">Login</Link>
             ) : (
                 <LoginLink className="btn btn-primary btn-sm">Login</LoginLink>
