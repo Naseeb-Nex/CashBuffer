@@ -1,14 +1,19 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 
-export async function GET() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("cb_access");
-  if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  
-  // Return mocked session for now
-  return NextResponse.json({
-    status: "synchronized",
-    user: { id: "mock-user-1", email: "test@example.com" },
+export async function GET(request: Request) {
+  const BACKEND = process.env.BACKEND_URL;
+  const response = await fetch(`${BACKEND}/api/v1/auth/local/session`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+    },
   });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    return NextResponse.json({ error: errorData.message }, { status: response.status });
+  }
+
+  const data = await response.json();
+  return NextResponse.json(data);
 }

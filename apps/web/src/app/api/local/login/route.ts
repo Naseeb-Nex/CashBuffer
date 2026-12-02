@@ -1,18 +1,25 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 
-export async function POST(req: Request) {
-  const { email, password } = await req.json();
-  const res = await fetch("http://localhost:8000/api/v1/auth/local/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
+export async function POST(request: Request) {
+  const BACKEND = process.env.BACKEND_URL;
+  const body = await request.json();
+  const response = await fetch(`${BACKEND}/api/v1/auth/local/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
   });
-  
-  if (!res.ok) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  
-  const cookieStore = await cookies();
-  // Simplified for mock contract
-  cookieStore.set("cb_access", "mock-token", { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 900 });
-  return NextResponse.json({ message: "Logged in" });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    return NextResponse.json({ error: errorData.message }, { status: response.status });
+  }
+
+  const data = await response.json();
+  const isSecure = process.env.NODE_ENV === 'production' || request.headers.get('x-forwarded-proto') === 'https';
+
+  const headers = new Headers();
+  headers.append('Set-Cookie', `cb_access=${data.accessToken}; HttpOnly; SameSite=Lax; Max-Age=900; Path=/;${isSecure ? ' Secure;' : ''}`);
+  headers.append('Set-Cookie', `cb_refresh=${data.refreshToken}; HttpOnly; SameSite=Strict; Max-Age=1209600; Path=/api/auth;${isSecure ? ' Secure;' : ''}`);
+
+  return NextResponse.json(data, { headers });
 }

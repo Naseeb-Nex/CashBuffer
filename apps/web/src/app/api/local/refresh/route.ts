@@ -1,17 +1,26 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 
-export async function POST() {
-  const cookieStore = await cookies();
-  const refresh = cookieStore.get("cb_refresh");
-  if (!refresh) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  cookieStore.set("cb_access", "mock-access-token-new", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 900,
+export async function POST(request: Request) {
+  const BACKEND = process.env.BACKEND_URL;
+  const response = await fetch(`${BACKEND}/api/v1/auth/local/refresh`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(await request.json()),
   });
-  return NextResponse.json({ message: "Refreshed" });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    return NextResponse.json({ error: errorData.message }, { status: response.status });
+  }
+
+  const data = await response.json();
+  const isSecure = process.env.NODE_ENV === 'production' || request.headers.get('x-forwarded-proto') === 'https';
+
+  const headers = new Headers();
+  headers.append('Set-Cookie', `cb_access=${data.accessToken}; HttpOnly; SameSite=Lax; Max-Age=900; Path=/;${isSecure ? ' Secure;' : ''}`);
+  headers.append('Set-Cookie', `cb_refresh=${data.refreshToken}; HttpOnly; SameSite=Strict; Max-Age=1209600; Path=/api/auth;${isSecure ? ' Secure;' : ''}`);
+
+  return NextResponse.json(data, { headers });
 }
