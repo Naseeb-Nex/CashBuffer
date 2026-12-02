@@ -9,6 +9,10 @@ import { Legend } from './Legend.tsx';
 export {
   linearScale,
   bandScale,
+  niceTicks,
+  moneyFormatter,
+  linearScale,
+  bandScale,
   moneyFormatter,
   heatmapLayout,
   heatLevel,
