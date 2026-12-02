@@ -1187,3 +1187,9 @@ tbody tr:hover {
 .chart-c6 { background: var(--chart-6); fill: var(--chart-6); }
 .chart-c7 { background: var(--chart-7); fill: var(--chart-7); }
 .chart-c8 { background: var(--chart-8); fill: var(--chart-8); }
+
+:root {
+  --c1: #3b82f6; --c2: #10b981; --c3: #f59e0b; --c4: #ef4444;
+  --c5: #8b5cf6; --c6: #ec4899; --c7: #06b6d4; --c8: #f97316;
+  --net: #000;
+}
