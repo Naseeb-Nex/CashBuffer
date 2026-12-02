@@ -1,5 +1,5 @@
 import React from 'react';
-import { AnalyticsOverview } from '../domain/analytics.model';
+import { AnalyticsOverview, PeriodKey } from '../domain/analytics.model';
 import { formatCurrency } from '@/features/transactions/domain/transaction.service';
 
 interface KpiCardProps {
@@ -30,21 +30,31 @@ export function KpiCard({ title, value, delta, caption }: KpiCardProps) {
 export function KpiStrip({ overview }: { overview: AnalyticsOverview }) {
   return (
     <div className="dash-kpi-strip">
-      <KpiCard title="Net cash buffer" value={formatCurrency(overview.totals.net)} caption="all time" />
-      <KpiCard title="Income" value={formatCurrency(overview.totals.inflow)} delta={{ value: overview.delta?.inflowPct ?? null, type: 'up' }} />
-      <KpiCard title="Spend" value={formatCurrency(overview.totals.outflow)} delta={{ value: overview.delta?.outflowPct ?? null, type: 'down' }} caption={overview.projection?.projectedOutflow ? `Projected month-end ${formatCurrency(overview.projection.projectedOutflow)}` : undefined} />
+      <KpiCard title="Net cash buffer" value={formatCurrency(overview.bufferAllTimeNet, overview.currency)} caption="all time" />
+      <KpiCard title="Income" value={formatCurrency(overview.totals.inflow, overview.currency)} delta={{ value: overview.delta?.inflowPct ?? null, type: 'up' }} />
+      <KpiCard title="Spend" value={formatCurrency(overview.totals.outflow, overview.currency)} delta={{ value: overview.delta?.outflowPct ?? null, type: 'down' }} caption={overview.projection?.projectedOutflow ? `Projected month-end ${formatCurrency(overview.projection.projectedOutflow, overview.currency)}` : undefined} />
       <KpiCard title="Savings rate" value={overview.totals.savingsRatePct !== null ? `${overview.totals.savingsRatePct}%` : '—'} caption="of income" />
     </div>
   );
 }
 
+export function ReviewBanner({ review }: { review?: AnalyticsOverview['review'] }) {
+  const count = (review?.needsReviewCount ?? 0) + (review?.uncategorizedCount ?? 0);
+  if (count <= 0) return null;
+  return (
+    <div className="alert-box dash-review-banner">
+      <a href="/quarantine">{count} transactions need review</a>
+    </div>
+  );
+}
+
 interface PeriodSelectProps {
-  current: string;
-  onChange: (period: string) => void;
+  current: PeriodKey;
+  onChange: (period: PeriodKey) => void;
 }
 
 export function PeriodSelect({ current, onChange }: PeriodSelectProps) {
-  const periods = [
+  const periods: { label: string; value: PeriodKey }[] = [
     { label: 'This month', value: 'this-month' },
     { label: 'Last month', value: 'last-month' },
     { label: 'Last 3M', value: 'last-3m' },
@@ -57,6 +67,7 @@ export function PeriodSelect({ current, onChange }: PeriodSelectProps) {
       {periods.map(p => (
         <button
           key={p.value}
+          role="radio"
           className={current === p.value ? 'active' : ''}
           onClick={() => onChange(p.value)}
           aria-checked={current === p.value}

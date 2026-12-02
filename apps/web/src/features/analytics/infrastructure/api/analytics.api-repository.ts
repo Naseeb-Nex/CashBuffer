@@ -23,9 +23,7 @@ export class AnalyticsRepository {
   }
 
   async getCategories(params: { from: string; to: string; direction: "in" | "out"; compare?: "prev" }): Promise<CategoryBreakdown> {
-    const data = await this.http.get<BackendCategoryBreakdownDto>("/analytics/categories", {
-      params: { ...params, direction: params.direction === "in" ? "inflow" : "outflow" },
-    });
+    const data = await this.http.get<BackendCategoryBreakdownDto>("/analytics/categories", { params });
     return toDomainCategories(data);
   }
 }

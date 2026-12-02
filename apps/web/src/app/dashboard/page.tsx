@@ -9,11 +9,16 @@ import { TRANSACTION_STATUS_OPTIONS } from "@/features/transactions/domain/refer
 import { useTransactions } from "@/features/transactions/infrastructure/hooks/useTransactions";
 import { TransactionStatus } from "@/features/transactions/domain/transaction.model";
 import { useAnalyticsOverview } from "@/features/analytics/infrastructure/hooks/useAnalyticsOverview";
-import { KpiStrip, PeriodSelect } from "@/features/analytics/ui/components";
+import { KpiStrip, PeriodSelect, ReviewBanner } from "@/features/analytics/ui/components";
+
+function formatErrorMessage(err: string | Error): string {
+  return typeof err === "string" ? err : err.message;
+}
 
 export default function DashboardPage() {
   const {
     transactions,
+    categories,
     filter,
     setFilter,
     loading: txLoading,
@@ -21,7 +26,7 @@ export default function DashboardPage() {
     refresh: txRefresh,
   } = useTransactions();
   
-  const { overview, setPeriod, periodKey, loading: analyticsLoading, error: analyticsError, refresh: analyticsRefresh } = useAnalyticsOverview();
+  const { overview, setPeriod, periodKey, loading: analyticsLoading, error: analyticsError, refresh: analyticsRefresh } = useAnalyticsOverview("this-month");
 
   const loading = txLoading || analyticsLoading;
   const error = txError || analyticsError;
@@ -37,7 +42,7 @@ export default function DashboardPage() {
         <div>
           <h1 className="page-title">Dashboard</h1>
         </div>
-        <div style={{ display: 'flex', gap: 'var(--space-md)', alignItems: 'center' }}>
+        <div className="dash-header-actions">
           <PeriodSelect current={periodKey} onChange={setPeriod} />
           <button onClick={() => refresh()} className="btn btn-secondary btn-sm" aria-label="Refresh financial data">
             Refresh
@@ -46,24 +51,32 @@ export default function DashboardPage() {
       </div>
 
       {error && (
-        <div role="alert" className="alert-box">
-          {error.message}
+        <div role="alert" className="alert-box dash-error-banner">
+          <span>{formatErrorMessage(error)}</span>
+          <button type="button" onClick={() => refresh()} className="btn btn-secondary btn-sm">
+            Retry
+          </button>
         </div>
       )}
 
       {overview?.mixedCurrencies && (
         <div className="alert-box">
-          Mixed currencies detected. Transfers and credit-card bill payments are counted like any other transaction.
+          Amounts in more than one currency were found; totals show INR only.
         </div>
       )}
 
-      {overview ? <KpiStrip overview={overview} /> : <div className="dash-skeleton" style={{ height: '100px', marginBottom: 'var(--space-lg)' }} />}
+      {analyticsLoading ? (
+        <div className="dash-skeleton dash-kpi-skeleton" aria-label="Loading analytics" />
+      ) : overview ? (
+        <>
+          <KpiStrip overview={overview} />
+          {overview.totals.txCount === 0 && (
+            <div className="dash-empty-state">No transactions in this period</div>
+          )}
+        </>
+      ) : null}
 
-      {(overview?.review.needsReviewCount ?? 0) + (overview?.review.uncategorizedCount ?? 0) > 0 && (
-        <div className="alert-box" style={{ marginBottom: 'var(--space-md)' }}>
-          <a href="/quarantine">{(overview?.review.needsReviewCount ?? 0) + (overview?.review.uncategorizedCount ?? 0)} transactions need review</a>
-        </div>
-      )}
+      <ReviewBanner review={overview?.review} />
 
       {/* Filter Bar */}
       <section style={{ display: "flex", gap: "var(--space-md)", flexWrap: "wrap", alignItems: "center", marginBottom: "var(--space-md)" }} aria-label="Transaction Filters">
@@ -118,11 +131,12 @@ export default function DashboardPage() {
               </tr>
             ) : (
               transactions.map((tx) => {
+                const category = categories.find((c) => c.id === tx.categoryId);
                 return (
                   <tr key={tx.id}>
                     <td>{formatDate(tx.recordDate)}</td>
                     <td style={{ fontWeight: 500 }}>{tx.vendorRaw}</td>
-                    <td>{tx.categoryName ?? <span style={{ color: "var(--text-dark-muted)" }}>Unassigned</span>}</td>
+                    <td>{category ? category.name : <span style={{ color: "var(--text-dark-muted)" }}>Unassigned</span>}</td>
                     <td>
                       <span className="badge">
                         {tx.status}
@@ -139,7 +153,7 @@ export default function DashboardPage() {
           </tbody>
         </table>
       </div>
-      <p style={{ color: "var(--text-muted)", fontSize: "12px", marginTop: "var(--space-lg)" }}>
+      <p className="dash-footnote">
         Transfers and credit-card bill payments are counted like any other transaction.
       </p>
     </div>

@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { PeriodKey } from "../../domain/analytics.model";
+import { useState, useEffect, useCallback } from "react";
+import { AnalyticsOverview, PeriodKey } from "../../domain/analytics.model";
 import { resolvePeriod } from "../../domain/period";
 import { defaultAnalyticsRepository } from "../api/analytics.api-repository";
 import { mockOverview } from "../fixtures/analytics.fixtures";
@@ -8,13 +8,14 @@ const USE_FIXTURES = process.env.NEXT_PUBLIC_ANALYTICS_FIXTURES === "1";
 
 export function useAnalyticsOverview(initialPeriod: PeriodKey = "this-month") {
   const [periodKey, setPeriodKey] = useState<PeriodKey>(initialPeriod);
-  const [overview, setOverview] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
+  const [overview, setOverview] = useState<AnalyticsOverview | null>(USE_FIXTURES ? mockOverview : null);
+  const [loading, setLoading] = useState<boolean>(!USE_FIXTURES);
+  const [error, setError] = useState<string | null>(null);
 
-  const fetchOverview = async () => {
+  const fetchOverview = useCallback(async () => {
     if (USE_FIXTURES) {
-      setOverview(mockOverview as any);
+      setOverview(mockOverview);
+      setLoading(false);
       return;
     }
 
@@ -23,17 +24,17 @@ export function useAnalyticsOverview(initialPeriod: PeriodKey = "this-month") {
     try {
       const { from, to } = resolvePeriod(periodKey, new Date());
       const data = await defaultAnalyticsRepository.getOverview({ from, to, compare: "prev" });
-      setOverview(data as any);
+      setOverview(data);
     } catch (e) {
-      setError(e instanceof Error ? e : new Error("Failed to fetch analytics"));
+      setError(e instanceof Error ? e.message : "Failed to fetch analytics");
     } finally {
       setLoading(false);
     }
-  };
+  }, [periodKey]);
 
   useEffect(() => {
     fetchOverview();
-  }, [periodKey]);
+  }, [fetchOverview]);
 
   return { periodKey, setPeriod: setPeriodKey, overview, loading, error, refresh: fetchOverview };
 }
