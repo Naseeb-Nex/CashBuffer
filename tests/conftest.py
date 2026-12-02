@@ -1,9 +1,15 @@
 import asyncio
 import os
+import secrets
 import subprocess
 import time
 import uuid
 
+os.environ.setdefault("AUTH_MODE", "test")
+os.environ.setdefault("APP_ENV", "test")
+os.environ.setdefault("LOCAL_JWT_SECRET", secrets.token_urlsafe(48))
+
+import jwt
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from psycopg_pool import AsyncConnectionPool
@@ -130,8 +136,18 @@ def unique_user_bob():
 
 @pytest_asyncio.fixture
 def auth_headers_alice(unique_user_alice):
-    return {"Authorization": f"Bearer {unique_user_alice}"}
+    token = jwt.encode(
+        {"sub": unique_user_alice, "exp": int(time.time()) + 3600},
+        os.environ["LOCAL_JWT_SECRET"],
+        algorithm="HS256",
+    )
+    return {"Authorization": f"Bearer {token}"}
 
 @pytest_asyncio.fixture
 def auth_headers_bob(unique_user_bob):
-    return {"Authorization": f"Bearer {unique_user_bob}"}
+    token = jwt.encode(
+        {"sub": unique_user_bob, "exp": int(time.time()) + 3600},
+        os.environ["LOCAL_JWT_SECRET"],
+        algorithm="HS256",
+    )
+    return {"Authorization": f"Bearer {token}"}

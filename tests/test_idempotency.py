@@ -1,3 +1,7 @@
+import os
+import time
+
+import jwt
 import pytest
 from httpx import ASGITransport, AsyncClient
 
@@ -17,7 +21,7 @@ async def test_idempotency_direct_ingestion():
             "vendor_raw": "Starbucks Coffee",
             "auto_categorize": False,
         }
-        headers = {"Authorization": "Bearer TEST_TOKEN_USER_1"}
+        headers = {"Authorization": f"Bearer {jwt.encode({'sub': 'TEST_TOKEN_USER_1', 'exp': int(time.time()) + 3600}, os.environ['LOCAL_JWT_SECRET'], algorithm='HS256')}"}
 
         r1 = await client.post("/api/v1/ingestion/direct", json=payload, headers=headers)
         assert r1.status_code == 200
@@ -54,7 +58,7 @@ async def test_idempotency_batch_ingestion():
             ],
             "auto_categorize": False,
         }
-        headers = {"Authorization": "Bearer TEST_TOKEN_USER_1"}
+        headers = {"Authorization": f"Bearer {jwt.encode({'sub': 'TEST_TOKEN_USER_1', 'exp': int(time.time()) + 3600}, os.environ['LOCAL_JWT_SECRET'], algorithm='HS256')}"}
 
         r = await client.post("/api/v1/ingestion/batch", json=payload, headers=headers)
         assert r.status_code == 200
