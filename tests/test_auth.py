@@ -18,7 +18,7 @@ class Credentials:
 async def test_get_current_user_valid_kinde(monkeypatch):
     from app.core.config import settings
     with patch.object(settings, "AUTH_MODE", "kinde"):
-        token = jwt.encode({"sub": "kinde:123", "exp": time.time() + 3600}, "secret", algorithm="HS256")
+        token = jwt.encode({"sub": "kinde:123", "exp": time.time() + 3600}, WRONG, algorithm="HS256")
         with pytest.raises(HTTPException) as exc:
             await get_current_user(Credentials(token))
         assert exc.value.status_code == 401

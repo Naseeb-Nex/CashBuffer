@@ -2,8 +2,7 @@ import logging
 
 from psycopg_pool import AsyncConnectionPool
 
-from app.core.config import Settings
-# settings = Settings()
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
