@@ -1,4 +1,4 @@
-import { AnalyticsOverview, Timeseries, CategoryBreakdown } from "../domain/analytics.model";
+import { AnalyticsOverview, Timeseries, CategoryBreakdown } from "../../domain/analytics.model";
 
 export interface BackendPeriodDto {
   from: string;

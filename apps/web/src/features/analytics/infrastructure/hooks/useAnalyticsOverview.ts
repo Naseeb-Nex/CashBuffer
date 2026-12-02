@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { PeriodKey } from "../domain/analytics.model";
-import { resolvePeriod } from "../domain/period";
-import { defaultAnalyticsRepository } from "./api/analytics.api-repository";
-import { mockOverview } from "./fixtures/analytics.fixtures";
+import { PeriodKey } from "../../domain/analytics.model";
+import { resolvePeriod } from "../../domain/period";
+import { defaultAnalyticsRepository } from "../api/analytics.api-repository";
+import { mockOverview } from "../fixtures/analytics.fixtures";
 
 const USE_FIXTURES = process.env.NEXT_PUBLIC_ANALYTICS_FIXTURES === "1";
 

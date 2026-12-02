@@ -1,4 +1,4 @@
-import { AnalyticsOverview, Timeseries, CategoryBreakdown } from "../domain/analytics.model";
+import { AnalyticsOverview, Timeseries, CategoryBreakdown } from "../../domain/analytics.model";
 
 export const mockOverview: AnalyticsOverview = {
   period: { from: "2026-11-01", to: "2026-11-30" },
