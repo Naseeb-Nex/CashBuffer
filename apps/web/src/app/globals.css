@@ -1237,3 +1237,7 @@ tbody tr:hover {
 .chart-c6 { background: var(--chart-6); fill: var(--chart-6); }
 .chart-c7 { background: var(--chart-7); fill: var(--chart-7); }
 .chart-c8 { background: var(--chart-8); fill: var(--chart-8); }
+.chart-sr-only, .chart-sr-only th, .chart-sr-only td { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.chart-bar-chart, .chart-sparkline, .chart-h-bar-list, .chart-calendar-heatmap, .chart-donut { position: relative; overflow: hidden; }
+.chart-hbar-track { display: block; width: 100%; height: 8px; }
+.chart-hbar-track .chart-hbar-fill { fill: var(--chart-2); background: none; }
