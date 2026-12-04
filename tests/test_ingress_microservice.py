@@ -126,6 +126,8 @@ async def test_ingress_sync_service_lifecycle():
             "id": "valid_1",
             "internalDate": 1726400000000,
             "text": "INR 350.00 has been debited on 15-09-2026 Info: SWIGGY",
+            "sender": "alerts@axis.bank.in",
+            "auth_results": ["mx.google.com; dkim=pass header.i=@axis.bank.in; spf=pass smtp.mailfrom=alerts@axis.bank.in"],
         },
         {
             "id": "unrecognized_2",

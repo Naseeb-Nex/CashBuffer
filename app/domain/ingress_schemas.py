@@ -40,6 +40,25 @@ class IngressTriggerResponse(BaseModel):
     status: str
     config: IngressConfigResponse
 
+class IngressRunItem(BaseModel):
+    id: str
+    household_id: str
+    trigger: Literal["scheduled", "manual"]
+    started_at: datetime
+    finished_at: datetime | None = None
+    status: Literal["success", "partial", "failed"]
+    emails_checked: int = 0
+    transactions_added: int = 0
+    unparsed_count: int = 0
+    error_kind: str | None = None
+    error_message: str | None = None
+
+class IngressRunsListResponse(BaseModel):
+    items: list[IngressRunItem]
+    total: int
+    limit: int
+    offset: int
+
 class IngressStatusResponse(BaseModel):
     household_id: str
     provider: str = "gmail"
@@ -53,3 +72,4 @@ class IngressStatusResponse(BaseModel):
     last_history_id: str | None = None
     last_email_internal_date: int | None = None
     checkpoint_updated_at: datetime | None = None
+    last_run: IngressRunItem | None = None
