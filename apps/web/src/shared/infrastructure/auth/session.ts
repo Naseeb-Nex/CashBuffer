@@ -1,5 +1,6 @@
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { HttpClient } from "../http-client.ts";
+import { getAuthMode } from "../../../shared/auth-mode";
+import { cookies } from "next/headers";
 
 export interface SyncedUser {
   id: string;
@@ -23,11 +24,35 @@ export interface AuthenticatedSession {
 }
 
 /**
- * Server session helper: checks Kinde authentication,
- * retrieves Kinde user, and synchronizes with FastAPI backend users table.
+ * Server session helper: checks authentication (Kinde or Local),
+ * retrieves user, and synchronizes with FastAPI backend users table.
  */
 export async function getAuthenticatedUser(): Promise<AuthenticatedSession> {
+  const authMode = getAuthMode();
+
+  if (authMode === "local" || authMode === "test") {
+    const cookieStore = await cookies();
+    const token = cookieStore.get("cb_access");
+    if (!token) return { isAuthenticated: false, kindeUser: null, dbUser: null };
+
+    // In local mode, we mock the sync user
+    return {
+      isAuthenticated: true,
+      kindeUser: null,
+      dbUser: {
+        id: "mock-user-1",
+        idp_user_id: "local:test@example.com",
+        email: "test@example.com",
+        telegram_chat_id: null,
+        created_at: new Date(),
+        updated_at: new Date(),
+      },
+    };
+  }
+
+  // Kinde Auth implementation...
   try {
+    const { getKindeServerSession } = await import("@kinde-oss/kinde-auth-nextjs/server");
     const { isAuthenticated, getUser, getAccessTokenRaw, getIdTokenRaw } = getKindeServerSession();
     const authed = await isAuthenticated();
     if (!authed) {

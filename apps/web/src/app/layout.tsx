@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { HeaderNav } from "@/shared/infrastructure/components/HeaderNav";
+import { getAuthMode } from "@/shared/auth-mode";
 import "./globals.css";
+
+export const dynamic = "force-dynamic";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -20,13 +23,14 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const authMode = getAuthMode();
   return (
     <html lang="en" className={plusJakartaSans.variable}>
       <body>
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        <HeaderNav />
+        <HeaderNav authMode={authMode} />
         <main id="main-content" className="app-container" tabIndex={-1}>
           {children}
         </main>

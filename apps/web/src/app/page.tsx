@@ -1,5 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { getAuthMode } from "@/shared/auth-mode";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "CashBuffer - Household Cash-Flow Tracking & AI Assistant",
@@ -8,6 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default function LandingPage() {
+  const authMode = getAuthMode();
+  const loginHref = authMode === "local" || authMode === "test" ? "/login" : "/api/auth/login";
   return (
     <div className="landing-page">
       {/* Hero Section */}
@@ -20,7 +25,7 @@ export default function LandingPage() {
           Real-time tracking of family cash flow, automated receipt ingestion, and an autonomous AI financial assistant keeping your liquid buffer intact.
         </p>
         <div className="landing-hero-actions">
-          <Link href="/api/auth/login" className="btn btn-primary">
+          <Link href={loginHref} className="btn btn-primary">
             Login
           </Link>
         </div>
