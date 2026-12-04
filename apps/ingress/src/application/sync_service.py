@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import datetime, timezone
 from typing import Any
 
 from google.auth.exceptions import RefreshError
@@ -10,6 +11,7 @@ from googleapiclient.errors import HttpError
 
 from apps.ingress.src.domain.interfaces import AlertParser, EmailClient, IngressRepository
 from apps.ingress.src.domain.models import IngressJob
+from apps.ingress.src.infrastructure.gmail.parsers.registry import get_parser_for_sender, verify_sender_authentication
 from apps.ingress.src.infrastructure.gmail.client import (
     GmailClient,
     OAuthDecryptionError,
@@ -63,6 +65,12 @@ class IngressSyncService:
         quarantined_count = 0
         skipped_count = 0
 
+        started_at = datetime.now(timezone.utc)
+        inserted_count = 0
+        quarantined_count = 0
+        skipped_count = 0
+        messages_count = 0
+
         try:
             # Resolve email client: use provided client or per-household client
             client = self.email_client
@@ -74,7 +82,6 @@ class IngressSyncService:
                     "No Gmail credentials available for household=%s. Skipping job without error.",
                     job.household_id,
                 )
-                # Advance next_run_at with long backoff so due-job query does not busy-loop every 60s
                 await self.repository.mark_job_status(
                     job_id=job.id,
                     status="idle",
@@ -96,14 +103,30 @@ class IngressSyncService:
                 query="label:INBOX",
                 after_internal_date=after_date,
             )
+            messages_count = len(messages)
 
             for msg in messages:
                 raw_id = msg.get("id")
                 internal_date = msg.get("internalDate")
                 body = msg.get("text", "")
+                sender = msg.get("sender")
 
                 email_url = client.build_email_url(raw_id)
-                parsed = self.parser.parse(body, raw_email_id=raw_id) if self.parser else None
+                parsed = None
+                reason = "Unrecognized alert pattern"
+                if not verify_sender_authentication(sender, msg.get("auth_results")):
+                    reason = "Sender not authenticated"
+                else:
+                    parser = get_parser_for_sender(sender)
+                    if parser is None:
+                        reason = "No parser for sender"
+                    else:
+                        try:
+                            parsed = parser.parse(body, raw_email_id=raw_id)
+                            if parsed is None:
+                                reason = getattr(parser, "last_error_reason", None) or reason
+                        except Exception:
+                            reason = "parser error"  # never str(e): may leak email text
 
                 if parsed is not None:
                     inserted = await self.repository.save_transaction(
@@ -130,7 +153,9 @@ class IngressSyncService:
                         raw_email_id=raw_id,
                         email_url=email_url,
                         email_text=None,
-                        error_reason="Unrecognized alert pattern",
+                        error_reason=reason,
+                        sender=sender,
+                        received_at=datetime.fromtimestamp(internal_date / 1000, tz=timezone.utc) if internal_date else None,
                     )
                     if quarantined:
                         quarantined_count += 1
@@ -143,13 +168,30 @@ class IngressSyncService:
                         increment_processed=1,
                     )
 
+            # Determine trigger
+            trigger = "manual" if job.manual_requested_at else "scheduled"
+            finished_at = datetime.now(timezone.utc)
+
+            try:
+                await self.repository.record_run(
+                    household_id=job.household_id,
+                    trigger=trigger,
+                    started_at=started_at,
+                    finished_at=finished_at,
+                    status="partial" if quarantined_count > 0 else "success",
+                    emails_checked=messages_count,
+                    transactions_added=inserted_count,
+                    unparsed_count=quarantined_count,
+                )
+            except Exception as rec_err:
+                logger.warning("Failed to record successful run: %s", rec_err)
+
             await self.repository.mark_job_status(
                 job_id=job.id,
                 status="idle",
                 interval_minutes=job.interval_minutes,
                 error=None,
             )
-
             return {
                 "success": True,
                 "inserted": inserted_count,
@@ -158,6 +200,45 @@ class IngressSyncService:
             }
 
         except Exception as e:
+            finished_at = datetime.now(timezone.utc)
+            error_kind = "unknown"
+            if isinstance(e, (RefreshError, OAuthDecryptionError)):
+                error_kind = "auth/revoked"
+            elif isinstance(e, HttpError):
+                status = getattr(e, "status_code", None)
+                if status is None and getattr(e, "resp", None) is not None:
+                    status = getattr(e.resp, "status", None)
+                if status in (401, 403):
+                    error_kind = "auth/revoked"
+                elif status == 429:
+                    error_kind = "rate_limit"
+                elif status is not None and status >= 500:
+                    error_kind = "server"
+                else:
+                    error_kind = "unknown"
+            elif isinstance(e, (TimeoutError, ConnectionError, OSError)):
+                error_kind = "network"
+            else:
+                error_kind = "unknown"
+
+            error_message = e.__class__.__name__
+            trigger = "manual" if job.manual_requested_at else "scheduled"
+            try:
+                await self.repository.record_run(
+                    household_id=job.household_id,
+                    trigger=trigger,
+                    started_at=started_at,
+                    finished_at=finished_at,
+                    status="failed",
+                    emails_checked=messages_count,
+                    transactions_added=inserted_count,
+                    unparsed_count=quarantined_count,
+                    error_kind=error_kind,
+                    error_message=error_message,
+                )
+            except Exception as rec_err:
+                logger.warning("Failed to record failed run: %s", rec_err)
+
             if is_auth_error(e):
                 readable_error = (
                     "Failed to decrypt stored credentials. Reconnection required."

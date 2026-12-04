@@ -256,11 +256,26 @@ class GmailClient(EmailClient):
 
             msg = await asyncio.to_thread(_execute_get)
             body_text = self.extract_body(msg.get("payload", {}))
+            
+            # Extract From header and authentication headers
+            sender = None
+            auth_results = []
+            headers = msg.get("payload", {}).get("headers", [])
+            for h in headers:
+                h_name = h.get("name", "").lower()
+                if h_name == "from":
+                    sender = h.get("value", "")
+                elif h_name == "authentication-results" and not auth_results:
+                    # Gmail's own result is the TOPMOST one; later ones can be forged by the sender.
+                    auth_results.append(h.get("value", ""))
+
             detailed_messages.append({
                 "id": msg_id,
                 "internalDate": int(msg.get("internalDate", 0)),
                 "snippet": msg.get("snippet", ""),
                 "text": body_text or msg.get("snippet", ""),
+                "sender": sender,
+                "auth_results": auth_results,
             })
         return detailed_messages
 
