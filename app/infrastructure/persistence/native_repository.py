@@ -339,7 +339,7 @@ class NativeRepository:
             async with conn.cursor(row_factory=dict_row) as cur:
                 await cur.execute(
                     "SELECT id, user_id, household_id, vendor_regex, default_category_id, created_at "
-                    "FROM vendor_rules WHERE user_id = %s ORDER BY id ASC;",
+                    "FROM vendor_rules WHERE user_id = %s AND vendor_regex IS NOT NULL ORDER BY id ASC;",
                     (user_id,),
                 )
                 rows = await cur.fetchall()
@@ -428,13 +428,56 @@ class NativeRepository:
                 await cur.execute(
                     "SELECT id, user_id, household_id, amount, currency, is_inflow, record_date, "
                     "vendor_raw, tx_hash, dedupe_hash, category_id, status, raw_source, raw_email_id, "
-                    "email_url, created_at FROM transactions WHERE user_id = %s AND id = %s;",
+                    "email_url, created_at, vendor_key, category_source, rule_id, review_reason FROM transactions WHERE user_id = %s AND id = %s;",
                     (user_id, tx_id),
                 )
                 row = await cur.fetchone()
                 if not row:
                     return None
                 return self._row_to_tx(row)
+
+    @staticmethod
+    def _tx_where(user_id, status, category_id, start_date, end_date, search, min_amount, max_amount,
+                  uncategorized=False, direction=None) -> tuple[str, list[Any]]:
+        """One WHERE for list + count so the total always matches the page. direction: 'in' | 'out'."""
+        w, params = ["user_id = %s"], [user_id]
+        if status:
+            w.append("status = %s")
+            params.append(status.value if hasattr(status, "value") else str(status))
+        if category_id is not None:
+            w.append("category_id = %s")
+            params.append(category_id)
+        if uncategorized:
+            w.append("category_id IS NULL")
+        if direction:
+            w.append("is_inflow = %s")
+            params.append(direction == "in")
+        if start_date:
+            w.append("record_date >= %s")
+            params.append(start_date)
+        if end_date:
+            w.append("record_date <= %s")
+            params.append(end_date)
+        if search:  # escape LIKE wildcards: a typed % or _ is literal
+            w.append("vendor_raw ILIKE %s ESCAPE '\\'")
+            params.append("%" + search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%")
+        if min_amount is not None:
+            w.append("amount >= %s")
+            params.append(min_amount)
+        if max_amount is not None:
+            w.append("amount <= %s")
+            params.append(max_amount)
+        return "WHERE " + " AND ".join(w), params
+
+    async def count_transactions(self, user_id: str, status=None, category_id=None, start_date=None, end_date=None,
+                                 search=None, min_amount=None, max_amount=None, uncategorized=False,
+                                 direction=None) -> int:
+        where, params = self._tx_where(user_id, status, category_id, start_date, end_date, search, min_amount,
+                                       max_amount, uncategorized, direction)
+        async with self.pool.connection() as conn:
+            async with conn.cursor() as cur:
+                await cur.execute(f"SELECT COUNT(*) FROM transactions {where};", tuple(params))
+                return (await cur.fetchone())[0]
 
     async def list_transactions(
         self,
@@ -448,37 +491,18 @@ class NativeRepository:
         search: str | None = None,
         min_amount: float | None = None,
         max_amount: float | None = None,
+        uncategorized: bool = False,
+        direction: str | None = None,
     ) -> list[Transaction]:
         query = [
             "SELECT id, user_id, household_id, amount, currency, is_inflow, record_date, "
             "vendor_raw, tx_hash, dedupe_hash, category_id, status, raw_source, raw_email_id, "
-            "email_url, created_at FROM transactions WHERE user_id = %s"
+            "email_url, created_at, vendor_key, category_source, rule_id, review_reason FROM transactions"
         ]
-        params: list[Any] = [user_id]
-
-        if status:
-            val = status.value if hasattr(status, "value") else str(status)
-            query.append("AND status = %s")
-            params.append(val)
-        if category_id is not None:
-            query.append("AND category_id = %s")
-            params.append(category_id)
-        if start_date:
-            query.append("AND record_date >= %s")
-            params.append(start_date)
-        if end_date:
-            query.append("AND record_date <= %s")
-            params.append(end_date)
-        if search:
-            query.append("AND vendor_raw ILIKE %s")
-            params.append(f"%{search}%")
-        if min_amount is not None:
-            query.append("AND amount >= %s")
-            params.append(min_amount)
-        if max_amount is not None:
-            query.append("AND amount <= %s")
-            params.append(max_amount)
-
+        where, params = self._tx_where(
+            user_id, status, category_id, start_date, end_date, search, min_amount, max_amount, uncategorized, direction
+        )
+        query.append(where)
         query.append("ORDER BY record_date DESC, id DESC LIMIT %s OFFSET %s;")
         params.extend([limit, offset])
 
@@ -500,13 +524,13 @@ class NativeRepository:
                         INSERT INTO transactions (
                             user_id, household_id, amount, currency, is_inflow, record_date,
                             vendor_raw, tx_hash, dedupe_hash, category_id, status, raw_source,
-                            raw_email_id, email_url, created_at
+                            raw_email_id, email_url, created_at, vendor_key, category_source, rule_id, review_reason
                         )
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP, %s, %s, %s, %s)
                         ON CONFLICT (tx_hash) DO NOTHING
                         RETURNING id, user_id, household_id, amount, currency, is_inflow, record_date,
                                   vendor_raw, tx_hash, dedupe_hash, category_id, status, raw_source,
-                                  raw_email_id, email_url, created_at;
+                                  raw_email_id, email_url, created_at, vendor_key, category_source, rule_id, review_reason;
                         """,
                         (
                             tx.user_id,
@@ -523,6 +547,10 @@ class NativeRepository:
                             tx.raw_source,
                             tx.raw_email_id,
                             tx.email_url,
+                            tx.vendor_key,
+                            tx.category_source,
+                            tx.rule_id,
+                            tx.review_reason,
                         ),
                     )
                     row = await cur.fetchone()
@@ -533,7 +561,7 @@ class NativeRepository:
                     await cur.execute(
                         "SELECT id, user_id, household_id, amount, currency, is_inflow, record_date, "
                         "vendor_raw, tx_hash, dedupe_hash, category_id, status, raw_source, raw_email_id, "
-                        "email_url, created_at FROM transactions WHERE tx_hash = %s;",
+                        "email_url, created_at, vendor_key, category_source, rule_id, review_reason FROM transactions WHERE tx_hash = %s;",
                         (tx.tx_hash,),
                     )
                     existing = await cur.fetchone()
@@ -995,6 +1023,10 @@ class NativeRepository:
             raw_email_id=row["raw_email_id"],
             email_url=row["email_url"],
             created_at=row["created_at"],
+            vendor_key=row.get("vendor_key"),
+            category_source=row.get("category_source"),
+            rule_id=row.get("rule_id"),
+            review_reason=row.get("review_reason"),
         )
 
     def _row_to_oauth(self, row: dict[str, Any]) -> OAuthCredential:

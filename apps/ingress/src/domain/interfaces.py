@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from datetime import datetime
 from typing import Any
 import uuid
 
@@ -66,6 +67,8 @@ class IngressRepository(ABC):
         email_url: str | None,
         email_text: str | None,
         error_reason: str,
+        sender: str | None = None,
+        received_at: datetime | None = None,
     ) -> bool:
         """Record unparseable or erroring alert into quarantined_emails. Returns True if inserted, False if duplicate (ON CONFLICT DO NOTHING on (household_id, raw_email_id)). Never persists the email body (email_text stored as None)."""
         pass
@@ -86,14 +89,31 @@ class IngressRepository(ABC):
         pass
 
     @abstractmethod
+    async def record_run(
+        self,
+        household_id: uuid.UUID,
+        trigger: str,
+        started_at: datetime,
+        finished_at: datetime,
+        status: str,
+        emails_checked: int = 0,
+        transactions_added: int = 0,
+        unparsed_count: int = 0,
+        error_kind: str | None = None,
+        error_message: str | None = None,
+    ) -> None:
+        """Record sync run outcome."""
+        pass
+
+    @abstractmethod
     async def mark_job_status(
         self,
         job_id: uuid.UUID,
         status: str,
-        interval_minutes: int,
+        interval_minutes: int | None = None,
         error: str | None = None,
     ) -> None:
-        """Update job status and set next_run_at."""
+        """Mark job status, update next run time, and clear/set error."""
         pass
 
     @abstractmethod

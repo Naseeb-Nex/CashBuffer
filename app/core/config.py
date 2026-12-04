@@ -1,3 +1,4 @@
+from cryptography.fernet import Fernet
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -5,8 +6,9 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql://postgres:postgres@localhost:5432/cashbuffer"
     TELEGRAM_BOT_TOKEN: str = ""
     # Used for encrypting BYO-LLM API keys at rest. (Requires a 32-byte url-safe base64-encoded bytes string)
-    ENCRYPTION_KEY: str = "REMOVED_KEY"
-    AUTH_MODE: str  # kinde | local | test
+    ENCRYPTION_KEY: str = ""  # required, no default: generate with Fernet.generate_key()
+    AUTH_MODE: str  # kinde | local | test (required, no default)
+    # Local & MCP JWT Secret for self-hosted mode
     LOCAL_JWT_SECRET: str = ""
     # Allowed CORS Origins (comma-separated, e.g. "https://cashbuffer.example.com,http://localhost:3000")
     ALLOWED_ORIGINS: str = ""
@@ -45,5 +47,16 @@ class Settings(BaseSettings):
             raise ValueError("test mode allowed only when APP_ENV=test")
 
         return self
+
+def validate_settings(s: Settings) -> None:
+    """Fail fast at startup on a missing/invalid ENCRYPTION_KEY (never prints the value)."""
+    key = s.ENCRYPTION_KEY
+    if not key:
+        raise RuntimeError("ENCRYPTION_KEY is not set. Generate one: python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\"")
+    try:
+        Fernet(key.encode())
+    except Exception:
+        raise RuntimeError("ENCRYPTION_KEY is not a valid Fernet key (32 url-safe base64 bytes).") from None
+
 
 settings = Settings()
