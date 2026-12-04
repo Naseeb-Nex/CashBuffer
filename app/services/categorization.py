@@ -40,7 +40,20 @@ async def ensure_user_and_categories(repo: NativeRepository, user_id: str) -> li
     return created
 
 async def ensure_default_categories(repo: NativeRepository, user_id: str) -> list[Category]:
-    return await ensure_user_and_categories(repo, user_id)
+    cats = await ensure_user_and_categories(repo, user_id)
+    if cats:  # categories are owned by the internal user id
+        await ensure_transfer_category(repo, str(cats[0].user_id))
+    return cats
+
+
+async def ensure_transfer_category(repo: NativeRepository, user_id: str) -> None:
+    """Idempotent per household: the approved 19-category seed (includes the transfer-kind "Not spending" target)."""
+    from app.services.category_seed import seed_household_categories
+
+    hid = await repo.get_primary_household_id(user_id)
+    async with repo.pool.connection() as conn:
+        await seed_household_categories(conn, hid, user_id)
+
 
 def matches_pattern(pattern: str, vendor_text: str) -> bool:
     """Checks if a vendor_text matches the pattern via regex or case-insensitive substring."""
@@ -102,23 +115,37 @@ async def create_or_update_vendor_rule(
     return rule
 
 async def batch_re_evaluate_transactions(repo: NativeRepository, user_id: str) -> int:
-    """Re-runs all vendor rules against pending transactions for user."""
-    rules = await repo.get_vendor_rules(user_id)
-    if not rules:
-        return 0
+    """Pending transactions: exact vendor_key engine first (audited, one batch), then legacy regex rules."""
+    import uuid
 
+    from app.infrastructure.persistence.review_repository import ReviewRepository
+    from app.services.categorization_engine import decide, record_auto_assignment
+
+    cr = ReviewRepository(repo.pool)
+    household_id = await repo.get_primary_household_id(user_id)
+    batch_id = uuid.uuid4()
     txs = await repo.list_transactions(user_id=user_id, limit=500)
-    updated = 0
-    for tx in txs:
-        if tx.status in (TransactionStatus.PARSED, TransactionStatus.NEEDS_REVIEW):
-            for rule in rules:
-                if matches_pattern(rule.vendor_regex, tx.vendor_raw):
-                    await repo.update_transaction(
-                        user_id=user_id,
-                        tx_id=tx.id,
-                        category_id=rule.default_category_id,
-                        status=TransactionStatus.CATEGORIZED,
-                    )
-                    updated += 1
-                    break
+    pending = [t for t in txs if t.status in (TransactionStatus.PARSED, TransactionStatus.NEEDS_REVIEW)]
+    updated, left = 0, []
+    for tx in pending:
+        d = await decide(cr, household_id, tx.vendor_raw, tx.is_inflow)
+        if d.category_id is None:
+            await cr.set_tx(household_id, tx.id, vendor_key=d.vendor_key, review_reason=d.review_reason)
+            left.append(tx)
+            continue
+        await cr.set_tx(household_id, tx.id, category_id=d.category_id, status="categorized", source="rule",
+                        rule_id=d.rule_id, vendor_key=d.vendor_key, review_reason=None)
+        await record_auto_assignment(cr, household_id, user_id, tx.id, d, tx.status.value, batch_id)
+        updated += 1
+
+    rules = await repo.get_vendor_rules(user_id)
+    for tx in left:
+        for rule in rules:
+            if matches_pattern(rule.vendor_regex, tx.vendor_raw):
+                await repo.update_transaction(
+                    user_id=user_id, tx_id=tx.id, category_id=rule.default_category_id,
+                    status=TransactionStatus.CATEGORIZED,
+                )
+                updated += 1
+                break
     return updated

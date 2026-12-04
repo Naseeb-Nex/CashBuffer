@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS ingress_configs (
     next_run_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     status VARCHAR(50) NOT NULL DEFAULT 'idle',
     last_error TEXT,
+    manual_requested_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT uq_household_ingress UNIQUE (household_id, provider)
 );
@@ -58,6 +59,22 @@ CREATE TABLE IF NOT EXISTS ingress_sync_state (
     total_processed INT DEFAULT 0 NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS ingress_runs (
+    id UUID PRIMARY KEY,
+    household_id UUID NOT NULL REFERENCES households(id) ON DELETE CASCADE,
+    trigger TEXT NOT NULL CHECK (trigger IN ('scheduled', 'manual')),
+    started_at TIMESTAMPTZ NOT NULL,
+    finished_at TIMESTAMPTZ,
+    status TEXT NOT NULL CHECK (status IN ('success', 'partial', 'failed')),
+    emails_checked INT NOT NULL DEFAULT 0,
+    transactions_added INT NOT NULL DEFAULT 0,
+    unparsed_count INT NOT NULL DEFAULT 0,
+    error_kind TEXT,
+    error_message VARCHAR(200)
+);
+
+CREATE INDEX IF NOT EXISTS idx_ingress_runs_household_started ON ingress_runs(household_id, started_at DESC);
 """
 
 
@@ -245,13 +262,14 @@ class PsycopgIngressRepository:
                         """
                         INSERT INTO ingress_configs (
                             id, household_id, user_id, provider, is_enabled,
-                            interval_minutes, status, next_run_at, created_at
+                            interval_minutes, status, next_run_at, created_at, manual_requested_at
                         )
-                        VALUES (%s, %s, %s, %s, TRUE, 60, 'idle', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                        VALUES (%s, %s, %s, %s, TRUE, 60, 'idle', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
                         ON CONFLICT (household_id, provider) DO UPDATE
-                        SET next_run_at = CURRENT_TIMESTAMP
+                        SET next_run_at = CURRENT_TIMESTAMP,
+                            manual_requested_at = CURRENT_TIMESTAMP
                         RETURNING id, household_id, user_id, provider, is_enabled,
-                                  interval_minutes, last_run_at, next_run_at, status, last_error, created_at;
+                                  interval_minutes, last_run_at, next_run_at, status, last_error, created_at, manual_requested_at;
                         """,
                         (config_id, household_id, user_id, provider),
                     )
@@ -280,6 +298,7 @@ class PsycopgIngressRepository:
         last_history_id = sync_row["last_history_id"] if sync_row else None
         last_email_internal_date = sync_row["last_email_internal_date"] if sync_row else None
         checkpoint_updated_at = sync_row["updated_at"] if sync_row else None
+        last_run = await self.get_last_run(household_id)
 
         return {
             "household_id": household_id,
@@ -294,6 +313,7 @@ class PsycopgIngressRepository:
             "last_history_id": last_history_id,
             "last_email_internal_date": last_email_internal_date,
             "checkpoint_updated_at": checkpoint_updated_at,
+            "last_run": last_run,
         }
 
     def _format_config_row(self, row: dict[str, Any]) -> dict[str, Any]:
@@ -311,6 +331,132 @@ class PsycopgIngressRepository:
             "created_at": row["created_at"],
         }
 
+    async def record_run(
+        self,
+        household_id: str,
+        trigger: str,
+        started_at: datetime,
+        finished_at: datetime | None,
+        status: str,
+        emails_checked: int = 0,
+        transactions_added: int = 0,
+        unparsed_count: int = 0,
+        error_kind: str | None = None,
+        error_message: str | None = None,
+    ) -> dict[str, Any]:
+        await self.init_tables()
+        run_id = str(uuid.uuid4())
+        truncated_msg = error_message[:200] if error_message else None
+        async with self._connection() as conn:
+            async with conn.transaction():
+                async with conn.cursor(row_factory=dict_row) as cur:
+                    await cur.execute(
+                        """
+                        INSERT INTO ingress_runs (
+                            id, household_id, trigger, started_at, finished_at,
+                            status, emails_checked, transactions_added, unparsed_count,
+                            error_kind, error_message
+                        )
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        RETURNING id, household_id, trigger, started_at, finished_at,
+                                  status, emails_checked, transactions_added, unparsed_count,
+                                  error_kind, error_message;
+                        """,
+                        (
+                            run_id,
+                            household_id,
+                            trigger,
+                            started_at,
+                            finished_at or datetime.now(timezone.utc),
+                            status,
+                            emails_checked,
+                            transactions_added,
+                            unparsed_count,
+                            error_kind,
+                            truncated_msg,
+                        ),
+                    )
+                    row = await cur.fetchone()
+
+                    # Retention: delete runs beyond newest 200 for this household
+                    await cur.execute(
+                        """
+                        DELETE FROM ingress_runs
+                        WHERE household_id = %s
+                          AND id NOT IN (
+                              SELECT id FROM ingress_runs
+                              WHERE household_id = %s
+                              ORDER BY started_at DESC
+                              LIMIT 200
+                          );
+                        """,
+                        (household_id, household_id),
+                    )
+                    return self._format_run_row(row)
+
+    async def get_runs(
+        self, household_id: str, limit: int = 20, offset: int = 0
+    ) -> tuple[list[dict[str, Any]], int]:
+        await self.init_tables()
+        async with self._connection() as conn:
+            async with conn.cursor(row_factory=dict_row) as cur:
+                await cur.execute(
+                    "SELECT COUNT(*) AS total FROM ingress_runs WHERE household_id = %s;",
+                    (household_id,),
+                )
+                total_row = await cur.fetchone()
+                total = total_row["total"] if total_row else 0
+
+                await cur.execute(
+                    """
+                    SELECT id, household_id, trigger, started_at, finished_at,
+                           status, emails_checked, transactions_added, unparsed_count,
+                           error_kind, error_message
+                    FROM ingress_runs
+                    WHERE household_id = %s
+                    ORDER BY started_at DESC
+                    LIMIT %s OFFSET %s;
+                    """,
+                    (household_id, limit, offset),
+                )
+                rows = await cur.fetchall()
+                items = [self._format_run_row(r) for r in rows]
+                return items, total
+
+    async def get_last_run(self, household_id: str) -> dict[str, Any] | None:
+        await self.init_tables()
+        async with self._connection() as conn:
+            async with conn.cursor(row_factory=dict_row) as cur:
+                await cur.execute(
+                    """
+                    SELECT id, household_id, trigger, started_at, finished_at,
+                           status, emails_checked, transactions_added, unparsed_count,
+                           error_kind, error_message
+                    FROM ingress_runs
+                    WHERE household_id = %s
+                    ORDER BY started_at DESC
+                    LIMIT 1;
+                    """,
+                    (household_id,),
+                )
+                row = await cur.fetchone()
+                return self._format_run_row(row) if row else None
+
+    def _format_run_row(self, row: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "id": str(row["id"]),
+            "household_id": str(row["household_id"]),
+            "trigger": row["trigger"],
+            "started_at": row["started_at"],
+            "finished_at": row["finished_at"],
+            "status": row["status"],
+            "emails_checked": int(row["emails_checked"]),
+            "transactions_added": int(row["transactions_added"]),
+            "unparsed_count": int(row["unparsed_count"]),
+            "error_kind": row["error_kind"],
+            "error_message": row["error_message"],
+        }
+
 
 class InMemoryIngressRepository:
     """
@@ -324,6 +470,7 @@ class InMemoryIngressRepository:
         self.households: dict[str, dict[str, Any]] = {}  # user_id -> household_id
         self.configs: dict[tuple[str, str], dict[str, Any]] = {}  # (household_id, provider) -> config
         self.sync_states: dict[str, dict[str, Any]] = {}  # household_id -> sync_state
+        self.runs: list[dict[str, Any]] = []
 
     async def get_or_create_user_and_household(
         self, idp_user_id: str, email: str | None = None
@@ -388,6 +535,7 @@ class InMemoryIngressRepository:
     ) -> dict[str, Any]:
         cfg = await self.get_or_create_config(household_id, user_id, provider)
         cfg["next_run_at"] = datetime.now(timezone.utc)
+        cfg["manual_requested_at"] = datetime.now(timezone.utc)
         self.configs[(household_id, provider)] = cfg
         return dict(cfg)
 
@@ -396,6 +544,7 @@ class InMemoryIngressRepository:
     ) -> dict[str, Any]:
         cfg = await self.get_or_create_config(household_id, user_id, provider)
         sync = self.sync_states.get(household_id, {})
+        last_run = await self.get_last_run(household_id)
         return {
             "household_id": household_id,
             "provider": provider,
@@ -409,4 +558,57 @@ class InMemoryIngressRepository:
             "last_history_id": sync.get("last_history_id"),
             "last_email_internal_date": sync.get("last_email_internal_date"),
             "checkpoint_updated_at": sync.get("updated_at"),
+            "last_run": last_run,
         }
+
+    async def record_run(
+        self,
+        household_id: str,
+        trigger: str,
+        started_at: datetime,
+        finished_at: datetime | None,
+        status: str,
+        emails_checked: int = 0,
+        transactions_added: int = 0,
+        unparsed_count: int = 0,
+        error_kind: str | None = None,
+        error_message: str | None = None,
+    ) -> dict[str, Any]:
+        run_id = str(uuid.uuid4())
+        truncated_msg = error_message[:200] if error_message else None
+        item = {
+            "id": run_id,
+            "household_id": household_id,
+            "trigger": trigger,
+            "started_at": started_at,
+            "finished_at": finished_at or datetime.now(timezone.utc),
+            "status": status,
+            "emails_checked": emails_checked,
+            "transactions_added": transactions_added,
+            "unparsed_count": unparsed_count,
+            "error_kind": error_kind,
+            "error_message": truncated_msg,
+        }
+        self.runs.append(item)
+        household_runs = [r for r in self.runs if r["household_id"] == household_id]
+        household_runs.sort(key=lambda x: x["started_at"], reverse=True)
+        if len(household_runs) > 200:
+            allowed_ids = {r["id"] for r in household_runs[:200]}
+            self.runs = [r for r in self.runs if r["household_id"] != household_id or r["id"] in allowed_ids]
+        return dict(item)
+
+    async def get_runs(
+        self, household_id: str, limit: int = 20, offset: int = 0
+    ) -> tuple[list[dict[str, Any]], int]:
+        household_runs = [r for r in self.runs if r["household_id"] == household_id]
+        household_runs.sort(key=lambda x: x["started_at"], reverse=True)
+        total = len(household_runs)
+        page = household_runs[offset : offset + limit]
+        return [dict(r) for r in page], total
+
+    async def get_last_run(self, household_id: str) -> dict[str, Any] | None:
+        household_runs = [r for r in self.runs if r["household_id"] == household_id]
+        if not household_runs:
+            return None
+        household_runs.sort(key=lambda x: x["started_at"], reverse=True)
+        return dict(household_runs[0])

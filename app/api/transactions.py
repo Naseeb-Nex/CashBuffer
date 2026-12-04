@@ -26,6 +26,13 @@ class TransactionResponse(BaseModel):
     vendor_raw: str
     category_id: int | None = None
     status: TransactionStatus
+    vendor_key: str | None = None
+    category_source: str | None = None
+    rule_id: int | None = None
+    review_reason: str | None = None
+    email_url: str | None = None
+    source: str | None = None
+    sender: str | None = None  # null until the sender registry lands
 
     model_config = {"from_attributes": True}
 
@@ -61,6 +68,12 @@ def _to_response(tx) -> TransactionResponse:
         vendor_raw=tx.vendor_raw,
         category_id=tx.category_id,
         status=tx.status,
+        vendor_key=tx.vendor_key,
+        category_source=tx.category_source,
+        rule_id=tx.rule_id,
+        review_reason=tx.review_reason,
+        email_url=tx.email_url,
+        source=tx.raw_source,
     )
 
 @router.get("", response_model=list[TransactionResponse], summary="Get user transactions")

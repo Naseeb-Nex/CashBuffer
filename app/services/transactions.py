@@ -1,5 +1,6 @@
 import hashlib
 import logging
+import uuid
 from datetime import date
 from typing import Any
 
@@ -9,8 +10,8 @@ from app.infrastructure.persistence.native_repository import NativeRepository
 from app.services.categorization import (
     categorize_transaction,
     ensure_default_categories,
-    matches_pattern,
 )
+from app.services.categorization_engine import categorize_and_audit
 
 logger = logging.getLogger(__name__)
 
@@ -81,7 +82,7 @@ async def create_transaction(
     )
 
     if auto_categorize and not category_id:
-        await categorize_transaction(db, tx)
+        return await categorize_and_audit(db, tx)
 
     return await db.insert_transaction(tx)
 
@@ -98,7 +99,7 @@ async def create_batch_transactions(
         await ensure_default_categories(db, user.id)
     internal_user_id = user.id
 
-    rules = await db.get_vendor_rules(internal_user_id) if auto_categorize else []
+    batch_id = uuid.uuid4()  # one batch per call so automatic assignments can be undone together
     categories = await db.get_categories(internal_user_id)
     valid_category_ids = {c.id for c in categories}
 
@@ -134,17 +135,6 @@ async def create_batch_transactions(
             continue
 
         status = TransactionStatus.CATEGORIZED if category_id else TransactionStatus.PARSED
-        if auto_categorize and not category_id:
-            matched_cat_id = None
-            for rule in rules:
-                if matches_pattern(rule.vendor_regex, vendor_raw):
-                    matched_cat_id = rule.default_category_id
-                    break
-            if matched_cat_id is not None:
-                category_id = matched_cat_id
-                status = TransactionStatus.CATEGORIZED
-            else:
-                status = TransactionStatus.NEEDS_REVIEW
 
         tx = Transaction(
             id=0,
@@ -160,7 +150,10 @@ async def create_batch_transactions(
             dedupe_hash=tx_hash,
         )
 
-        saved = await db.insert_transaction(tx)
+        if auto_categorize and not category_id:
+            saved = await categorize_and_audit(db, tx, batch_id=batch_id)
+        else:
+            saved = await db.insert_transaction(tx)
         seen_in_batch[tx_hash] = saved
         created.append(saved)
 
