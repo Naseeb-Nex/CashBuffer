@@ -115,6 +115,9 @@ class ReviewRepository(CategorizationRepository):
                 await conn.execute(f"UPDATE transactions SET {', '.join(sets)} WHERE household_id = %s AND id = %s;",
                                    (*params, household_id, tx_id))
 
+    async def list_all_tx(self, household_id: UUID) -> list[dict]:
+        return await self._fetch(f"SELECT {_TX_COLS} FROM transactions WHERE household_id = %s ORDER BY id;", (household_id,))
+
     async def list_auto_recent(self, household_id: UUID, limit: int) -> list[dict]:
         return await self._fetch(
             f"SELECT {_TX_COLS}, (SELECT name FROM categories WHERE id = transactions.category_id) AS category_name "
