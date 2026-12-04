@@ -8,69 +8,75 @@ import {
 import { TRANSACTION_STATUS_OPTIONS } from "@/features/transactions/domain/referentials/transaction.referentials";
 import { useTransactions } from "@/features/transactions/infrastructure/hooks/useTransactions";
 import { TransactionStatus } from "@/features/transactions/domain/transaction.model";
+import { useAnalyticsOverview } from "@/features/analytics/infrastructure/hooks/useAnalyticsOverview";
+import { KpiStrip, PeriodSelect, ReviewBanner } from "@/features/analytics/ui/components";
+
+function formatErrorMessage(err: string | Error): string {
+  return typeof err === "string" ? err : err.message;
+}
 
 export default function DashboardPage() {
   const {
     transactions,
-    summary,
     categories,
     filter,
     setFilter,
-    loading,
-    error,
-    refresh,
+    loading: txLoading,
+    error: txError,
+    refresh: txRefresh,
   } = useTransactions();
+  
+  const { overview, setPeriod, periodKey, loading: analyticsLoading, error: analyticsError, refresh: analyticsRefresh } = useAnalyticsOverview("this-month");
+
+  const loading = txLoading || analyticsLoading;
+  const error = txError || analyticsError;
+
+  const refresh = () => {
+    txRefresh();
+    analyticsRefresh();
+  };
 
   return (
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Expenses Dashboard</h1>
-          <p className="page-subtitle">
-            Household cash-flow tracking and categorization
-          </p>
+          <h1 className="page-title">Dashboard</h1>
         </div>
-        <button onClick={() => refresh()} className="btn btn-secondary btn-sm" aria-label="Refresh financial data">
-          Refresh
-        </button>
+        <div className="dash-header-actions">
+          <PeriodSelect current={periodKey} onChange={setPeriod} />
+          <button onClick={() => refresh()} className="btn btn-secondary btn-sm" aria-label="Refresh financial data">
+            Refresh
+          </button>
+        </div>
       </div>
 
       {error && (
-        <div role="alert" className="alert-box">
-          {error}
+        <div role="alert" className="alert-box dash-error-banner">
+          <span>{formatErrorMessage(error)}</span>
+          <button type="button" onClick={() => refresh()} className="btn btn-secondary btn-sm">
+            Retry
+          </button>
         </div>
       )}
 
-      {/* KPI Cards */}
-      <section aria-labelledby="summary-heading">
-        <h2 id="summary-heading" className="sr-only">Financial Summary</h2>
-        <div className="grid-stats">
-          <div className="card">
-            <div className="card-title">Net Cash Buffer</div>
-            <div className="card-value">
-              {summary ? formatCurrency(summary.netBuffer) : "-"}
-            </div>
-          </div>
-          <div className="card">
-            <div className="card-title">Total Inflow</div>
-            <div className="card-value">
-              {summary ? formatCurrency(summary.totalInflow) : "-"}
-            </div>
-          </div>
-          <div className="card">
-            <div className="card-title">Total Outflow</div>
-            <div className="card-value">
-              {summary ? formatCurrency(summary.totalOutflow) : "-"}
-            </div>
-          </div>
-          <div className="card">
-            <div className="card-title">Needs Review / Quarantined</div>
-            <div className="card-value">
-              {summary ? summary.uncategorizedCount : "-"}
-            </div>
-          </div>
+      {overview?.mixedCurrencies && (
+        <div className="alert-box">
+          Amounts in more than one currency were found; totals show INR only.
         </div>
-      </section>
+      )}
+
+      {analyticsLoading ? (
+        <div className="dash-skeleton dash-kpi-skeleton" aria-label="Loading analytics" />
+      ) : overview ? (
+        <>
+          <KpiStrip overview={overview} />
+          {overview.totals.txCount === 0 && (
+            <div className="dash-empty-state">No transactions in this period</div>
+          )}
+        </>
+      ) : null}
+
+      <ReviewBanner review={overview?.review} />
 
       {/* Filter Bar */}
       <section style={{ display: "flex", gap: "var(--space-md)", flexWrap: "wrap", alignItems: "center", marginBottom: "var(--space-md)" }} aria-label="Transaction Filters">
@@ -147,6 +153,9 @@ export default function DashboardPage() {
           </tbody>
         </table>
       </div>
+      <p className="dash-footnote">
+        Transfers and credit-card bill payments are counted like any other transaction.
+      </p>
     </div>
   );
 }

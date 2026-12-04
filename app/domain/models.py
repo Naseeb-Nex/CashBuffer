@@ -63,6 +63,10 @@ class Transaction:
     raw_email_id: str | None = None
     email_url: str | None = None
     created_at: datetime | None = None
+    vendor_key: str | None = None
+    category_source: str | None = None
+    rule_id: int | None = None
+    review_reason: str | None = None
 
 @dataclass
 class OAuthCredential:

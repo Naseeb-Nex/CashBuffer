@@ -1,6 +1,12 @@
-import asyncio
 import os
 import secrets
+
+from cryptography.fernet import Fernet
+
+# test-only key, must be set before app.core.config is imported
+os.environ.setdefault("ENCRYPTION_KEY", Fernet.generate_key().decode())
+
+import asyncio
 import subprocess
 import time
 import uuid
