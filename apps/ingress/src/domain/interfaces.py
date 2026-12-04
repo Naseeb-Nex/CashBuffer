@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from datetime import datetime
 from typing import Any
 import uuid
 
@@ -66,6 +67,8 @@ class IngressRepository(ABC):
         email_url: str | None,
         email_text: str | None,
         error_reason: str,
+        sender: str | None = None,
+        received_at: datetime | None = None,
     ) -> bool:
         """Record unparseable or erroring alert into quarantined_emails. Returns True if inserted, False if duplicate (ON CONFLICT DO NOTHING on (household_id, raw_email_id)). Never persists the email body (email_text stored as None)."""
         pass
