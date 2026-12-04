@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.assistant import router as assistant_router
 from app.api.auth import router as auth_router
+from app.api.analytics import router as analytics_router
 from app.api.categories import router as categories_router
 from app.api.review import router as review_router
 from app.api.export import router as export_router
@@ -87,6 +88,7 @@ api_v1_routers = [
     telegram_router,
     notifications_router,
     export_router,
+    analytics_router,
     review_router,
 ]
 
