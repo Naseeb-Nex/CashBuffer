@@ -211,6 +211,8 @@ async def get_user_transactions(
     search: str | None = None,
     min_amount: float | None = None,
     max_amount: float | None = None,
+    uncategorized: bool = False,
+    direction: str | None = None,
 ) -> list[Transaction]:
     """Fetches user transactions scoped to internal user id."""
     user = await db.get_user_by_idp(user_id)
@@ -229,6 +231,8 @@ async def get_user_transactions(
         search=search,
         min_amount=min_amount,
         max_amount=max_amount,
+        uncategorized=uncategorized,
+        direction=direction,
     )
 
 async def get_transaction_by_id(
