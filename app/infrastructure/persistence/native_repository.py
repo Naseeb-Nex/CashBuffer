@@ -339,7 +339,7 @@ class NativeRepository:
             async with conn.cursor(row_factory=dict_row) as cur:
                 await cur.execute(
                     "SELECT id, user_id, household_id, vendor_regex, default_category_id, created_at "
-                    "FROM vendor_rules WHERE user_id = %s ORDER BY id ASC;",
+                    "FROM vendor_rules WHERE user_id = %s AND vendor_regex IS NOT NULL ORDER BY id ASC;",
                     (user_id,),
                 )
                 rows = await cur.fetchall()
@@ -500,13 +500,13 @@ class NativeRepository:
                         INSERT INTO transactions (
                             user_id, household_id, amount, currency, is_inflow, record_date,
                             vendor_raw, tx_hash, dedupe_hash, category_id, status, raw_source,
-                            raw_email_id, email_url, created_at
+                            raw_email_id, email_url, created_at, vendor_key, category_source, rule_id, review_reason
                         )
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP, %s, %s, %s, %s)
                         ON CONFLICT (tx_hash) DO NOTHING
                         RETURNING id, user_id, household_id, amount, currency, is_inflow, record_date,
                                   vendor_raw, tx_hash, dedupe_hash, category_id, status, raw_source,
-                                  raw_email_id, email_url, created_at;
+                                  raw_email_id, email_url, created_at, vendor_key, category_source, rule_id, review_reason;
                         """,
                         (
                             tx.user_id,
@@ -523,6 +523,10 @@ class NativeRepository:
                             tx.raw_source,
                             tx.raw_email_id,
                             tx.email_url,
+                            tx.vendor_key,
+                            tx.category_source,
+                            tx.rule_id,
+                            tx.review_reason,
                         ),
                     )
                     row = await cur.fetchone()
@@ -533,7 +537,7 @@ class NativeRepository:
                     await cur.execute(
                         "SELECT id, user_id, household_id, amount, currency, is_inflow, record_date, "
                         "vendor_raw, tx_hash, dedupe_hash, category_id, status, raw_source, raw_email_id, "
-                        "email_url, created_at FROM transactions WHERE tx_hash = %s;",
+                        "email_url, created_at, vendor_key, category_source, rule_id, review_reason FROM transactions WHERE tx_hash = %s;",
                         (tx.tx_hash,),
                     )
                     existing = await cur.fetchone()
@@ -995,6 +999,10 @@ class NativeRepository:
             raw_email_id=row["raw_email_id"],
             email_url=row["email_url"],
             created_at=row["created_at"],
+            vendor_key=row.get("vendor_key"),
+            category_source=row.get("category_source"),
+            rule_id=row.get("rule_id"),
+            review_reason=row.get("review_reason"),
         )
 
     def _row_to_oauth(self, row: dict[str, Any]) -> OAuthCredential:
