@@ -55,7 +55,7 @@ async def test_kinde_auth_valid_token(mock_jwks):
 
     with patch.object(settings, "KINDE_DOMAIN", "https://test.kinde.com"), patch.object(
         settings, "KINDE_AUDIENCE", "https://api.cashbuffer.local"
-    ):
+    ), patch.object(settings, "AUTH_MODE", "kinde"):
         sub = await get_current_user(credentials)
         assert sub == "user_kinde_123"
 
@@ -67,12 +67,11 @@ async def test_kinde_auth_wrong_aud(mock_jwks):
 
     with patch.object(settings, "KINDE_DOMAIN", "https://test.kinde.com"), patch.object(
         settings, "KINDE_AUDIENCE", "https://api.cashbuffer.local"
-    ):
+    ), patch.object(settings, "AUTH_MODE", "kinde"):
         with pytest.raises(HTTPException) as exc_info:
             await get_current_user(credentials)
         assert exc_info.value.status_code == 401
-        assert "Token verification failed" in exc_info.value.detail
-        assert "Audience doesn't match" in exc_info.value.detail
+        assert exc_info.value.detail == "Unauthorized"
 
 
 @pytest.mark.asyncio
@@ -82,12 +81,11 @@ async def test_kinde_auth_missing_aud(mock_jwks):
 
     with patch.object(settings, "KINDE_DOMAIN", "https://test.kinde.com"), patch.object(
         settings, "KINDE_AUDIENCE", "https://api.cashbuffer.local"
-    ):
+    ), patch.object(settings, "AUTH_MODE", "kinde"):
         with pytest.raises(HTTPException) as exc_info:
             await get_current_user(credentials)
         assert exc_info.value.status_code == 401
-        assert "Token verification failed" in exc_info.value.detail
-        assert 'Token is missing the "aud" claim' in exc_info.value.detail
+        assert exc_info.value.detail == "Unauthorized"
 
 
 @pytest.mark.asyncio
@@ -97,11 +95,11 @@ async def test_kinde_auth_expired(mock_jwks):
 
     with patch.object(settings, "KINDE_DOMAIN", "https://test.kinde.com"), patch.object(
         settings, "KINDE_AUDIENCE", "https://api.cashbuffer.local"
-    ):
+    ), patch.object(settings, "AUTH_MODE", "kinde"):
         with pytest.raises(HTTPException) as exc_info:
             await get_current_user(credentials)
         assert exc_info.value.status_code == 401
-        assert "Signature has expired" in exc_info.value.detail
+        assert exc_info.value.detail == "Unauthorized"
 
 
 @pytest.mark.asyncio
@@ -111,11 +109,11 @@ async def test_kinde_auth_wrong_issuer(mock_jwks):
 
     with patch.object(settings, "KINDE_DOMAIN", "https://test.kinde.com"), patch.object(
         settings, "KINDE_AUDIENCE", "https://api.cashbuffer.local"
-    ):
+    ), patch.object(settings, "AUTH_MODE", "kinde"):
         with pytest.raises(HTTPException) as exc_info:
             await get_current_user(credentials)
         assert exc_info.value.status_code == 401
-        assert "Invalid issuer" in exc_info.value.detail
+        assert exc_info.value.detail == "Unauthorized"
 
 
 @pytest.mark.asyncio
@@ -125,11 +123,11 @@ async def test_kinde_auth_missing_sub(mock_jwks):
 
     with patch.object(settings, "KINDE_DOMAIN", "https://test.kinde.com"), patch.object(
         settings, "KINDE_AUDIENCE", "https://api.cashbuffer.local"
-    ):
+    ), patch.object(settings, "AUTH_MODE", "kinde"):
         with pytest.raises(HTTPException) as exc_info:
             await get_current_user(credentials)
         assert exc_info.value.status_code == 401
-        assert "Token missing subject (sub) claim" in exc_info.value.detail
+        assert exc_info.value.detail == "Unauthorized"
 
 
 @pytest.mark.asyncio
@@ -139,11 +137,11 @@ async def test_kinde_auth_missing_configured_audience(mock_jwks):
 
     with patch.object(settings, "KINDE_DOMAIN", "https://test.kinde.com"), patch.object(
         settings, "KINDE_AUDIENCE", ""
-    ):
+    ), patch.object(settings, "AUTH_MODE", "kinde"):
         with pytest.raises(HTTPException) as exc_info:
             await get_current_user(credentials)
-        assert exc_info.value.status_code == 500
-        assert "KINDE_AUDIENCE is not configured" in exc_info.value.detail
+        assert exc_info.value.status_code == 401
+        assert exc_info.value.detail == "Unauthorized"
 
 
 @pytest.mark.asyncio
@@ -155,7 +153,7 @@ async def test_local_jwt_valid():
 
     with patch.object(settings, "KINDE_DOMAIN", ""), patch.object(
         settings, "LOCAL_JWT_SECRET", secret
-    ):
+    ), patch.object(settings, "AUTH_MODE", "local"):
         sub = await get_current_user(credentials)
         assert sub == "local-user-uuid"
 
@@ -169,11 +167,11 @@ async def test_local_jwt_expired():
 
     with patch.object(settings, "KINDE_DOMAIN", ""), patch.object(
         settings, "LOCAL_JWT_SECRET", secret
-    ):
+    ), patch.object(settings, "AUTH_MODE", "local"):
         with pytest.raises(HTTPException) as exc_info:
             await get_current_user(credentials)
         assert exc_info.value.status_code == 401
-        assert "Token verification failed" in exc_info.value.detail
+        assert exc_info.value.detail == "Unauthorized"
 
 
 @pytest.mark.asyncio
@@ -186,11 +184,11 @@ async def test_local_jwt_wrong_secret():
 
     with patch.object(settings, "KINDE_DOMAIN", ""), patch.object(
         settings, "LOCAL_JWT_SECRET", secret
-    ):
+    ), patch.object(settings, "AUTH_MODE", "local"):
         with pytest.raises(HTTPException) as exc_info:
             await get_current_user(credentials)
         assert exc_info.value.status_code == 401
-        assert "Token verification failed" in exc_info.value.detail
+        assert exc_info.value.detail == "Unauthorized"
 
 
 @pytest.mark.asyncio
@@ -198,7 +196,7 @@ async def test_missing_credentials():
     with pytest.raises(HTTPException) as exc_info:
         await get_current_user(None)
     assert exc_info.value.status_code == 401
-    assert "Missing authorization bearer token" in exc_info.value.detail
+    assert exc_info.value.detail == "Unauthorized"
 
 
 @pytest.mark.asyncio
@@ -207,7 +205,7 @@ async def test_empty_token():
     with pytest.raises(HTTPException) as exc_info:
         await get_current_user(credentials)
     assert exc_info.value.status_code == 401
-    assert "Empty bearer token" in exc_info.value.detail
+    assert exc_info.value.detail == "Unauthorized"
 
 
 @pytest.mark.asyncio
@@ -229,11 +227,11 @@ async def test_kinde_auth_wrong_alg(mock_jwks):
 
     with patch.object(settings, "KINDE_DOMAIN", "https://test.kinde.com"), patch.object(
         settings, "KINDE_AUDIENCE", "https://api.cashbuffer.local"
-    ):
+    ), patch.object(settings, "AUTH_MODE", "kinde"):
         with pytest.raises(HTTPException) as exc_info:
             await get_current_user(credentials)
         assert exc_info.value.status_code == 401
-        assert "Token verification failed" in exc_info.value.detail
+        assert exc_info.value.detail == "Unauthorized"
 
 
 @pytest.mark.asyncio
@@ -257,7 +255,9 @@ async def test_jwks_rotation_cache_miss_refetches():
 
     with patch("httpx.AsyncClient") as mock_client_cls, patch.object(
         settings, "KINDE_DOMAIN", "https://test.kinde.com"
-    ), patch.object(settings, "KINDE_AUDIENCE", "https://api.cashbuffer.local"), patch(
+    ), patch.object(settings, "KINDE_AUDIENCE", "https://api.cashbuffer.local"), patch.object(
+        settings, "AUTH_MODE", "kinde"
+    ), patch(
         "app.api.auth._JWKS_MIN_REFETCH_INTERVAL", 0.0
     ):
         mock_client_cls.return_value.__aenter__.return_value = mock_client

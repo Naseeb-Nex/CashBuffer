@@ -56,24 +56,17 @@ async def get_current_user(
     if credentials is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing authorization bearer token",
-            headers={"WWW-Authenticate": "Bearer"},
+            detail="Unauthorized",
         )
 
     token = credentials.credentials
     if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Empty bearer token",
-            headers={"WWW-Authenticate": "Bearer"},
+            detail="Unauthorized",
         )
 
-    if settings.KINDE_DOMAIN:
-        if not settings.KINDE_AUDIENCE:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="KINDE_AUDIENCE is not configured on the server",
-            )
+    if settings.AUTH_MODE == "kinde":
         try:
             jwks = await get_jwks()
             unverified_header = jwt.get_unverified_header(token)
@@ -92,7 +85,6 @@ async def get_current_user(
                 return {}
 
             rsa_key = find_key(jwks.get("keys", []))
-            # Key rotation handling: if kid not found in cached JWKS, refetch once
             if not rsa_key:
                 jwks = await get_jwks(force_refresh=True)
                 rsa_key = find_key(jwks.get("keys", []))
@@ -100,7 +92,7 @@ async def get_current_user(
             if not rsa_key:
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Unable to find appropriate key in JWKS",
+                    detail="Unauthorized",
                 )
 
             clean_domain = settings.KINDE_DOMAIN.rstrip("/")
@@ -123,47 +115,40 @@ async def get_current_user(
             if not user_id:
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Token missing subject (sub) claim",
+                    detail="Unauthorized",
                 )
             return str(user_id)
-        except jwt.PyJWTError as e:
+        except jwt.PyJWTError:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail=f"Token verification failed: {e!s}",
+                detail="Unauthorized",
             )
 
-    # Self-hosted / local mode: Verify via LOCAL_JWT_SECRET if configured
-    if settings.LOCAL_JWT_SECRET:
+    if settings.AUTH_MODE in ["local", "test"]:
         try:
             payload = jwt.decode(
                 token,
-                key=settings.LOCAL_JWT_SECRET,
+                settings.LOCAL_JWT_SECRET,
                 algorithms=["HS256"],
-                options={"verify_exp": True},
+                options={"require": ["exp", "sub"], "verify_exp": True},
             )
-            user_id = payload.get("sub") or payload.get("user_id")
+            user_id = payload.get("sub")
             if not user_id:
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="Token missing subject (sub) claim",
+                    detail="Unauthorized",
                 )
             return str(user_id)
-        except jwt.PyJWTError as e:
+        except jwt.PyJWTError:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail=f"Token verification failed: {e!s}",
+                detail="Unauthorized",
             )
 
-    # Fallback for dev / unconfigured local environments
-    try:
-        payload = jwt.decode(token, options={"verify_signature": False})
-        user_id = payload.get("sub") or payload.get("user_id")
-        if user_id:
-            return str(user_id)
-    except Exception:
-        pass
-
-    return str(token)
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Unauthorized",
+    )
 
 class SyncUserPayload(BaseModel):
     idp_user_id: str | None = None
