@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     AUTH_MODE: str  # kinde | local | test (required, no default)
     # Local & MCP JWT Secret for self-hosted mode
     LOCAL_JWT_SECRET: str = ""
+    ALLOW_REGISTRATION: bool = False
     # Allowed CORS Origins (comma-separated, e.g. "https://cashbuffer.example.com,http://localhost:3000")
     ALLOWED_ORIGINS: str = ""
     # Kinde Configurations
