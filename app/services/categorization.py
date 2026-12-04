@@ -46,22 +46,14 @@ async def ensure_default_categories(repo: NativeRepository, user_id: str) -> lis
     return cats
 
 
-TRANSFER_CATEGORY = "Transfers & Card Payments"
-_DEFAULT_KINDS = {"salary & income": "income", "investments": "invest"}
-
-
 async def ensure_transfer_category(repo: NativeRepository, user_id: str) -> None:
-    """Idempotent: every household gets one transfer-kind category ("Not spending"), and the default
-    Salary/Investments categories get their kind. Not the (unapproved) full seed list."""
+    """Idempotent per household: the approved 19-category seed (includes the transfer-kind "Not spending" target)."""
+    from app.services.category_seed import seed_household_categories
+
     hid = await repo.get_primary_household_id(user_id)
     async with repo.pool.connection() as conn:
-        await conn.execute(
-            "UPDATE categories SET kind = CASE lower(name) WHEN 'salary & income' THEN 'income' ELSE 'invest' END "
-            "WHERE household_id = %s AND kind = 'spend' AND lower(name) IN ('salary & income', 'investments');", (hid,))
-        await conn.execute(
-            "INSERT INTO categories (user_id, household_id, name, kind) SELECT %s, %s, %s, 'transfer' "
-            "WHERE NOT EXISTS (SELECT 1 FROM categories WHERE household_id = %s AND kind = 'transfer') "
-            "ON CONFLICT DO NOTHING;", (user_id, hid, TRANSFER_CATEGORY, hid))
+        await seed_household_categories(conn, hid, user_id)
+
 
 def matches_pattern(pattern: str, vendor_text: str) -> bool:
     """Checks if a vendor_text matches the pattern via regex or case-insensitive substring."""

@@ -1,23 +1,32 @@
-"""Default category seed. DRAFT list: not owner-approved yet, edit only this constant. Never called automatically."""
+"""Default category seed: the 19 categories approved by the owner (Phase 2 plan, section 1a).
+Edit only DEFAULT_CATEGORIES. Applied idempotently per household by ensure_default_categories()."""
 
-DEFAULT_CATEGORIES: list[tuple[str, str]] = [  # (name, kind)
-    ("Groceries", "spend"), ("Dining Out", "spend"), ("Rent & Housing", "spend"), ("Utilities & Bills", "spend"),
-    ("Transport", "spend"), ("Fuel", "spend"), ("Shopping", "spend"), ("Entertainment", "spend"),
-    ("Health & Fitness", "spend"), ("Travel", "spend"), ("Education", "spend"), ("Subscriptions", "spend"),
-    ("Insurance", "spend"), ("Salary", "income"), ("Other Income", "income"), ("Investments", "invest"),
-    ("Transfers & Card Payments", "transfer"), ("Cash Withdrawals", "spend"), ("Miscellaneous", "spend"),
+DEFAULT_CATEGORIES: list[tuple[str, str]] = [  # (name, kind); kind != "spend" is NOT counted as spending
+    ("Food & Dining", "spend"), ("Groceries", "spend"), ("Housing & Rent", "spend"), ("Utilities & Bills", "spend"),
+    ("Transportation & Travel", "spend"), ("Shopping & Retail", "spend"), ("Entertainment & Leisure", "spend"),
+    ("Healthcare & Fitness", "spend"), ("EMI & Loans", "spend"), ("Insurance", "spend"), ("Education", "spend"),
+    ("Fees & Charges", "spend"), ("Cash Withdrawal", "spend"), ("Gifts & Donations", "spend"),
+    ("Miscellaneous", "spend"), ("Transfers & Card Payments", "transfer"), ("Investments", "invest"),
+    ("Salary & Income", "income"), ("Other Income", "income"),
 ]
 
 
 async def seed_household_categories(conn, household_id, user_id) -> int:
-    """Idempotent: inserts missing names for the household; returns the number inserted."""
+    """Idempotent: inserts the missing names for the household (case-insensitive) and returns how many were added.
+    Existing default-named rows still marked 'spend' get their kind (income/invest/transfer).
+    shortcut: a later manual change of such a row back to 'spend' would be re-set; fine until kinds become sticky."""
     inserted = 0
     async with conn.cursor() as cur:
         for i, (name, kind) in enumerate(DEFAULT_CATEGORIES):
             await cur.execute(
                 "INSERT INTO categories (user_id, household_id, name, kind, sort_order) VALUES (%s, %s, %s, %s, %s) "
                 "ON CONFLICT (household_id, lower(name)) WHERE household_id IS NOT NULL DO NOTHING;",
-                (user_id, household_id, name, kind, i),
+                (user_id, household_id, name, kind, i + 1),
             )
             inserted += cur.rowcount
+            if kind != "spend":
+                await cur.execute(
+                    "UPDATE categories SET kind = %s WHERE household_id = %s AND lower(name) = lower(%s) AND kind = 'spend';",
+                    (kind, household_id, name),
+                )
     return inserted
