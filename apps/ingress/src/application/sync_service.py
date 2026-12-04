@@ -11,6 +11,7 @@ from googleapiclient.errors import HttpError
 
 from apps.ingress.src.domain.interfaces import AlertParser, EmailClient, IngressRepository
 from apps.ingress.src.domain.models import IngressJob
+from apps.ingress.src.infrastructure.gmail.parsers.registry import get_parser_for_sender, verify_sender_authentication
 from apps.ingress.src.infrastructure.gmail.client import (
     GmailClient,
     OAuthDecryptionError,
@@ -108,9 +109,24 @@ class IngressSyncService:
                 raw_id = msg.get("id")
                 internal_date = msg.get("internalDate")
                 body = msg.get("text", "")
+                sender = msg.get("sender")
 
                 email_url = client.build_email_url(raw_id)
-                parsed = self.parser.parse(body, raw_email_id=raw_id) if self.parser else None
+                parsed = None
+                reason = "Unrecognized alert pattern"
+                if not verify_sender_authentication(sender, msg.get("auth_results")):
+                    reason = "Sender not authenticated"
+                else:
+                    parser = get_parser_for_sender(sender)
+                    if parser is None:
+                        reason = "No parser for sender"
+                    else:
+                        try:
+                            parsed = parser.parse(body, raw_email_id=raw_id)
+                            if parsed is None:
+                                reason = getattr(parser, "last_error_reason", None) or reason
+                        except Exception:
+                            reason = "parser error"  # never str(e): may leak email text
 
                 if parsed is not None:
                     inserted = await self.repository.save_transaction(
@@ -137,7 +153,9 @@ class IngressSyncService:
                         raw_email_id=raw_id,
                         email_url=email_url,
                         email_text=None,
-                        error_reason="Unrecognized alert pattern",
+                        error_reason=reason,
+                        sender=sender,
+                        received_at=datetime.fromtimestamp(internal_date / 1000, tz=timezone.utc) if internal_date else None,
                     )
                     if quarantined:
                         quarantined_count += 1

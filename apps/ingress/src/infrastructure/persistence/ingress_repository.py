@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import datetime
 from typing import Any
 import uuid
 
@@ -113,12 +114,14 @@ class NativeIngressRepository(IngressRepository):
         email_url: str | None,
         email_text: str | None,
         error_reason: str,
+        sender: str | None = None,
+        received_at: datetime | None = None,
     ) -> bool:
         insert_sql = """
             INSERT INTO quarantined_emails (
-                household_id, user_id, raw_email_id, email_url, email_text, error_reason, created_at
+                household_id, user_id, raw_email_id, email_url, email_text, error_reason, created_at, sender, received_at
             )
-            VALUES (%s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
+            VALUES (%s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP, %s, %s)
             ON CONFLICT DO NOTHING
             RETURNING id;
         """
@@ -127,7 +130,7 @@ class NativeIngressRepository(IngressRepository):
                 async with conn.cursor(row_factory=dict_row) as cur:
                     await cur.execute(
                         insert_sql,
-                        (household_id, user_id, raw_email_id, email_url, None, error_reason),
+                        (household_id, user_id, raw_email_id, email_url, None, error_reason, sender, received_at),
                     )
                     row = await cur.fetchone()
                     return row is not None
