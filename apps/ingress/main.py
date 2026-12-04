@@ -5,6 +5,7 @@ import logging
 import signal
 import sys
 
+from app.core.config import settings, validate_settings
 from apps.ingress.src.application.scheduler_service import IngressSchedulerService
 from apps.ingress.src.application.sync_service import IngressSyncService
 from apps.ingress.src.infrastructure.gmail.client import GmailClient
@@ -16,6 +17,8 @@ from apps.ingress.src.infrastructure.persistence.db_pool import (
 from apps.ingress.src.infrastructure.persistence.ingress_repository import (
     NativeIngressRepository,
 )
+
+validate_settings(settings)
 
 logging.basicConfig(
     level=logging.INFO,

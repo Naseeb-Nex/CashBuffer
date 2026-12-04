@@ -4,6 +4,7 @@ from app.api.auth import get_current_user
 from app.api.gmail_oauth import router as gmail_router
 from app.domain.ingress_schemas import (
     IngressConfigResponse,
+    IngressRunsListResponse,
     IngressStatusResponse,
     IngressTriggerResponse,
     UpdateIngressConfigRequest,
@@ -66,6 +67,20 @@ async def trigger_ingress_sync(
     service: IngressControlService = Depends(get_ingress_service),
 ):
     return await service.trigger_sync(idp_user_id=user_id, provider=provider)
+
+@router.get(
+    "/runs",
+    response_model=IngressRunsListResponse,
+    summary="Get ingress run history",
+)
+async def get_ingress_runs(
+    limit: int = Query(20, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    user_id: str = Depends(get_current_user),
+    service: IngressControlService = Depends(get_ingress_service),
+):
+    return await service.get_runs(idp_user_id=user_id, limit=limit, offset=offset)
+
 
 @router.get(
     "/status",
