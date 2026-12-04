@@ -89,14 +89,31 @@ class IngressRepository(ABC):
         pass
 
     @abstractmethod
+    async def record_run(
+        self,
+        household_id: uuid.UUID,
+        trigger: str,
+        started_at: datetime,
+        finished_at: datetime,
+        status: str,
+        emails_checked: int = 0,
+        transactions_added: int = 0,
+        unparsed_count: int = 0,
+        error_kind: str | None = None,
+        error_message: str | None = None,
+    ) -> None:
+        """Record sync run outcome."""
+        pass
+
+    @abstractmethod
     async def mark_job_status(
         self,
         job_id: uuid.UUID,
         status: str,
-        interval_minutes: int,
+        interval_minutes: int | None = None,
         error: str | None = None,
     ) -> None:
-        """Update job status and set next_run_at."""
+        """Mark job status, update next run time, and clear/set error."""
         pass
 
     @abstractmethod
