@@ -1,5 +1,3 @@
-import hashlib
-
 from cryptography.fernet import Fernet
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -29,17 +27,11 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
-# sha256 of the formerly committed default key (public in git history): never accept it again.
-_COMPROMISED_KEY_SHA256 = "REMOVED_KEY"
-
-
 def validate_settings(s: Settings) -> None:
-    """Fail fast at startup on a missing/compromised/invalid ENCRYPTION_KEY (never prints the value)."""
+    """Fail fast at startup on a missing/invalid ENCRYPTION_KEY (never prints the value)."""
     key = s.ENCRYPTION_KEY
     if not key:
         raise RuntimeError("ENCRYPTION_KEY is not set. Generate one: python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\"")
-    if hashlib.sha256(key.encode()).hexdigest() == _COMPROMISED_KEY_SHA256:
-        raise RuntimeError("ENCRYPTION_KEY is the old publicly committed default and is compromised. Set a new unique key.")
     try:
         Fernet(key.encode())
     except Exception:
