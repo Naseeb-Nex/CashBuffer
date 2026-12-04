@@ -8,6 +8,7 @@ from app.api.assistant import router as assistant_router
 from app.api.auth import router as auth_router
 from app.api.analytics import router as analytics_router
 from app.api.categories import router as categories_router
+from app.api.review import router as review_router
 from app.api.export import router as export_router
 from app.api.ingestion import router as ingestion_router
 from app.api.ingress import router as ingress_router
@@ -16,8 +17,10 @@ from app.api.notifications import router as notifications_router
 from app.api.rules import router as rules_router
 from app.api.telegram import router as telegram_router
 from app.api.transactions import router as transactions_router
-from app.core.config import settings
+from app.core.config import settings, validate_settings
 from app.infrastructure.persistence.db_pool import close_db_pool, get_db_pool
+
+validate_settings(settings)  # fail fast on a bad ENCRYPTION_KEY
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("cashbuffer")
@@ -86,6 +89,7 @@ api_v1_routers = [
     notifications_router,
     export_router,
     analytics_router,
+    review_router,
 ]
 
 for router in api_v1_routers:
