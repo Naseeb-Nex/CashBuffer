@@ -3,14 +3,23 @@ import inspect
 from datetime import datetime, timezone
 from typing import Any
 
+from fastapi import HTTPException, status
+
 from app.domain.ingress_schemas import (
+    AllowedSenderItem,
+    AllowedSendersListResponse,
+    CreateAllowedSenderRequest,
+    DeleteAllowedSenderResponse,
     IngressConfigResponse,
     IngressRunItem,
     IngressRunsListResponse,
     IngressStatusResponse,
     IngressTriggerResponse,
+    ParserOption,
     UpdateIngressConfigRequest,
 )
+from app.infrastructure.persistence.ingress_repository import DuplicateAllowedSenderError
+from apps.ingress.src.infrastructure.gmail.parsers.registry import PARSERS_BY_KEY, list_available_parsers
 from google.auth.exceptions import RefreshError
 from googleapiclient.errors import HttpError
 from apps.ingress.src.infrastructure.gmail.client import OAuthDecryptionError
@@ -165,3 +174,65 @@ class IngressControlService:
         self, idp_user_id: str, limit: int = 20, offset: int = 0
     ) -> IngressRunsListResponse:
         return await self.list_runs(idp_user_id, limit=limit, offset=offset)
+
+    async def _require_owner(self, household_id: str, user_id: str) -> None:
+        if hasattr(self.repo, "get_household_member_role"):
+            role = await self.repo.get_household_member_role(household_id=household_id, user_id=user_id)
+            if role is not None and role != "owner":
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Only the household owner can manage allowed senders",
+                )
+
+    def _to_allowed_sender_item(self, row: dict[str, Any]) -> AllowedSenderItem:
+        entry = PARSERS_BY_KEY.get(row["parser_key"])
+        parser_label = entry.label if entry else row["parser_key"]
+        return AllowedSenderItem(
+            id=row["id"],
+            household_id=row["household_id"],
+            sender_address=row["sender_address"],
+            parser_key=row["parser_key"],
+            parser_label=parser_label,
+            created_at=row["created_at"],
+        )
+
+    async def list_allowed_senders(self, idp_user_id: str) -> AllowedSendersListResponse:
+        user_id, household_id = await self.repo.get_or_create_user_and_household(idp_user_id)
+        await self._require_owner(household_id, user_id)
+        rows = await self.repo.list_allowed_senders(household_id)
+        parsers = [ParserOption(**p) for p in list_available_parsers()]
+        return AllowedSendersListResponse(
+            items=[self._to_allowed_sender_item(r) for r in rows],
+            parsers=parsers,
+        )
+
+    async def add_allowed_sender(
+        self, idp_user_id: str, request: CreateAllowedSenderRequest
+    ) -> AllowedSenderItem:
+        user_id, household_id = await self.repo.get_or_create_user_and_household(idp_user_id)
+        await self._require_owner(household_id, user_id)
+        try:
+            row = await self.repo.add_allowed_sender(
+                household_id=household_id,
+                sender_address=request.sender_address,
+                parser_key=request.parser_key,
+            )
+        except DuplicateAllowedSenderError as e:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This sender address is already in the allowlist",
+            ) from e
+        return self._to_allowed_sender_item(row)
+
+    async def delete_allowed_sender(
+        self, idp_user_id: str, sender_id: str
+    ) -> DeleteAllowedSenderResponse:
+        user_id, household_id = await self.repo.get_or_create_user_and_household(idp_user_id)
+        await self._require_owner(household_id, user_id)
+        deleted = await self.repo.delete_allowed_sender(household_id=household_id, sender_id=sender_id)
+        if not deleted:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Allowed sender not found",
+            )
+        return DeleteAllowedSenderResponse(success=True, id=sender_id)

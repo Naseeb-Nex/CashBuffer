@@ -7,6 +7,10 @@ from psycopg.rows import dict_row
 
 logger = logging.getLogger(__name__)
 
+
+class DuplicateAllowedSenderError(Exception):
+    """Raised when adding an already-allowed sender address for a household."""
+
 CREATE_TABLES_SQL = """
 CREATE TABLE IF NOT EXISTS households (
     id UUID PRIMARY KEY,
@@ -75,6 +79,17 @@ CREATE TABLE IF NOT EXISTS ingress_runs (
 );
 
 CREATE INDEX IF NOT EXISTS idx_ingress_runs_household_started ON ingress_runs(household_id, started_at DESC);
+
+CREATE TABLE IF NOT EXISTS ingress_allowed_senders (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    household_id UUID NOT NULL REFERENCES households(id) ON DELETE CASCADE,
+    sender_address TEXT NOT NULL CHECK (sender_address = LOWER(sender_address)),
+    parser_key TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_ingress_allowed_senders_household_sender UNIQUE (household_id, sender_address)
+);
+
+CREATE INDEX IF NOT EXISTS idx_ingress_allowed_senders_household ON ingress_allowed_senders(household_id);
 """
 
 
@@ -457,6 +472,93 @@ class PsycopgIngressRepository:
             "error_message": row["error_message"],
         }
 
+    async def get_household_member_role(self, household_id: str, user_id: str) -> str | None:
+        await self.init_tables()
+        async with self._connection() as conn:
+            async with conn.cursor(row_factory=dict_row) as cur:
+                await cur.execute(
+                    """
+                    SELECT role
+                    FROM household_members
+                    WHERE household_id = %s AND user_id = %s
+                    LIMIT 1;
+                    """,
+                    (household_id, user_id),
+                )
+                row = await cur.fetchone()
+                return row["role"] if row else None
+
+    async def list_allowed_senders(self, household_id: str) -> list[dict[str, Any]]:
+        await self.init_tables()
+        async with self._connection() as conn:
+            async with conn.cursor(row_factory=dict_row) as cur:
+                await cur.execute(
+                    """
+                    SELECT id, household_id, sender_address, parser_key, created_at
+                    FROM ingress_allowed_senders
+                    WHERE household_id = %s
+                    ORDER BY created_at ASC, sender_address ASC;
+                    """,
+                    (household_id,),
+                )
+                rows = await cur.fetchall()
+                return [self._format_allowed_sender_row(r) for r in rows]
+
+    async def add_allowed_sender(
+        self, household_id: str, sender_address: str, parser_key: str
+    ) -> dict[str, Any]:
+        await self.init_tables()
+        sender_id = str(uuid.uuid4())
+        normalized = sender_address.strip().lower()
+        try:
+            async with self._connection() as conn:
+                async with conn.transaction():
+                    async with conn.cursor(row_factory=dict_row) as cur:
+                        await cur.execute(
+                            """
+                            INSERT INTO ingress_allowed_senders (
+                                id, household_id, sender_address, parser_key, created_at
+                            )
+                            VALUES (%s, %s, %s, %s, CURRENT_TIMESTAMP)
+                            RETURNING id, household_id, sender_address, parser_key, created_at;
+                            """,
+                            (sender_id, household_id, normalized, parser_key),
+                        )
+                        row = await cur.fetchone()
+                        return self._format_allowed_sender_row(row)
+        except Exception as e:
+            err_str = str(e).lower()
+            if "unique constraint" in err_str or "duplicate key" in err_str or "violates unique constraint" in err_str:
+                raise DuplicateAllowedSenderError(f"Sender {normalized} is already allowed") from e
+            raise
+
+    async def delete_allowed_sender(self, household_id: str, sender_id: str) -> bool:
+        try:
+            uuid.UUID(sender_id)
+        except ValueError:
+            return False
+        await self.init_tables()
+        async with self._connection() as conn:
+            async with conn.transaction():
+                async with conn.cursor() as cur:
+                    await cur.execute(
+                        """
+                        DELETE FROM ingress_allowed_senders
+                        WHERE id = %s AND household_id = %s;
+                        """,
+                        (sender_id, household_id),
+                    )
+                    return (cur.rowcount or 0) > 0
+
+    def _format_allowed_sender_row(self, row: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "id": str(row["id"]),
+            "household_id": str(row["household_id"]),
+            "sender_address": row["sender_address"],
+            "parser_key": row["parser_key"],
+            "created_at": row["created_at"],
+        }
+
 
 class InMemoryIngressRepository:
     """
@@ -471,6 +573,8 @@ class InMemoryIngressRepository:
         self.configs: dict[tuple[str, str], dict[str, Any]] = {}  # (household_id, provider) -> config
         self.sync_states: dict[str, dict[str, Any]] = {}  # household_id -> sync_state
         self.runs: list[dict[str, Any]] = []
+        self.allowed_senders: list[dict[str, Any]] = []
+        self.member_roles: dict[tuple[str, str], str] = {}  # (household_id, user_id) -> role
 
     async def get_or_create_user_and_household(
         self, idp_user_id: str, email: str | None = None
@@ -612,3 +716,35 @@ class InMemoryIngressRepository:
             return None
         household_runs.sort(key=lambda x: x["started_at"], reverse=True)
         return dict(household_runs[0])
+
+    async def get_household_member_role(self, household_id: str, user_id: str) -> str | None:
+        return self.member_roles.get((household_id, user_id), "owner")
+
+    async def list_allowed_senders(self, household_id: str) -> list[dict[str, Any]]:
+        rows = [s for s in self.allowed_senders if s["household_id"] == household_id]
+        rows.sort(key=lambda s: (s["created_at"], s["sender_address"]))
+        return [dict(r) for r in rows]
+
+    async def add_allowed_sender(
+        self, household_id: str, sender_address: str, parser_key: str
+    ) -> dict[str, Any]:
+        normalized = sender_address.strip().lower()
+        for existing in self.allowed_senders:
+            if existing["household_id"] == household_id and existing["sender_address"] == normalized:
+                raise DuplicateAllowedSenderError(f"Sender {normalized} is already allowed")
+        item = {
+            "id": str(uuid.uuid4()),
+            "household_id": household_id,
+            "sender_address": normalized,
+            "parser_key": parser_key,
+            "created_at": datetime.now(timezone.utc),
+        }
+        self.allowed_senders.append(item)
+        return dict(item)
+
+    async def delete_allowed_sender(self, household_id: str, sender_id: str) -> bool:
+        for idx, existing in enumerate(self.allowed_senders):
+            if existing["household_id"] == household_id and existing["id"] == sender_id:
+                del self.allowed_senders[idx]
+                return True
+        return False

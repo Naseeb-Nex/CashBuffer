@@ -1,10 +1,17 @@
+import re
 from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from apps.ingress.src.infrastructure.gmail.parsers.registry import get_parser_by_key
+
 ALLOWED_INTERVALS = (15, 30, 60, 360, 1440)
 AllowedInterval = Literal[15, 30, 60, 360, 1440]
+
+EMAIL_ADDRESS_RE = re.compile(
+    r"^[a-z0-9][a-z0-9._%+-]{0,63}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$"
+)
 
 class IngressConfigResponse(BaseModel):
     id: str
@@ -73,3 +80,48 @@ class IngressStatusResponse(BaseModel):
     last_email_internal_date: int | None = None
     checkpoint_updated_at: datetime | None = None
     last_run: IngressRunItem | None = None
+
+
+class ParserOption(BaseModel):
+    key: str
+    label: str
+
+
+class AllowedSenderItem(BaseModel):
+    id: str
+    household_id: str
+    sender_address: str
+    parser_key: str
+    parser_label: str
+    created_at: datetime
+
+
+class AllowedSendersListResponse(BaseModel):
+    items: list[AllowedSenderItem]
+    parsers: list[ParserOption]
+
+
+class CreateAllowedSenderRequest(BaseModel):
+    sender_address: str = Field(..., description="Lower-cased sender email address")
+    parser_key: str = Field(..., description="Stable parser key from registry")
+
+    @field_validator("sender_address")
+    @classmethod
+    def validate_sender_address(cls, v: str) -> str:
+        normalized = v.strip().lower()
+        if not normalized or len(normalized) > 254 or not EMAIL_ADDRESS_RE.match(normalized):
+            raise ValueError("Invalid email address format")
+        return normalized
+
+    @field_validator("parser_key")
+    @classmethod
+    def validate_parser_key(cls, v: str) -> str:
+        normalized = v.strip()
+        if not normalized or get_parser_by_key(normalized) is None:
+            raise ValueError(f"Unknown parser_key: {normalized}")
+        return normalized
+
+
+class DeleteAllowedSenderResponse(BaseModel):
+    success: bool = True
+    id: str
