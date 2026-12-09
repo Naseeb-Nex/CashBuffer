@@ -3,14 +3,41 @@
 from __future__ import annotations
 
 import email.utils
+from dataclasses import dataclass
+
 from apps.ingress.src.domain.interfaces import AlertParser
 from apps.ingress.src.infrastructure.gmail.parsers.axis_bank import AxisBankParser
 
-PARSER_REGISTRY: dict[str, AlertParser] = {
-    "alerts@axis.bank.in": AxisBankParser(),
-    "axis.bank.in": AxisBankParser(),
-    "axisbank.com": AxisBankParser(),
+
+@dataclass(frozen=True)
+class ParserEntry:
+    key: str
+    label: str
+    parser: AlertParser
+
+
+PARSERS_BY_KEY: dict[str, ParserEntry] = {
+    "axis_bank": ParserEntry(key="axis_bank", label="Axis Bank", parser=AxisBankParser()),
 }
+
+PARSER_REGISTRY: dict[str, AlertParser] = {
+    "alerts@axis.bank.in": PARSERS_BY_KEY["axis_bank"].parser,
+    "axis.bank.in": PARSERS_BY_KEY["axis_bank"].parser,
+    "axisbank.com": PARSERS_BY_KEY["axis_bank"].parser,
+}
+
+
+def list_available_parsers() -> list[dict[str, str]]:
+    """Return available parser keys and human-readable labels."""
+    return [{"key": entry.key, "label": entry.label} for entry in PARSERS_BY_KEY.values()]
+
+
+def get_parser_by_key(parser_key: str | None) -> AlertParser | None:
+    """Retrieve parser instance by its stable key."""
+    if not parser_key:
+        return None
+    entry = PARSERS_BY_KEY.get(parser_key.strip())
+    return entry.parser if entry else None
 
 def verify_sender_authentication(sender: str | None, auth_results: list[str] | None) -> bool:
     """Verify sender authentication against Authentication-Results / Received-SPF headers.
