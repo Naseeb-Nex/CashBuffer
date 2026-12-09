@@ -4,10 +4,14 @@ from __future__ import annotations
 
 from decimal import Decimal, InvalidOperation
 import re
-from datetime import date, datetime
 
 from apps.ingress.src.domain.interfaces import AlertParser
 from apps.ingress.src.domain.models import ParsedAlert
+from apps.ingress.src.infrastructure.gmail.parsers._utils import (
+    extract_alert_date,
+    normalize_email_text,
+)
+
 
 class AxisBankParser(AlertParser):
     """Parses Axis bank alert emails."""
@@ -25,37 +29,18 @@ class AxisBankParser(AlertParser):
         re.IGNORECASE,
     )
 
-    DATE_ON_PATTERN = re.compile(
-        r"\bon\s+(\d{1,2}[-/]\d{1,2}[-/]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{2,4})",
-        re.IGNORECASE,
-    )
-
-    def _parse_date(self, date_str: str) -> date | None:
-        date_str = date_str.strip()
-        for fmt in (
-            "%d-%m-%Y", "%d-%m-%y",
-            "%d/%m/%Y", "%d/%m/%y",
-            "%Y-%m-%d",
-            "%d %b %Y", "%d %B %Y",
-            "%d %b %y", "%d %B %y",
-        ):
-            try:
-                return datetime.strptime(date_str, fmt).date()
-            except ValueError:
-                continue
-        return None
-
     def parse(self, text: str, raw_email_id: str | None = None) -> ParsedAlert | None:
         self.last_error_reason = None
-        if not text or not text.strip():
+        cleaned_text = normalize_email_text(text)
+        if not cleaned_text:
             self.last_error_reason = "unrecognized pattern"
             return None
 
-        if self.FAILED_PATTERN.search(text):
+        if self.FAILED_PATTERN.search(cleaned_text):
             self.last_error_reason = "failed transaction"
             return None
 
-        text_lower = text.lower()
+        text_lower = cleaned_text.lower()
 
         inflow_words = ["credited", "received"]
         refund_words = ["refund", "reversal", "reversed"]
@@ -77,13 +62,21 @@ class AxisBankParser(AlertParser):
             return None
 
         # Pick the amount nearest a direction verb; skip balance/limit amounts.
-        verb_pos = [m.start() for m in re.finditer(
-            r"\b(?:credited|received|refund|reversal|reversed|debited|spent|withdrawn|paid|debit)\b", text_lower)]
+        verb_pos = [
+            m.start()
+            for m in re.finditer(
+                r"\b(?:credited|received|refund|reversal|reversed|debited|spent|withdrawn|paid|debit)\b",
+                text_lower,
+            )
+        ]
         amt_match = None
         best = None
         prev_end = 0
-        for m in self.AMOUNT_PATTERN.finditer(text):
-            if re.search(r"balance|\bbal\b|limit|\bavl\b|avail", text_lower[max(prev_end, m.start() - 25):m.start()]):
+        for m in self.AMOUNT_PATTERN.finditer(cleaned_text):
+            if re.search(
+                r"balance|\bbal\b|limit|\bavl\b|avail",
+                text_lower[max(prev_end, m.start() - 25) : m.start()],
+            ):
                 prev_end = m.end()
                 continue
             prev_end = m.end()
@@ -100,29 +93,40 @@ class AxisBankParser(AlertParser):
             self.last_error_reason = "unparseable amount"
             return None
 
-        date_match = self.DATE_ON_PATTERN.search(text)
-        if not date_match:
-            self.last_error_reason = "unparseable date"
-            return None
-
-        record_date = self._parse_date(date_match.group(1))
+        record_date = extract_alert_date(cleaned_text)
         if record_date is None:
             self.last_error_reason = "unparseable date"
             return None
 
         vendor_raw = "Axis Bank Transaction"
-        info_match = re.search(r"(?:Info:|narration:)\s*([^\n]+)", text, re.IGNORECASE)
+        info_match = re.search(
+            r"(?:Transaction\s+Info|Info|Narration)\s*:\s*([^\n]+)",
+            cleaned_text,
+            re.IGNORECASE,
+        )
         if info_match:
             v_raw = info_match.group(1).strip()
-            v_clean = re.split(r"\.\s+(?:Avl|Available|Ref|UTR|On|At)\b|\.\s+[A-Z]|$", v_raw, flags=re.IGNORECASE)[0]
-            vendor_raw = v_clean.strip().rstrip(".")
+            v_clean = re.split(
+                r"\.\s+(?:Avl|Available|Ref|UTR|On|At)\b|\.\s+[A-Z]|$",
+                v_raw,
+                flags=re.IGNORECASE,
+            )[0]
+            vendor_raw = v_clean.strip().rstrip(".") or vendor_raw
         else:
-            at_match = re.search(r"(?:at|to)\s+([A-Za-z0-9\s\-_/\.]+?)(?:\s+on|\s+at|\.\s+|$)", text, re.IGNORECASE)
+            at_match = re.search(
+                r"(?:at|to)\s+([A-Za-z0-9\s\-_/\.]+?)(?:\s+on|\s+at|\.\s+|$)",
+                cleaned_text,
+                re.IGNORECASE,
+            )
             if at_match:
-                vendor_raw = at_match.group(1).strip().rstrip(".")
+                vendor_raw = at_match.group(1).strip().rstrip(".") or vendor_raw
 
         final_amount = float(amount_dec) if is_inflow else -abs(float(amount_dec))
-        note_prefix = "Axis refund/reversal alert" if ("refund" in text_lower or "reversal" in text_lower) else ("Axis credit alert" if is_inflow else "Axis debit alert")
+        note_prefix = (
+            "Axis refund/reversal alert"
+            if ("refund" in text_lower or "reversal" in text_lower)
+            else ("Axis credit alert" if is_inflow else "Axis debit alert")
+        )
         notes = f"{note_prefix}: {vendor_raw}"
 
         return ParsedAlert(
