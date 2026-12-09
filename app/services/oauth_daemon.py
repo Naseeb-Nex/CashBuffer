@@ -2,6 +2,7 @@ import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
 
+from google.auth.exceptions import RefreshError
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 
@@ -11,6 +12,14 @@ from app.infrastructure.persistence.db_pool import get_db_pool
 from app.infrastructure.persistence.native_repository import NativeRepository
 
 logger = logging.getLogger(__name__)
+
+
+def is_permanent_oauth_error(exc: Exception) -> bool:
+    """Return True only for permanent OAuth grant revocation (invalid_grant)."""
+    if isinstance(exc, RefreshError):
+        return "invalid_grant" in str(exc).lower()
+    return False
+
 
 async def refresh_tokens(db: NativeRepository):
     now = datetime.now(timezone.utc)
@@ -31,8 +40,17 @@ async def refresh_tokens(db: NativeRepository):
                 logger.warning(f"Missing OAuth config for source {db_cred.source}")
                 continue
 
-        access_token = decrypt_key(db_cred.encrypted_access_token)
-        refresh_token = decrypt_key(db_cred.encrypted_refresh_token)
+        try:
+            access_token = decrypt_key(db_cred.encrypted_access_token)
+            refresh_token = decrypt_key(db_cred.encrypted_refresh_token)
+        except Exception as e:
+            logger.error(
+                "Transient/config decrypt error for OAuth credential ID %s (leaving is_valid=%s): %s",
+                db_cred.id,
+                db_cred.is_valid,
+                e.__class__.__name__,
+            )
+            continue
 
         creds = Credentials(
             token=access_token,
@@ -55,21 +73,29 @@ async def refresh_tokens(db: NativeRepository):
                 )
                 logger.info(f"Successfully refreshed token for OAuth credential ID {db_cred.id}")
             except Exception as e:
-                logger.error(f"Failed to refresh token for OAuth credential ID {db_cred.id}: {e}")
+                if is_permanent_oauth_error(e):
+                    logger.error(f"Permanent OAuth revocation for credential ID {db_cred.id}: {e}")
+                    await db.update_oauth_credential(
+                        cred_id=db_cred.id,
+                        encrypted_access_token=db_cred.encrypted_access_token,
+                        expires_at=db_cred.expires_at,
+                        is_valid=False,
+                    )
+                else:
+                    logger.warning(
+                        "Transient refresh failure for OAuth credential ID %s (will retry next poll): %s",
+                        db_cred.id,
+                        e.__class__.__name__,
+                    )
+        else:
+            logger.warning(f"No refresh token available for credential ID {db_cred.id}")
+            if db_cred.is_valid:
                 await db.update_oauth_credential(
                     cred_id=db_cred.id,
                     encrypted_access_token=db_cred.encrypted_access_token,
                     expires_at=db_cred.expires_at,
                     is_valid=False,
                 )
-        else:
-            logger.warning(f"No refresh token available for credential ID {db_cred.id}")
-            await db.update_oauth_credential(
-                cred_id=db_cred.id,
-                encrypted_access_token=db_cred.encrypted_access_token,
-                expires_at=db_cred.expires_at,
-                is_valid=False,
-            )
 
 async def oauth_refresh_daemon_loop(poll_interval: int = 300):
     logger.info("OAuth Refresh Daemon started.")

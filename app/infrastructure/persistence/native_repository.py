@@ -782,7 +782,8 @@ class NativeRepository:
                 await cur.execute(
                     "SELECT id, user_id, household_id, account_email, scopes, source, encrypted_access_token, encrypted_refresh_token, "
                     "expires_at, is_valid, created_at, updated_at FROM oauth_credentials "
-                    "WHERE expires_at < %s AND is_valid = TRUE;",
+                    "WHERE (expires_at < %s AND is_valid = TRUE) "
+                    "   OR (is_valid = FALSE AND encrypted_refresh_token IS NOT NULL AND encrypted_refresh_token <> '');",
                     (cutoff,),
                 )
                 rows = await cur.fetchall()

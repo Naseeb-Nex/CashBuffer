@@ -75,6 +75,14 @@ def is_auth_error(exc: Exception) -> bool:
     return False
 
 
+def is_permanent_revocation(exc: Exception) -> bool:
+    """Return True only when Google permanently revoked the refresh grant (invalid_grant)."""
+    err_str = str(exc).lower()
+    if isinstance(exc, RefreshError):
+        return "invalid_grant" in err_str or "token has been expired or revoked" in err_str
+    return "invalid_grant" in err_str
+
+
 class IngressSyncService:
     """Coordinates parsing, deduplication, transaction persistence, and error quarantine."""
 
@@ -309,10 +317,11 @@ class IngressSyncService:
                     job.household_id,
                     readable_error,
                 )
-                await self.repository.mark_oauth_credential_invalid(
-                    household_id=job.household_id,
-                    source="gmail",
-                )
+                if is_permanent_revocation(e):
+                    await self.repository.mark_oauth_credential_invalid(
+                        household_id=job.household_id,
+                        source="gmail",
+                    )
                 await self.repository.mark_job_status(
                     job_id=job.id,
                     status="needs_reconnect",
