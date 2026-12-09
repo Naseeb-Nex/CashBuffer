@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from apps.ingress.src.domain.interfaces import AlertParser
 from apps.ingress.src.infrastructure.gmail.parsers.axis_bank import AxisBankParser
+from apps.ingress.src.infrastructure.gmail.parsers.federal_bank import FederalBankParser
 
 
 @dataclass(frozen=True)
@@ -18,12 +19,15 @@ class ParserEntry:
 
 PARSERS_BY_KEY: dict[str, ParserEntry] = {
     "axis_bank": ParserEntry(key="axis_bank", label="Axis Bank", parser=AxisBankParser()),
+    "federal_bank": ParserEntry(key="federal_bank", label="Federal Bank", parser=FederalBankParser()),
 }
 
 PARSER_REGISTRY: dict[str, AlertParser] = {
     "alerts@axis.bank.in": PARSERS_BY_KEY["axis_bank"].parser,
     "axis.bank.in": PARSERS_BY_KEY["axis_bank"].parser,
     "axisbank.com": PARSERS_BY_KEY["axis_bank"].parser,
+    "fedmail@cx.federal.bank.in": PARSERS_BY_KEY["federal_bank"].parser,
+    "cx.federal.bank.in": PARSERS_BY_KEY["federal_bank"].parser,
 }
 
 
