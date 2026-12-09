@@ -15,6 +15,16 @@ async def seed_household_categories(conn, household_id, user_id) -> int:
     """Idempotent: inserts the missing names for the household (case-insensitive) and returns how many were added.
     Existing default-named rows still marked 'spend' get their kind (income/invest/transfer).
     shortcut: a later manual change of such a row back to 'spend' would be re-set; fine until kinds become sticky."""
+    async with conn.cursor() as cur:
+        # Fast path (hot GET /categories): skip 19 writes when seed already present.
+        # One indexed SELECT beats 19 INSERTs + 4 UPDATEs on high-latency DBs.
+        await cur.execute(
+            "SELECT lower(name) AS n, kind FROM categories WHERE household_id = %s;",
+            (household_id,),
+        )
+        have = {(r[0], r[1]) for r in await cur.fetchall()}
+        if all((n.lower(), k) in have for n, k in DEFAULT_CATEGORIES):
+            return 0
     inserted = 0
     async with conn.cursor() as cur:
         for i, (name, kind) in enumerate(DEFAULT_CATEGORIES):
