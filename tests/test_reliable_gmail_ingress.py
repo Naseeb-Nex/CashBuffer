@@ -55,6 +55,9 @@ async def test_reliable_dedup_idempotency():
 async def test_backfill_window_vs_checkpoint():
     """2. Backfill + incremental: default 30-day window when no checkpoint, checkpoint value when exists."""
     mock_repo = AsyncMock()
+    mock_repo.get_allowed_senders = AsyncMock(
+        return_value=[{"sender_address": "alerts@axis.bank.in", "parser_key": "axis_bank"}]
+    )
     hid = uuid.uuid4()
     uid = uuid.uuid4()
     job = IngressJob(
@@ -150,6 +153,9 @@ async def test_no_email_body_persisted():
 async def test_quarantine_idempotency_and_checkpoint():
     """Quarantine twice = one row call-pattern, checkpoint advances after quarantine."""
     mock_repo = AsyncMock()
+    mock_repo.get_allowed_senders = AsyncMock(
+        return_value=[{"sender_address": "alerts@axis.bank.in", "parser_key": "axis_bank"}]
+    )
     hid = uuid.uuid4()
     uid = uuid.uuid4()
     job = IngressJob(
@@ -174,6 +180,9 @@ async def test_quarantine_idempotency_and_checkpoint():
 
     # First quarantine returns True (inserted), second returns False (conflict/skipped)
     mock_repo.quarantine_email = AsyncMock(side_effect=[True, False])
+    mock_repo.get_allowed_senders = AsyncMock(
+        return_value=[{"sender_address": "alerts@axis.bank.in", "parser_key": "axis_bank"}]
+    )
     mock_repo.update_checkpoint = AsyncMock()
     mock_repo.mark_job_status = AsyncMock()
 
@@ -193,6 +202,9 @@ async def test_quarantine_idempotency_and_checkpoint():
 async def test_auth_error_needs_reconnect_and_skip():
     """Auth error (invalid_grant / 401) -> needs_reconnect with reason recorded in last_error, and later run skipped."""
     mock_repo = AsyncMock()
+    mock_repo.get_allowed_senders = AsyncMock(
+        return_value=[{"sender_address": "alerts@axis.bank.in", "parser_key": "axis_bank"}]
+    )
     hid = uuid.uuid4()
     uid = uuid.uuid4()
     job = IngressJob(
