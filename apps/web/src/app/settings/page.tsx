@@ -14,6 +14,7 @@ import {
 } from "@/features/ingress/domain/ingress.service";
 import { IngressIntervalMinutes } from "@/features/ingress/domain/ingress.model";
 import { useIngress } from "@/features/ingress/infrastructure/hooks/useIngress";
+import { AllowedSendersCard } from "@/features/ingress/ui/AllowedSendersCard";
 import { validateTransactionInput } from "@/features/transactions/domain/transaction.service";
 import { useTransactions } from "@/features/transactions/infrastructure/hooks/useTransactions";
 
@@ -23,6 +24,10 @@ export default function SettingsPage() {
     status,
     gmailStatus,
     gmailConfigError,
+    allowedSenders,
+    availableParsers,
+    allowedSendersLoading,
+    allowedSendersError,
     loading,
     syncing,
     error,
@@ -32,6 +37,8 @@ export default function SettingsPage() {
     triggerSync,
     connectGmail,
     disconnectGmail,
+    addAllowedSender,
+    deleteAllowedSender,
   } = useIngress();
   const { createTransaction } = useTransactions();
 
@@ -463,7 +470,7 @@ export default function SettingsPage() {
                   Total transactions added so far
                 </div>
                 <div className="card-value" style={{ fontSize: "var(--font-display-md-size)" }}>
-                  {status?.totalProcessed ?? 0}
+                  {status?.totalTransactionsAdded ?? 0}
                 </div>
               </div>
 
@@ -508,6 +515,15 @@ export default function SettingsPage() {
             </div>
           </div>
         </div>
+
+        <AllowedSendersCard
+          items={allowedSenders}
+          parsers={availableParsers}
+          loading={allowedSendersLoading}
+          error={allowedSendersError}
+          onAdd={(senderAddress, parserKey) => addAllowedSender({ senderAddress, parserKey })}
+          onDelete={deleteAllowedSender}
+        />
 
         {/* Quick Direct Ingestion */}
         <div className="card" style={{ marginBottom: "var(--space-lg)" }} aria-labelledby="add-tx-heading">

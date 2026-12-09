@@ -114,6 +114,9 @@ async def test_native_ingress_repository_queries():
 @pytest.mark.asyncio
 async def test_ingress_sync_service_lifecycle():
     mock_repo = AsyncMock()
+    mock_repo.get_allowed_senders = AsyncMock(
+        return_value=[{"sender_address": "alerts@axis.bank.in", "parser_key": "axis_bank"}]
+    )
     mock_repo.get_checkpoint = AsyncMock(return_value=None)
     mock_repo.save_transaction = AsyncMock(return_value=True)
     mock_repo.quarantine_email = AsyncMock()

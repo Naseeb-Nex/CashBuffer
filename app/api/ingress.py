@@ -1,8 +1,12 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, status
 
 from app.api.auth import get_current_user
 from app.api.gmail_oauth import router as gmail_router
 from app.domain.ingress_schemas import (
+    AllowedSenderItem,
+    AllowedSendersListResponse,
+    CreateAllowedSenderRequest,
+    DeleteAllowedSenderResponse,
     IngressConfigResponse,
     IngressRunsListResponse,
     IngressStatusResponse,
@@ -93,3 +97,42 @@ async def get_ingress_status(
     service: IngressControlService = Depends(get_ingress_service),
 ):
     return await service.get_status(idp_user_id=user_id, provider=provider)
+
+
+@router.get(
+    "/allowed-senders",
+    response_model=AllowedSendersListResponse,
+    summary="List allowed Gmail senders and available parsers",
+)
+async def list_allowed_senders(
+    user_id: str = Depends(get_current_user),
+    service: IngressControlService = Depends(get_ingress_service),
+):
+    return await service.list_allowed_senders(idp_user_id=user_id)
+
+
+@router.post(
+    "/allowed-senders",
+    response_model=AllowedSenderItem,
+    status_code=status.HTTP_201_CREATED,
+    summary="Add an allowed Gmail sender with an attached parser",
+)
+async def add_allowed_sender(
+    payload: CreateAllowedSenderRequest,
+    user_id: str = Depends(get_current_user),
+    service: IngressControlService = Depends(get_ingress_service),
+):
+    return await service.add_allowed_sender(idp_user_id=user_id, request=payload)
+
+
+@router.delete(
+    "/allowed-senders/{sender_id}",
+    response_model=DeleteAllowedSenderResponse,
+    summary="Remove an allowed Gmail sender",
+)
+async def delete_allowed_sender(
+    sender_id: str,
+    user_id: str = Depends(get_current_user),
+    service: IngressControlService = Depends(get_ingress_service),
+):
+    return await service.delete_allowed_sender(idp_user_id=user_id, sender_id=sender_id)

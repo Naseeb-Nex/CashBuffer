@@ -1,4 +1,7 @@
 import type {
+  AddAllowedSenderInput,
+  AllowedSender,
+  AllowedSendersResult,
   GmailAuthorizeResult,
   GmailConnectionStatusType,
   GmailDisconnectResult,
@@ -7,6 +10,7 @@ import type {
   IngressIntervalMinutes,
   IngressStatus,
   IngressTriggerResult,
+  ParserOption,
   UpdateIngressConfigInput,
 } from "../../domain/ingress.model";
 
@@ -34,6 +38,7 @@ export interface BackendIngressStatusDto {
   next_run_at: string | null;
   last_error: string | null;
   total_processed: number;
+  total_transactions_added?: number;
   last_history_id: string | null;
   last_email_internal_date: number | null;
   checkpoint_updated_at: string | null;
@@ -91,6 +96,7 @@ export function toDomainIngressStatus(dto: BackendIngressStatusDto): IngressStat
     nextRunAt: dto.next_run_at,
     lastError: dto.last_error,
     totalProcessed: dto.total_processed,
+    totalTransactionsAdded: dto.total_transactions_added ?? 0,
     lastHistoryId: dto.last_history_id,
     lastEmailInternalDate: dto.last_email_internal_date,
     checkpointUpdatedAt: dto.checkpoint_updated_at,
@@ -149,4 +155,55 @@ export function toBackendUpdateIngressPayload(input: UpdateIngressConfigInput): 
     payload.is_enabled = input.isEnabled;
   }
   return payload;
+}
+
+export interface BackendParserOptionDto {
+  key: string;
+  label: string;
+}
+
+export interface BackendAllowedSenderDto {
+  id: string;
+  household_id: string;
+  sender_address: string;
+  parser_key: string;
+  parser_label: string;
+  created_at: string;
+}
+
+export interface BackendAllowedSendersListDto {
+  items: BackendAllowedSenderDto[];
+  parsers: BackendParserOptionDto[];
+}
+
+export function toDomainParserOption(dto: BackendParserOptionDto): ParserOption {
+  return {
+    key: dto.key,
+    label: dto.label,
+  };
+}
+
+export function toDomainAllowedSender(dto: BackendAllowedSenderDto): AllowedSender {
+  return {
+    id: dto.id,
+    householdId: dto.household_id,
+    senderAddress: dto.sender_address,
+    parserKey: dto.parser_key,
+    parserLabel: dto.parser_label,
+    createdAt: dto.created_at,
+  };
+}
+
+export function toDomainAllowedSendersResult(dto: BackendAllowedSendersListDto): AllowedSendersResult {
+  return {
+    items: (dto.items ?? []).map(toDomainAllowedSender),
+    parsers: (dto.parsers ?? []).map(toDomainParserOption),
+  };
+}
+
+export function toBackendAddAllowedSenderPayload(input: AddAllowedSenderInput): Record<string, string> {
+  return {
+    sender_address: input.senderAddress.trim().toLowerCase(),
+    parser_key: input.parserKey.trim(),
+  };
 }

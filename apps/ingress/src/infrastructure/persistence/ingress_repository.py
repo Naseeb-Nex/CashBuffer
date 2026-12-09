@@ -8,7 +8,11 @@ from typing import Any
 import uuid
 
 from psycopg.rows import dict_row
+from psycopg_pool import AsyncConnectionPool
 
+from app.domain.vendor_key import normalize_vendor
+from app.infrastructure.persistence.categorization_repository import CategorizationRepository
+from app.services.categorization_engine import Decision, decide, record_auto_assignment
 from apps.ingress.src.domain.interfaces import IngressRepository
 from apps.ingress.src.domain.models import (
     IngressJob,
@@ -22,8 +26,9 @@ logger = logging.getLogger(__name__)
 class NativeIngressRepository(IngressRepository):
     """psycopg 3 parameterized repository with zero ORM overhead."""
 
-    def __init__(self, pool: Any):
+    def __init__(self, pool: Any, categorization_repo: CategorizationRepository | None = None):
         self.pool = pool
+        self.categorization_repo = categorization_repo
 
     async def fetch_due_jobs(self) -> list[IngressJob]:
         query = """
@@ -62,15 +67,45 @@ class NativeIngressRepository(IngressRepository):
         alert: ParsedAlert,
     ) -> bool:
         dedupe_hash = alert.compute_dedupe_hash(household_id)
+        cat_repo = self.categorization_repo
+        if cat_repo is None and isinstance(self.pool, AsyncConnectionPool):
+            cat_repo = CategorizationRepository(self.pool)
+
+        if cat_repo is not None:
+            decision = await decide(cat_repo, household_id, alert.vendor_raw, alert.is_inflow)
+        else:
+            vk = normalize_vendor(alert.vendor_raw)
+            decision = Decision(
+                vk.key,
+                review_reason="no_vendor" if vk.key is None else "new_vendor",
+            )
+
+        if decision.category_id is not None:
+            tx_status = "categorized"
+            category_id = decision.category_id
+            category_source = "rule"
+            rule_id = decision.rule_id
+            review_reason = None
+        else:
+            tx_status = "needs_review"
+            category_id = None
+            category_source = None
+            rule_id = None
+            review_reason = decision.review_reason
+
         insert_sql = """
             INSERT INTO transactions (
                 user_id, household_id, amount, currency, is_inflow,
-                record_date, vendor_raw, tx_hash, dedupe_hash, status,
+                record_date, vendor_raw, vendor_key, category_id,
+                category_source, rule_id, review_reason,
+                tx_hash, dedupe_hash, status,
                 raw_source, raw_email_id, email_url, created_at
             )
             VALUES (
                 %s, %s, %s, %s, %s,
-                %s, %s, %s, %s, %s,
+                %s, %s, %s, %s,
+                %s, %s, %s,
+                %s, %s, %s,
                 %s, %s, %s, CURRENT_TIMESTAMP
             )
             ON CONFLICT (dedupe_hash) DO NOTHING
@@ -89,15 +124,35 @@ class NativeIngressRepository(IngressRepository):
                             alert.is_inflow,
                             alert.record_date,
                             alert.vendor_raw,
+                            decision.vendor_key,
+                            category_id,
+                            category_source,
+                            rule_id,
+                            review_reason,
                             dedupe_hash,  # tx_hash
                             dedupe_hash,  # dedupe_hash
-                            alert.status,
+                            tx_status,
                             alert.raw_source,
                             alert.raw_email_id,
                             alert.email_url,
                         ),
                     )
                     row = await cur.fetchone()
+                    if row is not None and decision.category_id is not None and cat_repo is not None:
+                        try:
+                            await record_auto_assignment(
+                                cat_repo,
+                                household_id,
+                                user_id,
+                                int(row["id"]),
+                                decision,
+                                prev_status=alert.status,
+                            )
+                        except Exception:
+                            logger.exception(
+                                "Failed to record auto categorization audit for tx_id=%s",
+                                row["id"],
+                            )
                     return row is not None
         except Exception as e:
             err_str = str(e).lower()
@@ -362,4 +417,23 @@ class NativeIngressRepository(IngressRepository):
         async with self.pool.connection() as conn:
             async with conn.cursor() as cur:
                 await cur.execute(query, (status, error, household_id, provider))
+
+    async def get_allowed_senders(self, household_id: uuid.UUID) -> list[dict[str, str]]:
+        query = """
+            SELECT LOWER(sender_address) AS sender_address, parser_key
+            FROM ingress_allowed_senders
+            WHERE household_id = %s
+            ORDER BY created_at ASC, sender_address ASC;
+        """
+        async with self.pool.connection() as conn:
+            async with conn.cursor(row_factory=dict_row) as cur:
+                await cur.execute(query, (household_id,))
+                rows = await cur.fetchall()
+                return [
+                    {
+                        "sender_address": str(r["sender_address"]).strip().lower(),
+                        "parser_key": str(r["parser_key"]).strip(),
+                    }
+                    for r in rows
+                ]
 
