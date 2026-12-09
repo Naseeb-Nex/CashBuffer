@@ -30,7 +30,7 @@ async def decide(repo: CategorizationRepository, household_id: str, vendor_raw: 
     if vk.is_person:
         return Decision(vk.key, review_reason="new_vendor")
     rule = await repo.get_rule(household_id, vk.key, is_inflow)
-    if rule and rule["default_category_id"] is not None:
+    if rule and rule.get("default_category_id") is not None:
         return Decision(vk.key, rule["default_category_id"], rule["id"])
     if is_inflow and await repo.get_rule(household_id, vk.key, False):
         return Decision(vk.key, review_reason="first_credit")
