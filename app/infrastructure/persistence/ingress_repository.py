@@ -308,8 +308,18 @@ class PsycopgIngressRepository:
                     (household_id,),
                 )
                 sync_row = await cur.fetchone()
+                await cur.execute(
+                    """
+                    SELECT COALESCE(SUM(transactions_added), 0) AS total_transactions_added
+                    FROM ingress_runs
+                    WHERE household_id = %s;
+                    """,
+                    (household_id,),
+                )
+                tx_sum_row = await cur.fetchone()
 
         total_processed = sync_row["total_processed"] if sync_row else 0
+        total_transactions_added = int(tx_sum_row["total_transactions_added"]) if tx_sum_row else 0
         last_history_id = sync_row["last_history_id"] if sync_row else None
         last_email_internal_date = sync_row["last_email_internal_date"] if sync_row else None
         checkpoint_updated_at = sync_row["updated_at"] if sync_row else None
@@ -325,6 +335,7 @@ class PsycopgIngressRepository:
             "next_run_at": config["next_run_at"],
             "last_error": config["last_error"],
             "total_processed": total_processed,
+            "total_transactions_added": total_transactions_added,
             "last_history_id": last_history_id,
             "last_email_internal_date": last_email_internal_date,
             "checkpoint_updated_at": checkpoint_updated_at,
@@ -648,6 +659,11 @@ class InMemoryIngressRepository:
     ) -> dict[str, Any]:
         cfg = await self.get_or_create_config(household_id, user_id, provider)
         sync = self.sync_states.get(household_id, {})
+        total_transactions_added = sum(
+            int(r.get("transactions_added", 0))
+            for r in self.runs
+            if r["household_id"] == household_id
+        )
         last_run = await self.get_last_run(household_id)
         return {
             "household_id": household_id,
@@ -659,6 +675,7 @@ class InMemoryIngressRepository:
             "next_run_at": cfg["next_run_at"],
             "last_error": cfg["last_error"],
             "total_processed": sync.get("total_processed", 0),
+            "total_transactions_added": total_transactions_added,
             "last_history_id": sync.get("last_history_id"),
             "last_email_internal_date": sync.get("last_email_internal_date"),
             "checkpoint_updated_at": sync.get("updated_at"),

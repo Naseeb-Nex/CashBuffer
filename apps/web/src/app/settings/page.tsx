@@ -470,7 +470,7 @@ export default function SettingsPage() {
                   Total transactions added so far
                 </div>
                 <div className="card-value" style={{ fontSize: "var(--font-display-md-size)" }}>
-                  {status?.totalProcessed ?? 0}
+                  {status?.totalTransactionsAdded ?? 0}
                 </div>
               </div>
 

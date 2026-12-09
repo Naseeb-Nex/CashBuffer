@@ -76,6 +76,7 @@ class IngressStatusResponse(BaseModel):
     next_run_at: datetime | None = None
     last_error: str | None = None
     total_processed: int = 0
+    total_transactions_added: int = 0
     last_history_id: str | None = None
     last_email_internal_date: int | None = None
     checkpoint_updated_at: datetime | None = None

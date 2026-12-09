@@ -24,6 +24,7 @@ export interface IngressStatus {
   nextRunAt: string | null;
   lastError: string | null;
   totalProcessed: number;
+  totalTransactionsAdded: number;
   lastHistoryId: string | null;
   lastEmailInternalDate: number | null;
   checkpointUpdatedAt: string | null;

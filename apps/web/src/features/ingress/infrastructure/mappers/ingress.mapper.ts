@@ -38,6 +38,7 @@ export interface BackendIngressStatusDto {
   next_run_at: string | null;
   last_error: string | null;
   total_processed: number;
+  total_transactions_added?: number;
   last_history_id: string | null;
   last_email_internal_date: number | null;
   checkpoint_updated_at: string | null;
@@ -95,6 +96,7 @@ export function toDomainIngressStatus(dto: BackendIngressStatusDto): IngressStat
     nextRunAt: dto.next_run_at,
     lastError: dto.last_error,
     totalProcessed: dto.total_processed,
+    totalTransactionsAdded: dto.total_transactions_added ?? 0,
     lastHistoryId: dto.last_history_id,
     lastEmailInternalDate: dto.last_email_internal_date,
     checkpointUpdatedAt: dto.checkpoint_updated_at,
