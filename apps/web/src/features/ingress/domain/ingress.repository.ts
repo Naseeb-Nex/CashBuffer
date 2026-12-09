@@ -1,4 +1,10 @@
 import {
+  AddAllowedSenderInput,
+  AllowedSender,
+  AllowedSendersResult,
+  GmailAuthorizeResult,
+  GmailDisconnectResult,
+  GmailStatus,
   IngressConfig,
   IngressStatus,
   IngressTriggerResult,
@@ -13,5 +19,8 @@ export interface IngressRepository {
   getGmailStatus(token?: string): Promise<GmailStatus>;
   authorizeGmail(token?: string): Promise<GmailAuthorizeResult>;
   disconnectGmail(token?: string): Promise<GmailDisconnectResult>;
+  getAllowedSenders(token?: string): Promise<AllowedSendersResult>;
+  addAllowedSender(input: AddAllowedSenderInput, token?: string): Promise<AllowedSender>;
+  deleteAllowedSender(id: string, token?: string): Promise<void>;
 }
 

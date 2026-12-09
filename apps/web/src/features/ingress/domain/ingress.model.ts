@@ -62,3 +62,27 @@ export interface GmailDisconnectResult {
   message: string;
 }
 
+export interface ParserOption {
+  key: string;
+  label: string;
+}
+
+export interface AllowedSender {
+  id: string;
+  householdId: string;
+  senderAddress: string;
+  parserKey: string;
+  parserLabel: string;
+  createdAt: string;
+}
+
+export interface AllowedSendersResult {
+  items: AllowedSender[];
+  parsers: ParserOption[];
+}
+
+export interface AddAllowedSenderInput {
+  senderAddress: string;
+  parserKey: string;
+}
+

@@ -1,5 +1,8 @@
 import { HttpClient, defaultHttpClient } from "@/shared/infrastructure/http-client";
 import {
+  AddAllowedSenderInput,
+  AllowedSender,
+  AllowedSendersResult,
   GmailAuthorizeResult,
   GmailDisconnectResult,
   GmailStatus,
@@ -10,13 +13,18 @@ import {
 } from "../../domain/ingress.model";
 import { IngressRepository } from "../../domain/ingress.repository";
 import {
+  BackendAllowedSenderDto,
+  BackendAllowedSendersListDto,
   BackendGmailAuthorizeDto,
   BackendGmailDisconnectDto,
   BackendGmailStatusDto,
   BackendIngressConfigDto,
   BackendIngressStatusDto,
   BackendIngressTriggerDto,
+  toBackendAddAllowedSenderPayload,
   toBackendUpdateIngressPayload,
+  toDomainAllowedSender,
+  toDomainAllowedSendersResult,
   toDomainGmailAuthorizeResult,
   toDomainGmailDisconnectResult,
   toDomainGmailStatus,
@@ -79,6 +87,27 @@ export class ApiIngressRepository implements IngressRepository {
       token,
     });
     return toDomainGmailDisconnectResult(data);
+  }
+
+  async getAllowedSenders(token?: string): Promise<AllowedSendersResult> {
+    const data = await this.http.get<BackendAllowedSendersListDto>("/ingress/allowed-senders", {
+      token,
+    });
+    return toDomainAllowedSendersResult(data);
+  }
+
+  async addAllowedSender(input: AddAllowedSenderInput, token?: string): Promise<AllowedSender> {
+    const payload = toBackendAddAllowedSenderPayload(input);
+    const data = await this.http.post<BackendAllowedSenderDto>("/ingress/allowed-senders", payload, {
+      token,
+    });
+    return toDomainAllowedSender(data);
+  }
+
+  async deleteAllowedSender(id: string, token?: string): Promise<void> {
+    await this.http.delete(`/ingress/allowed-senders/${encodeURIComponent(id)}`, {
+      token,
+    });
   }
 }
 
