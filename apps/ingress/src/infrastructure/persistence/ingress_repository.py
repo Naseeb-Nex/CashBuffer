@@ -363,3 +363,22 @@ class NativeIngressRepository(IngressRepository):
             async with conn.cursor() as cur:
                 await cur.execute(query, (status, error, household_id, provider))
 
+    async def get_allowed_senders(self, household_id: uuid.UUID) -> list[dict[str, str]]:
+        query = """
+            SELECT LOWER(sender_address) AS sender_address, parser_key
+            FROM ingress_allowed_senders
+            WHERE household_id = %s
+            ORDER BY created_at ASC, sender_address ASC;
+        """
+        async with self.pool.connection() as conn:
+            async with conn.cursor(row_factory=dict_row) as cur:
+                await cur.execute(query, (household_id,))
+                rows = await cur.fetchall()
+                return [
+                    {
+                        "sender_address": str(r["sender_address"]).strip().lower(),
+                        "parser_key": str(r["parser_key"]).strip(),
+                    }
+                    for r in rows
+                ]
+

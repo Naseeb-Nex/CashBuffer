@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import email.utils
 import logging
+import re
 from datetime import datetime, timezone
 from typing import Any
 
@@ -11,13 +13,46 @@ from googleapiclient.errors import HttpError
 
 from apps.ingress.src.domain.interfaces import AlertParser, EmailClient, IngressRepository
 from apps.ingress.src.domain.models import IngressJob
-from apps.ingress.src.infrastructure.gmail.parsers.registry import get_parser_for_sender, verify_sender_authentication
+from apps.ingress.src.infrastructure.gmail.parsers.registry import (
+    get_parser_by_key,
+    verify_sender_authentication,
+)
 from apps.ingress.src.infrastructure.gmail.client import (
     GmailClient,
     OAuthDecryptionError,
 )
 
 logger = logging.getLogger(__name__)
+
+_SAFE_GMAIL_SENDER_RE = re.compile(
+    r"^[a-z0-9][a-z0-9._%+-]{0,63}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$"
+)
+
+
+def build_allowed_senders_query(sender_addresses: list[str]) -> str | None:
+    """Build a safe Gmail search query restricted to validated sender addresses."""
+    terms: list[str] = []
+    seen: set[str] = set()
+    for raw_addr in sender_addresses:
+        addr = raw_addr.strip().lower()
+        if not addr or len(addr) > 254 or not _SAFE_GMAIL_SENDER_RE.match(addr):
+            logger.warning("Skipping invalid sender address in allowlist query: %r", raw_addr)
+            continue
+        if addr not in seen:
+            seen.add(addr)
+            terms.append(f"from:{addr}")
+    if not terms:
+        return None
+    return f"label:INBOX ({' OR '.join(terms)})"
+
+
+def _extract_sender_address(sender: str | None) -> str:
+    if not sender:
+        return ""
+    _, addr = email.utils.parseaddr(sender)
+    if not addr or "@" not in addr:
+        addr = sender
+    return addr.strip().lower()
 
 
 def is_auth_error(exc: Exception) -> bool:
@@ -90,6 +125,28 @@ class IngressSyncService:
                 )
                 return {"success": False, "skipped": True, "reason": "no_credentials"}
 
+            allowed_senders = await self.repository.get_allowed_senders(job.household_id)
+            sender_parser_map: dict[str, str] = {}
+            for entry in allowed_senders:
+                addr = str(entry.get("sender_address", "")).strip().lower()
+                parser_key = str(entry.get("parser_key", "")).strip()
+                if addr and parser_key:
+                    sender_parser_map[addr] = parser_key
+
+            gmail_query = build_allowed_senders_query(list(sender_parser_map.keys()))
+            if not gmail_query:
+                logger.info(
+                    "No allowed senders configured for household=%s. Skipping fetch.",
+                    job.household_id,
+                )
+                await self.repository.mark_job_status(
+                    job_id=job.id,
+                    status="idle",
+                    interval_minutes=job.interval_minutes,
+                    error=None,
+                )
+                return {"success": False, "skipped": True, "reason": "no allowed senders"}
+
             checkpoint = await self.repository.get_checkpoint(job.household_id)
             after_date = None
             if checkpoint and checkpoint.last_email_internal_date:
@@ -100,7 +157,7 @@ class IngressSyncService:
                 after_date = int((time.time() - window_days * 86400) * 1000)
 
             messages = await client.fetch_alert_messages(
-                query="label:INBOX",
+                query=gmail_query,
                 after_internal_date=after_date,
             )
             messages_count = len(messages)
@@ -117,7 +174,9 @@ class IngressSyncService:
                 if not verify_sender_authentication(sender, msg.get("auth_results")):
                     reason = "Sender not authenticated"
                 else:
-                    parser = get_parser_for_sender(sender)
+                    sender_addr = _extract_sender_address(sender)
+                    parser_key = sender_parser_map.get(sender_addr)
+                    parser = get_parser_by_key(parser_key)
                     if parser is None:
                         reason = "No parser for sender"
                     else:

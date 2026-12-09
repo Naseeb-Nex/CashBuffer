@@ -157,3 +157,11 @@ class IngressRepository(ABC):
         """Update ingress config status and last_error for a household and provider."""
         pass
 
+    @abstractmethod
+    async def get_allowed_senders(
+        self,
+        household_id: uuid.UUID,
+    ) -> list[dict[str, str]]:
+        """Fetch allowed sender addresses and attached parser keys for a household."""
+        pass
+
