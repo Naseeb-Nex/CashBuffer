@@ -32,6 +32,8 @@ export const config = {
     "/ingress/:path*",
     "/settings",
     "/settings/:path*",
+    "/categories",
+    "/categories/:path*",
     "/chat",
     "/chat/:path*",
   ],
