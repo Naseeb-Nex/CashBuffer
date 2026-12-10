@@ -12,6 +12,18 @@ export function formatCurrency(amount: number, currency: string = "INR"): string
   }
 }
 
+export function formatSignedCurrency(
+  amount: number,
+  isInflow: boolean,
+  currency: string = "INR"
+): string {
+  if (amount === 0 || Object.is(amount, -0)) {
+    return formatCurrency(0, currency);
+  }
+  const absFormatted = formatCurrency(Math.abs(amount), currency);
+  return `${isInflow ? "+" : "-"}${absFormatted}`;
+}
+
 export function formatDate(dateStr: string): string {
   if (!dateStr) return "N/A";
   try {

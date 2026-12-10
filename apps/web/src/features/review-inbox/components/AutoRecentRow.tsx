@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatCurrency, formatDate } from "@/features/transactions/domain/transaction.service";
+import { formatDate, formatSignedCurrency } from "@/features/transactions/domain/transaction.service";
 import { formatCategoryLabel } from "../domain/mappers";
 import type { AutoRecentItem, Category } from "../domain/types";
 import { CategoryPicker } from "./CategoryPicker";
@@ -27,10 +27,11 @@ export function AutoRecentRow({
     setSelectedCatId(item.categoryId ?? "");
   }, [item.categoryId]);
 
-  const amountText = `${item.isInflow ? "+" : "-"}${formatCurrency(
+  const amountText = formatSignedCurrency(
     item.amount,
+    item.isInflow,
     item.currency
-  )}`;
+  );
 
   return (
     <article className="ri-row" aria-label={`Auto-categorized ${item.vendorRaw}`}>

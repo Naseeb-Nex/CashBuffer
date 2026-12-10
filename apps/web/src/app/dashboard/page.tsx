@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import {
-  formatCurrency,
   formatDate,
+  formatSignedCurrency,
 } from "@/features/transactions/domain/transaction.service";
 import { TRANSACTION_STATUS_OPTIONS } from "@/features/transactions/domain/referentials/transaction.referentials";
 import { useTransactions } from "@/features/transactions/infrastructure/hooks/useTransactions";
@@ -144,8 +144,7 @@ export default function DashboardPage() {
                       </span>
                     </td>
                     <td style={{ textAlign: "right", fontWeight: 500 }}>
-                      {tx.isInflow ? "+" : "-"}
-                      {formatCurrency(tx.amount, tx.currency)}
+                      {formatSignedCurrency(tx.amount, tx.isInflow, tx.currency)}
                     </td>
                   </tr>
                 );
