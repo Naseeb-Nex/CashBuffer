@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { formatCurrency, formatDate } from "@/features/transactions/domain/transaction.service";
+import { formatCategoryLabel } from "../domain/mappers";
 import type { AutoRecentItem, Category } from "../domain/types";
 import { CategoryPicker } from "./CategoryPicker";
 
@@ -38,7 +39,7 @@ export function AutoRecentRow({
           <div className="ri-meta">
             <span>{formatDate(item.recordDate)}</span>
             <span aria-hidden="true">·</span>
-            <span>{item.categoryName}</span>
+            <span>{formatCategoryLabel(item.categoryId, categories, item.categoryName)}</span>
             <span className="ri-badge-auto">auto</span>
           </div>
           <div className="ri-vendor">{item.vendorRaw}</div>

@@ -38,29 +38,46 @@ class ReviewRepository(CategorizationRepository):
             (household_id, category_id))
         return rows[0] if rows else None
 
-    async def name_exists(self, household_id: UUID, name: str, exclude_id: int | None = None) -> bool:
-        row = await self._fetch("SELECT 1 AS x FROM categories WHERE household_id = %s AND lower(name) = lower(%s) "
-                                "AND id IS DISTINCT FROM %s LIMIT 1;", (household_id, name, exclude_id), one=True)
+    async def name_exists(self, household_id: UUID, name: str, parent_id: int | None = None,
+                          exclude_id: int | None = None) -> bool:
+        row = await self._fetch(
+            "SELECT 1 AS x FROM categories WHERE household_id = %s AND parent_id IS NOT DISTINCT FROM %s "
+            "AND lower(name) = lower(%s) AND id IS DISTINCT FROM %s LIMIT 1;",
+            (household_id, parent_id, name, exclude_id), one=True)
+        return row is not None
+
+    async def has_children(self, household_id: UUID, category_id: int) -> bool:
+        row = await self._fetch(
+            "SELECT 1 AS x FROM categories WHERE household_id = %s AND parent_id = %s LIMIT 1;",
+            (household_id, category_id), one=True)
         return row is not None
 
     async def create_category(self, household_id: UUID, user_id: UUID, name: str, kind: str = "spend",
                               parent_id: int | None = None) -> dict:
         row = await self._fetch(
             "INSERT INTO categories (user_id, household_id, name, kind, parent_id, sort_order) VALUES "
-            "(%s,%s,%s,%s,%s,(SELECT coalesce(max(sort_order), 0) + 1 FROM categories WHERE household_id = %s)) "
-            "RETURNING id;", (user_id, household_id, name, kind, parent_id, household_id), one=True)
+            "(%s,%s,%s,%s,%s,(SELECT coalesce(max(sort_order), 0) + 1 FROM categories "
+            "WHERE household_id = %s AND parent_id IS NOT DISTINCT FROM %s)) "
+            "RETURNING id;", (user_id, household_id, name, kind, parent_id, household_id, parent_id), one=True)
         return await self.get_category(household_id, row["id"])
 
     async def update_category(self, household_id: UUID, category_id: int, name=_UNSET, kind=_UNSET,
-                              is_archived=_UNSET) -> dict | None:
+                              is_archived=_UNSET, parent_id=_UNSET) -> dict | None:
         sets, params = [], []
-        for col, val in (("name", name), ("kind", kind), ("is_archived", is_archived)):
+        for col, val in (("name", name), ("kind", kind), ("is_archived", is_archived), ("parent_id", parent_id)):
             if val is not _UNSET:
                 sets.append(f"{col} = %s")
                 params.append(val)
         if sets:
-            await self._fetch(f"UPDATE categories SET {', '.join(sets)} WHERE household_id = %s AND id = %s "
-                              f"RETURNING id;", (*params, household_id, category_id), one=True)
+            async with self.pool.connection() as conn:
+                async with conn.transaction():
+                    await conn.execute(
+                        f"UPDATE categories SET {', '.join(sets)} WHERE household_id = %s AND id = %s;",
+                        (*params, household_id, category_id))
+                    if is_archived is True:
+                        await conn.execute(
+                            "UPDATE categories SET is_archived = TRUE WHERE household_id = %s AND parent_id = %s;",
+                            (household_id, category_id))
         return await self.get_category(household_id, category_id)
 
     async def delete_category(self, household_id: UUID, category_id: int, reassign_to: int | None) -> int | None:
@@ -71,6 +88,11 @@ class ReviewRepository(CategorizationRepository):
                                          (household_id, category_id))
                 if not await cur.fetchone():
                     return None
+                cur = await conn.execute("SELECT count(*) FROM categories WHERE household_id = %s AND parent_id = %s;",
+                                         (household_id, category_id))
+                (n_children,) = await cur.fetchone()
+                if n_children:
+                    raise ValueError("Category has subcategories; delete or reassign them first")
                 cur = await conn.execute("SELECT (SELECT count(*) FROM transactions WHERE household_id = %s AND "
                                          "category_id = %s), (SELECT count(*) FROM vendor_rules WHERE household_id = %s "
                                          "AND default_category_id = %s);", (household_id, category_id, household_id, category_id))

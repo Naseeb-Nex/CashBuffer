@@ -22,48 +22,110 @@ export function CategoryPicker({
 }: CategoryPickerProps) {
   const generatedId = useId();
   const selectId = id ?? generatedId;
+  const subSelectId = `${selectId}-sub`;
 
   const active = categories.filter((c) => !c.isArchived);
-  const spend = active.filter((c) => c.kind === "spend");
-  const other = active.filter((c) => c.kind !== "spend");
+  const parents = active.filter((c) => c.parentId === null);
+  const spend = parents.filter((c) => c.kind === "spend");
+  const other = parents.filter((c) => c.kind !== "spend");
+
+  const numericValue =
+    value !== "" && value !== null && value !== undefined ? Number(value) : null;
+  const selectedCat =
+    numericValue !== null ? active.find((c) => c.id === numericValue) ?? null : null;
+
+  const selectedParentId: number | "" = selectedCat
+    ? selectedCat.parentId !== null
+      ? selectedCat.parentId
+      : selectedCat.id
+    : "";
+  const selectedSubId: number | "" =
+    selectedCat && selectedCat.parentId !== null ? selectedCat.id : "";
+
+  const selectedParent =
+    selectedParentId !== ""
+      ? parents.find((p) => p.id === selectedParentId) ?? null
+      : null;
+  const subcategories =
+    selectedParentId !== ""
+      ? active.filter((c) => c.parentId === selectedParentId)
+      : [];
 
   return (
-    <div className="ri-field">
-      <label htmlFor={selectId} className="ri-field-label">
-        {label}
-      </label>
-      <select
-        id={selectId}
-        className="ri-select"
-        value={value ?? ""}
-        disabled={disabled}
-        onChange={(e) => {
-          const next = Number(e.target.value);
-          if (!Number.isNaN(next) && e.target.value !== "") {
-            onChange(next);
-          }
-        }}
-      >
-        <option value="">Select category…</option>
-        {spend.length > 0 && (
-          <optgroup label="Spend">
-            {spend.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
+    <>
+      <div className="ri-field">
+        <label htmlFor={selectId} className="ri-field-label">
+          {label}
+        </label>
+        <select
+          id={selectId}
+          className="ri-select"
+          value={selectedParentId}
+          disabled={disabled}
+          onChange={(e) => {
+            const next = Number(e.target.value);
+            if (!Number.isNaN(next) && e.target.value !== "") {
+              onChange(next);
+            }
+          }}
+        >
+          <option value="">Select category…</option>
+          {spend.length > 0 && (
+            <optgroup label="Spend">
+              {spend.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {other.length > 0 && (
+            <optgroup label="Other">
+              {other.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
+        </select>
+      </div>
+
+      {subcategories.length > 0 && (
+        <div className="ri-field">
+          <label htmlFor={subSelectId} className="ri-field-label">
+            Subcategory
+          </label>
+          <select
+            id={subSelectId}
+            className="ri-select"
+            value={selectedSubId}
+            disabled={disabled}
+            onChange={(e) => {
+              const raw = e.target.value;
+              if (raw === "") {
+                if (selectedParentId !== "") {
+                  onChange(Number(selectedParentId));
+                }
+                return;
+              }
+              const next = Number(raw);
+              if (!Number.isNaN(next)) {
+                onChange(next);
+              }
+            }}
+          >
+            <option value="">
+              {selectedParent ? `${selectedParent.name} (general)` : "Optional subcategory…"}
+            </option>
+            {subcategories.map((sub) => (
+              <option key={sub.id} value={sub.id}>
+                {sub.name}
               </option>
             ))}
-          </optgroup>
-        )}
-        {other.length > 0 && (
-          <optgroup label="Other">
-            {other.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </optgroup>
-        )}
-      </select>
-    </div>
+          </select>
+        </div>
+      )}
+    </>
   );
 }

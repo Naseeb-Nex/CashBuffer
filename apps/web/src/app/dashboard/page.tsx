@@ -10,6 +10,7 @@ import { useTransactions } from "@/features/transactions/infrastructure/hooks/us
 import { TransactionStatus } from "@/features/transactions/domain/transaction.model";
 import { useAnalyticsOverview } from "@/features/analytics/infrastructure/hooks/useAnalyticsOverview";
 import { KpiStrip, PeriodSelect, ReviewBanner } from "@/features/analytics/ui/components";
+import { formatCategoryLabel } from "@/features/review-inbox/domain/mappers";
 
 function formatErrorMessage(err: string | Error): string {
   return typeof err === "string" ? err : err.message;
@@ -131,12 +132,12 @@ export default function DashboardPage() {
               </tr>
             ) : (
               transactions.map((tx) => {
-                const category = categories.find((c) => c.id === tx.categoryId);
+                const categoryLabel = formatCategoryLabel(tx.categoryId, categories);
                 return (
                   <tr key={tx.id}>
                     <td>{formatDate(tx.recordDate)}</td>
                     <td style={{ fontWeight: 500 }}>{tx.vendorRaw}</td>
-                    <td>{category ? category.name : <span style={{ color: "var(--text-dark-muted)" }}>Unassigned</span>}</td>
+                    <td>{categoryLabel ?? <span style={{ color: "var(--text-dark-muted)" }}>Unassigned</span>}</td>
                     <td>
                       <span className="badge">
                         {tx.status}
