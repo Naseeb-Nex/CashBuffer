@@ -3,24 +3,11 @@ import re
 
 from app.domain.models import Category, Transaction, TransactionStatus, VendorRule
 from app.infrastructure.persistence.native_repository import NativeRepository
+from app.services.category_seed import DEFAULT_CATEGORIES as SEED_CATEGORIES
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_CATEGORIES = [
-    "Food & Dining",
-    "Groceries",
-    "Housing & Rent",
-    "Utilities & Bills",
-    "Transportation & Travel",
-    "Shopping & Retail",
-    "Entertainment & Leisure",
-    "Healthcare & Fitness",
-    "Salary & Income",
-    "Investments",
-    "Miscellaneous",
-]
-
-async def ensure_user_and_categories(repo: NativeRepository, user_id: str) -> list[Category]:
+async def ensure_user_and_categories(repo: NativeRepository, user_id: str, hid: str | None = None) -> list[Category]:
     """Ensures user exists and has baseline categories available."""
     user = await repo.get_user_by_idp(user_id)
     if not user:
@@ -31,30 +18,35 @@ async def ensure_user_and_categories(repo: NativeRepository, user_id: str) -> li
     internal_user_id = user.id
     # Categories are unique per household, not per user: a household member who
     # owns no categories must not re-create defaults another member already made.
-    hid = await repo.get_primary_household_id(str(internal_user_id))
+    if hid is None:
+        hid = await repo.get_primary_household_id(str(internal_user_id))
     household_names = await repo.get_category_names(hid)
     created = []
-    for cat_name in DEFAULT_CATEGORIES:
+    for cat_name, _kind in SEED_CATEGORIES:
         if cat_name.lower() in household_names:
             continue
         c = await repo.create_category(user_id=internal_user_id, name=cat_name)
         created.append(c)
     if created:
         return created
-    return await repo.get_categories(internal_user_id)
+    # No new categories needed; seed already present.
+    # Return empty list to signal caller: categories exist, no further work.
+    # Caller (ensure_default_categories) will skip get_categories.
+    return []
 
-async def ensure_default_categories(repo: NativeRepository, user_id: str) -> list[Category]:
-    cats = await ensure_user_and_categories(repo, user_id)
+async def ensure_default_categories(repo: NativeRepository, user_id: str, hid: str | None = None) -> list[Category]:
+    cats = await ensure_user_and_categories(repo, user_id, hid)
     if cats:  # categories are owned by the internal user id
-        await ensure_transfer_category(repo, str(cats[0].user_id))
+        await ensure_transfer_category(repo, str(cats[0].user_id), hid)
     return cats
 
 
-async def ensure_transfer_category(repo: NativeRepository, user_id: str) -> None:
+async def ensure_transfer_category(repo: NativeRepository, user_id: str, hid: str | None = None) -> None:
     """Idempotent per household: the approved 19-category seed (includes the transfer-kind "Not spending" target)."""
     from app.services.category_seed import seed_household_categories
 
-    hid = await repo.get_primary_household_id(user_id)
+    if hid is None:
+        hid = await repo.get_primary_household_id(user_id)
     async with repo.pool.connection() as conn:
         await seed_household_categories(conn, hid, user_id)
 

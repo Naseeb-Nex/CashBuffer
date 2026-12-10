@@ -28,7 +28,9 @@ export interface BackendOverviewDto {
     outflow_pct: number | null;
     net_pct: number | null;
   } | null;
-  buffer_all_time_net: number;
+  // API (app/services/analytics.py) nests it: { buffer: { all_time_net } }
+  buffer?: { all_time_net: number };
+  buffer_all_time_net?: number;
   projection: {
     days_elapsed: number;
     days_in_month: number;
@@ -86,7 +88,7 @@ export function toDomainOverview(dto: BackendOverviewDto): AnalyticsOverview {
       outflowPct: dto.delta.outflow_pct,
       netPct: dto.delta.net_pct,
     } : null,
-    bufferAllTimeNet: dto.buffer_all_time_net,
+    bufferAllTimeNet: dto.buffer?.all_time_net ?? dto.buffer_all_time_net ?? 0,
     projection: dto.projection ? {
       daysElapsed: dto.projection.days_elapsed,
       daysInMonth: dto.projection.days_in_month,

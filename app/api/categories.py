@@ -50,7 +50,8 @@ async def _ctx(repo: NativeRepository, user_id: str):
     user = await repo.get_user_by_idp(user_id)
     if not user:
         user = await repo.get_or_create_user(user_id)
-    return ReviewRepository(repo.pool), user, await repo.get_primary_household_id(user.id)
+    hid = await repo.get_primary_household_id(user.id)
+    return ReviewRepository(repo.pool), user, hid
 
 
 @router.get("", response_model=list[CategoryResponse], summary="List household categories")
@@ -60,7 +61,8 @@ async def list_categories(
     user_id: str = Depends(get_current_user),
 ):
     cr, user, hid = await _ctx(repo, user_id)
-    await ensure_default_categories(repo, user_id)
+    # Pass hid to avoid re-fetching household_id in ensure_default_categories
+    await ensure_default_categories(repo, user_id, hid)
     await cr.claim_legacy_categories(hid, user.id)
     return [_out(c) for c in await cr.list_categories_full(hid, include_archived)]
 
