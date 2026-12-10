@@ -1,6 +1,6 @@
 "use client";
 
-import { formatCurrency, formatDate } from "@/features/transactions/domain/transaction.service";
+import { formatDate, formatSignedCurrency } from "@/features/transactions/domain/transaction.service";
 import { safeGmailUrl, senderLabel } from "../domain/mappers";
 import type { Category, InboxItem } from "../domain/types";
 import { CategoryPicker } from "./CategoryPicker";
@@ -40,7 +40,7 @@ export function InboxRow({
   const gmailUrl = safeGmailUrl(item.emailUrl);
   const amountText =
     item.amount !== null
-      ? `${item.isInflow ? "+" : "-"}${formatCurrency(item.amount, item.currency ?? "INR")}`
+      ? formatSignedCurrency(item.amount, item.isInflow, item.currency ?? "INR")
       : "—";
 
   return (
