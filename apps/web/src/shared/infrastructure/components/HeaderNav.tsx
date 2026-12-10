@@ -29,6 +29,7 @@ export function HeaderNav({ authMode = "kinde" }: { authMode?: AuthMode }) {
     { href: "/dashboard", label: "Dashboard" },
     { href: "/quarantine", label: "Quarantine Review" },
     { href: "/settings", label: "Settings" },
+    { href: "/categories", label: "Categories" },
     { href: "/chat", label: "AI Financial Chat" },
   ];
 
