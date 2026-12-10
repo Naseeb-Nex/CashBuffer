@@ -260,6 +260,21 @@ export function safeGmailUrl(url: string | null | undefined): string | null {
   }
 }
 
+export function formatCategoryLabel(
+  categoryId: number | null | undefined,
+  categories: Array<{ id: number; name: string; parentId: number | null }>,
+  fallbackName?: string | null
+): string | null {
+  if (categoryId == null) return fallbackName ?? null;
+  const cat = categories.find((c) => c.id === categoryId);
+  if (!cat) return fallbackName ?? null;
+  if (cat.parentId !== null) {
+    const parent = categories.find((p) => p.id === cat.parentId);
+    if (parent) return `${parent.name} > ${cat.name}`;
+  }
+  return cat.name;
+}
+
 export function undoExpired(createdAtMs: number, nowMs: number): boolean {
   return nowMs - createdAtMs >= UNDO_WINDOW_MS;
 }

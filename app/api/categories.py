@@ -37,6 +37,7 @@ class UpdateCategoryRequest(BaseModel):
     name: str | None = None
     kind: Kind | None = None
     is_archived: bool | None = None
+    parent_id: int | None = None
 
 
 def _out(c: dict) -> CategoryResponse:
@@ -64,6 +65,17 @@ async def list_categories(
     return [_out(c) for c in await cr.list_categories_full(hid, include_archived)]
 
 
+async def _validate_parent(cr: ReviewRepository, hid, parent_id: int, child_kind: str) -> dict:
+    parent = await cr.get_category(hid, parent_id)
+    if parent is None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Parent category not found")
+    if parent["parent_id"] is not None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Two category levels max")
+    if parent["kind"] != child_kind:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Subcategory must match parent kind")
+    return parent
+
+
 @router.post("", response_model=CategoryResponse, summary="Create a new category")
 async def create_category(
     payload: CreateCategoryRequest,
@@ -74,9 +86,9 @@ async def create_category(
     name = payload.name.strip()
     if not name:
         raise HTTPException(status_code=422, detail="Name is required")
-    if payload.parent_id is not None and await cr.get_category(hid, payload.parent_id) is None:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Parent category not found")
-    if await cr.name_exists(hid, name):
+    if payload.parent_id is not None:
+        await _validate_parent(cr, hid, payload.parent_id, payload.kind)
+    if await cr.name_exists(hid, name, parent_id=payload.parent_id):
         raise HTTPException(status_code=409, detail="Category name already exists")
     return _out(await cr.create_category(hid, user.id, name, payload.kind, payload.parent_id))
 
@@ -89,19 +101,43 @@ async def update_category(
     user_id: str = Depends(get_current_user),
 ):
     cr, user, hid = await _ctx(repo, user_id)
-    if await cr.get_category(hid, category_id) is None:
+    cat = await cr.get_category(hid, category_id)
+    if cat is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category not found")
+
+    parent_set = "parent_id" in payload.model_fields_set
+    target_parent_id = payload.parent_id if parent_set else cat["parent_id"]
+    target_kind = payload.kind if payload.kind is not None else cat["kind"]
+
+    if parent_set and payload.parent_id is not None:
+        if payload.parent_id == category_id:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Category cannot be its own parent")
+        if await cr.has_children(hid, category_id):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Category with subcategories cannot have a parent")
+        await _validate_parent(cr, hid, payload.parent_id, target_kind)
+    elif payload.kind is not None and payload.kind != cat["kind"]:
+        if await cr.has_children(hid, category_id):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot change kind of a parent with subcategories")
+        if target_parent_id is not None:
+            await _validate_parent(cr, hid, target_parent_id, target_kind)
+
+    if payload.is_archived is False and target_parent_id is not None:
+        parent = await cr.get_category(hid, target_parent_id)
+        if parent and parent["is_archived"]:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Cannot unarchive subcategory while parent is archived")
+
     name = payload.name.strip() if payload.name is not None else None
     if name is not None:
         if not name:
             raise HTTPException(status_code=422, detail="Name is required")
-        if await cr.name_exists(hid, name, exclude_id=category_id):
+        if await cr.name_exists(hid, name, parent_id=target_parent_id, exclude_id=category_id):
             raise HTTPException(status_code=409, detail="Category name already exists")
     cat = await cr.update_category(
         hid, category_id,
         name=name if name is not None else _UNSET,
         kind=payload.kind if payload.kind is not None else _UNSET,
-        is_archived=payload.is_archived if payload.is_archived is not None else _UNSET)
+        is_archived=payload.is_archived if payload.is_archived is not None else _UNSET,
+        parent_id=payload.parent_id if parent_set else _UNSET)
     return _out(cat)
 
 
