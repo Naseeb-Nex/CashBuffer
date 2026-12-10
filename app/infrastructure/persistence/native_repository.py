@@ -257,6 +257,15 @@ class NativeRepository:
     # -------------------------------------------------------------------------
     # Categories
     # -------------------------------------------------------------------------
+    async def get_category_names(self, household_id: str) -> set[str]:
+        async with self.pool.connection() as conn:
+            async with conn.cursor(row_factory=dict_row) as cur:
+                await cur.execute(
+                    "SELECT lower(name) AS name FROM categories WHERE household_id = %s;",
+                    (household_id,),
+                )
+                return {r["name"] for r in await cur.fetchall()}
+
     async def get_categories(self, user_id: str) -> list[Category]:
         async with self.pool.connection() as conn:
             async with conn.cursor(row_factory=dict_row) as cur:

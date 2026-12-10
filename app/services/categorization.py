@@ -29,15 +29,19 @@ async def ensure_user_and_categories(repo: NativeRepository, user_id: str) -> li
         user = await repo.get_or_create_user(user_id)
 
     internal_user_id = user.id
-    existing = await repo.get_categories(internal_user_id)
-    if existing:
-        return existing
-
+    # Categories are unique per household, not per user: a household member who
+    # owns no categories must not re-create defaults another member already made.
+    hid = await repo.get_primary_household_id(str(internal_user_id))
+    household_names = await repo.get_category_names(hid)
     created = []
     for cat_name in DEFAULT_CATEGORIES:
+        if cat_name.lower() in household_names:
+            continue
         c = await repo.create_category(user_id=internal_user_id, name=cat_name)
         created.append(c)
-    return created
+    if created:
+        return created
+    return await repo.get_categories(internal_user_id)
 
 async def ensure_default_categories(repo: NativeRepository, user_id: str) -> list[Category]:
     cats = await ensure_user_and_categories(repo, user_id)
