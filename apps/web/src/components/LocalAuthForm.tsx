@@ -2,10 +2,19 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import {
+  Card,
+  GlassCard,
+  IconArrowButton,
+  Pill,
+} from "@/shared/infrastructure/components/ui";
+import styles from "./Auth.module.css";
 
 interface LocalAuthFormProps {
   mode: "login" | "register";
 }
+
+const HERO_BAR_HEIGHTS = [12, 18, 14, 24, 20, 28, 22, 32, 26, 34, 28, 22];
 
 export function LocalAuthForm({ mode }: LocalAuthFormProps) {
   const isLogin = mode === "login";
@@ -49,95 +58,123 @@ export function LocalAuthForm({ mode }: LocalAuthFormProps) {
   };
 
   return (
-    <div className="login-container">
-      <div className="card login-card">
-        <div className="landing-card-badge" style={{ marginBottom: "var(--space-sm)" }}>
-          CashBuffer Local Auth
-        </div>
-        <h1 className="login-title">
-          {isLogin ? "Sign In to CashBuffer" : "Create Account"}
-        </h1>
-        <p className="login-subtitle">
-          {isLogin
-            ? "Sign in with your email and password."
-            : "Register a new local CashBuffer account."}
-        </p>
-
-        {error && (
-          <div
-            role="alert"
-            data-testid="auth-error"
-            style={{
-              color: "#b91c1c",
-              backgroundColor: "#fef2f2",
-              border: "1px solid #fecaca",
-              borderRadius: "6px",
-              padding: "0.75rem 1rem",
-              marginBottom: "1rem",
-              fontSize: "0.875rem",
-            }}
-          >
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-          <div>
-            <label htmlFor="email" style={{ display: "block", fontSize: "0.875rem", fontWeight: 500, marginBottom: "0.25rem" }}>
-              Email
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              disabled={isLoading}
-              style={{ width: "100%", padding: "0.5rem 0.75rem", border: "1px solid var(--border-subtle, #d1d5db)", borderRadius: "6px" }}
-            />
+    <div className={styles.authShell}>
+      <div className={styles.authGrid}>
+        <GlassCard className={styles.heroCard}>
+          <div className={styles.heroTop}>
+            <Pill tone="light">CashBuffer Local Auth</Pill>
+            <IconArrowButton href="/" ariaLabel="Back to Home" />
           </div>
 
-          <div>
-            <label htmlFor="password" style={{ display: "block", fontSize: "0.875rem", fontWeight: 500, marginBottom: "0.25rem" }}>
-              Password
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete={isLogin ? "current-password" : "new-password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              disabled={isLoading}
-              style={{ width: "100%", padding: "0.5rem 0.75rem", border: "1px solid var(--border-subtle, #d1d5db)", borderRadius: "6px" }}
-            />
+          <div className={styles.heroBody}>
+            <span className={styles.heroEyebrow}>Household Cash-Flow</span>
+            <p className={styles.heroHeadline}>
+              {isLogin ? "Welcome back." : "Start tracking clearly."}
+            </p>
+            <p className={styles.heroCopy}>
+              {isLogin
+                ? "Sign in to review balances, recurring obligations, and AI-categorized cash flow."
+                : "Create a local household account to organize income, expenses, and savings targets."}
+            </p>
           </div>
 
-          <button type="submit" disabled={isLoading} className="btn btn-primary" style={{ width: "100%" }}>
-            {isLoading
-              ? isLogin
-                ? "Signing in..."
-                : "Creating account..."
-              : isLogin
-                ? "Sign In"
-                : "Register"}
-          </button>
-        </form>
+          <div className={styles.heroBars} aria-hidden="true">
+            {HERO_BAR_HEIGHTS.map((height, index) => (
+              <span
+                key={index}
+                className={`${styles.heroBar} ${
+                  index >= 7 ? styles.heroBarAccent : ""
+                }`.trim()}
+                style={{ height: `${height}px` }}
+              />
+            ))}
+          </div>
+        </GlassCard>
 
-        <div style={{ marginTop: "var(--space-md)", fontSize: "var(--font-caption-size)" }}>
-          {isLogin ? (
-            <Link href="/register" className="nav-item">
-              Need an account? Register
-            </Link>
-          ) : (
-            <Link href="/login" className="nav-item">
-              Already have an account? Sign In
-            </Link>
+        <Card elevated className={styles.formCard}>
+          <h1 className={styles.formTitle}>
+            {isLogin ? "Sign In to CashBuffer" : "Create Account"}
+          </h1>
+          <p className={styles.formSubtitle}>
+            {isLogin
+              ? "Sign in with your email and password."
+              : "Register a new local CashBuffer account."}
+          </p>
+
+          {error && (
+            <div
+              role="alert"
+              data-testid="auth-error"
+              className={styles.errorAlert}
+            >
+              {error}
+            </div>
           )}
-        </div>
+
+          <form onSubmit={handleSubmit} className={styles.form}>
+            <div className={styles.field}>
+              <label htmlFor="email" className={styles.label}>
+                Email
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                disabled={isLoading}
+                placeholder="you@household.local"
+                className={styles.input}
+              />
+            </div>
+
+            <div className={styles.field}>
+              <label htmlFor="password" className={styles.label}>
+                Password
+              </label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete={isLogin ? "current-password" : "new-password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                disabled={isLoading}
+                placeholder="••••••••"
+                className={styles.input}
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isLoading}
+              className={`btn btn-primary ${styles.submitBtn}`}
+            >
+              {isLoading
+                ? isLogin
+                  ? "Signing in..."
+                  : "Creating account..."
+                : isLogin
+                  ? "Sign In"
+                  : "Register"}
+            </button>
+          </form>
+
+          <div className={styles.footer}>
+            {isLogin ? (
+              <Link href="/register" className={styles.footerLink}>
+                Need an account? Register
+              </Link>
+            ) : (
+              <Link href="/login" className={styles.footerLink}>
+                Already have an account? Sign In
+              </Link>
+            )}
+          </div>
+        </Card>
       </div>
     </div>
   );
