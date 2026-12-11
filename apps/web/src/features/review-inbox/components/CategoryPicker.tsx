@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import type { Category } from "../domain/types";
+import styles from "./ReviewInbox.module.css";
 
 export interface CategoryPickerProps {
   id?: string;
@@ -53,13 +54,13 @@ export function CategoryPicker({
 
   return (
     <>
-      <div className="ri-field">
-        <label htmlFor={selectId} className="ri-field-label">
+      <div className={styles.field}>
+        <label htmlFor={selectId} className={styles.fieldLabel}>
           {label}
         </label>
         <select
           id={selectId}
-          className="ri-select"
+          className={styles.select}
           value={selectedParentId}
           disabled={disabled}
           onChange={(e) => {
@@ -92,13 +93,13 @@ export function CategoryPicker({
       </div>
 
       {subcategories.length > 0 && (
-        <div className="ri-field">
-          <label htmlFor={subSelectId} className="ri-field-label">
+        <div className={styles.field}>
+          <label htmlFor={subSelectId} className={styles.fieldLabel}>
             Subcategory
           </label>
           <select
             id={subSelectId}
-            className="ri-select"
+            className={styles.select}
             value={selectedSubId}
             disabled={disabled}
             onChange={(e) => {
