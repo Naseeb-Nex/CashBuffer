@@ -2,12 +2,20 @@
 
 import { useState } from "react";
 import {
+  Card,
+  CardHeader,
+  GlassCard,
+  Pill,
+  Segmented,
+} from "@/shared/infrastructure/components/ui";
+import {
   CATEGORY_KINDS,
   CATEGORY_KIND_LABELS,
   type Category,
   type CategoryKind,
 } from "../domain/categories.model";
 import { useCategories } from "../infrastructure/hooks/useCategories";
+import styles from "./Categories.module.css";
 import {
   AddCategoryModal,
   DeleteCategoryModal,
@@ -20,6 +28,14 @@ type ModalState =
   | { type: "add"; parent: Category | null }
   | { type: "move"; category: Category }
   | { type: "delete"; category: Category };
+
+const KIND_FILTER_OPTIONS = [
+  { value: "all", label: "All kinds" },
+  ...CATEGORY_KINDS.map((k) => ({
+    value: k,
+    label: CATEGORY_KIND_LABELS[k],
+  })),
+];
 
 export function CategoriesScreen() {
   const {
@@ -45,20 +61,27 @@ export function CategoriesScreen() {
   const [modal, setModal] = useState<ModalState>({ type: "none" });
 
   const isInitialLoading = loading && categories.length === 0;
+  const activeCount = categories.filter((c) => !c.isArchived).length;
+  const archivedCount = categories.length - activeCount;
+  const topLevelCount = categories.filter(
+    (c) => !c.isArchived && c.parentId === null
+  ).length;
+  const subcategoryCount = activeCount - topLevelCount;
+  const totalTxCount = categories.reduce((sum, c) => sum + (c.txCount ?? 0), 0);
 
   return (
-    <div className="cat-page">
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Categories</h1>
-          <p className="page-subtitle">
+    <div className={styles.page}>
+      <div className={styles.header}>
+        <div className={styles.headerText}>
+          <h1 className={styles.title}>Categories</h1>
+          <p className={styles.subtitle}>
             Organize household spending, income, transfers, and investments
           </p>
         </div>
-        <div className="cat-header-actions">
+        <div className={styles.headerActions}>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className={styles.btnSecondary}
             onClick={() => void refresh()}
             disabled={loading}
           >
@@ -66,7 +89,7 @@ export function CategoriesScreen() {
           </button>
           <button
             type="button"
-            className="btn btn-primary btn-sm"
+            className={styles.btnPrimary}
             onClick={() => setModal({ type: "add", parent: null })}
           >
             + Add category
@@ -74,59 +97,104 @@ export function CategoriesScreen() {
         </div>
       </div>
 
-      <div className="cat-toolbar card">
-        <div className="cat-toolbar-search">
-          <label htmlFor="cat-search" className="sr-only">
-            Search categories
-          </label>
-          <input
-            id="cat-search"
-            type="search"
-            className="cat-input"
-            placeholder="Search categories or subcategories…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-
-        <div className="cat-toolbar-filters">
-          <label htmlFor="cat-kind-filter" className="cat-filter-label">
-            Kind
-          </label>
-          <select
-            id="cat-kind-filter"
-            className="cat-select"
-            value={kindFilter}
-            onChange={(e) =>
-              setKindFilter(e.target.value as CategoryKind | "all")
-            }
-          >
-            <option value="all">All kinds</option>
-            {CATEGORY_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {CATEGORY_KIND_LABELS[k]}
-              </option>
-            ))}
-          </select>
-
-          <label className="cat-checkbox-label">
-            <input
-              type="checkbox"
-              className="ri-checkbox"
-              checked={showArchived}
-              onChange={(e) => setShowArchived(e.target.checked)}
+      <div className={styles.summaryGrid}>
+        <GlassCard className={styles.heroCard}>
+          <div className={styles.heroGlow}>
+            <CardHeader
+              title="Active categories"
+              action={<Pill tone="light">{totalTxCount} tx</Pill>}
             />
-            <span>Show archived</span>
-          </label>
-        </div>
+            <div className={styles.heroMetricRow}>
+              <span className={styles.heroNumber}>{activeCount}</span>
+              <span className={styles.heroUnit}>
+                of {categories.length} total
+              </span>
+            </div>
+          </div>
+        </GlassCard>
+
+        <Card className={styles.statCard}>
+          <CardHeader title="Structure" />
+          <div>
+            <div className={styles.statValue}>{topLevelCount}</div>
+            <div className={styles.statSub}>
+              Top-level · {subcategoryCount}{" "}
+              {subcategoryCount === 1 ? "subcategory" : "subcategories"}
+            </div>
+          </div>
+        </Card>
+
+        <Card className={styles.statCard}>
+          <CardHeader title="Archived" />
+          <div>
+            <div className={styles.statValue}>{archivedCount}</div>
+            <div className={styles.statSub}>
+              {showArchived ? "Shown in list" : "Hidden from list"}
+            </div>
+          </div>
+        </Card>
       </div>
 
+      <Card className={styles.toolbarCard}>
+        <div className={styles.toolbar}>
+          <div className={styles.searchWrap}>
+            <label htmlFor="cat-search" className="sr-only">
+              Search categories
+            </label>
+            <svg
+              className={styles.searchIcon}
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="cat-search"
+              type="search"
+              className={`${styles.input} ${styles.searchInput}`}
+              placeholder="Search categories or subcategories…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+
+          <div className={styles.toolbarFilters}>
+            <div className={styles.segmentedWrap}>
+              <Segmented
+                options={KIND_FILTER_OPTIONS}
+                value={kindFilter}
+                onChange={(val) => setKindFilter(val as CategoryKind | "all")}
+                ariaLabel="Kind"
+              />
+            </div>
+
+            <label className={styles.checkboxPill}>
+              <input
+                type="checkbox"
+                className={styles.checkboxInput}
+                checked={showArchived}
+                onChange={(e) => setShowArchived(e.target.checked)}
+              />
+              <span>Show archived</span>
+            </label>
+          </div>
+        </div>
+      </Card>
+
       {loadError && (
-        <div className="cat-error-banner" role="alert">
+        <div className={styles.errorBanner} role="alert">
           <span>{loadError}</span>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className={`${styles.btnSecondary} ${styles.btnCompact}`}
             onClick={() => void refresh()}
           >
             Retry
@@ -135,11 +203,11 @@ export function CategoriesScreen() {
       )}
 
       {actionError && (
-        <div className="cat-error-banner" role="alert">
+        <div className={styles.errorBanner} role="alert">
           <span>{actionError}</span>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className={`${styles.btnSecondary} ${styles.btnCompact}`}
             onClick={dismissActionError}
           >
             Dismiss
@@ -148,25 +216,27 @@ export function CategoriesScreen() {
       )}
 
       {isInitialLoading ? (
-        <div className="card cat-state-card" aria-busy="true">
-          <p className="cat-state-title">Loading categories…</p>
-          <p className="cat-state-subtitle">
-            Fetching household category hierarchy and transaction counts.
-          </p>
-        </div>
+        <Card className={styles.stateCard}>
+          <div aria-busy="true">
+            <p className={styles.stateTitle}>Loading categories…</p>
+            <p className={styles.stateSubtitle}>
+              Fetching household category hierarchy and transaction counts.
+            </p>
+          </div>
+        </Card>
       ) : groups.length === 0 ? (
-        <div className="card cat-state-card">
-          <p className="cat-state-title">No categories found</p>
-          <p className="cat-state-subtitle">
+        <Card className={styles.stateCard}>
+          <p className={styles.stateTitle}>No categories found</p>
+          <p className={styles.stateSubtitle}>
             {search || kindFilter !== "all" || !showArchived
               ? "Try clearing your search, changing the kind filter, or enabling archived categories."
               : "Create your first category to start organizing transactions."}
           </p>
-          <div className="cat-state-actions">
+          <div className={styles.stateActions}>
             {(search || kindFilter !== "all") && (
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className={styles.btnSecondary}
                 onClick={() => {
                   setSearch("");
                   setKindFilter("all");
@@ -177,97 +247,99 @@ export function CategoriesScreen() {
             )}
             <button
               type="button"
-              className="btn btn-primary btn-sm"
+              className={styles.btnPrimary}
               onClick={() => setModal({ type: "add", parent: null })}
             >
               + Add category
             </button>
           </div>
-        </div>
+        </Card>
       ) : (
-        <div className="cat-groups">
+        <div className={styles.groups}>
           {groups.map((group) => (
             <section
               key={group.kind}
-              className="card cat-group-card"
               aria-labelledby={`cat-group-${group.kind}`}
             >
-              <header className="cat-group-header">
-                <div className="cat-group-title-wrap">
-                  <h2
-                    id={`cat-group-${group.kind}`}
-                    className="cat-group-title"
-                  >
-                    {CATEGORY_KIND_LABELS[group.kind]}
-                  </h2>
-                  <span className="cat-group-count">
-                    {group.totalCount}{" "}
-                    {group.totalCount === 1 ? "category" : "categories"}
-                  </span>
+              <Card className={styles.groupCard}>
+                <CardHeader
+                  title={
+                    <span id={`cat-group-${group.kind}`}>
+                      {CATEGORY_KIND_LABELS[group.kind]}
+                    </span>
+                  }
+                  action={
+                    <Pill>
+                      {group.totalCount}{" "}
+                      {group.totalCount === 1 ? "category" : "categories"}
+                    </Pill>
+                  }
+                />
+
+                <div className={styles.treeList}>
+                  {group.parents.map((parent) => (
+                    <div key={parent.id} className={styles.branchGroup}>
+                      <CategoryRow
+                        category={parent}
+                        isChild={false}
+                        hasChildren={parent.children.length > 0}
+                        busy={busyId === parent.id}
+                        onAddSubcategory={(p) =>
+                          setModal({ type: "add", parent: p })
+                        }
+                        onRename={async (id, name) => {
+                          await updateCategory(id, { name });
+                        }}
+                        onChangeKind={async (id, kind) => {
+                          await updateCategory(id, { kind });
+                        }}
+                        onMove={(cat) =>
+                          setModal({ type: "move", category: cat })
+                        }
+                        onToggleArchive={async (cat) => {
+                          await updateCategory(cat.id, {
+                            isArchived: !cat.isArchived,
+                          });
+                        }}
+                        onDelete={(cat) =>
+                          setModal({ type: "delete", category: cat })
+                        }
+                      />
+
+                      {parent.children.length > 0 && (
+                        <div className={styles.childrenList}>
+                          {parent.children.map((child) => (
+                            <CategoryRow
+                              key={child.id}
+                              category={child}
+                              isChild={true}
+                              hasChildren={false}
+                              busy={busyId === child.id}
+                              onRename={async (id, name) => {
+                                await updateCategory(id, { name });
+                              }}
+                              onChangeKind={async (id, kind) => {
+                                await updateCategory(id, { kind });
+                              }}
+                              onMove={(cat) =>
+                                setModal({ type: "move", category: cat })
+                              }
+                              onToggleArchive={async (cat) => {
+                                await updateCategory(cat.id, {
+                                  isArchived: !cat.isArchived,
+                                });
+                              }}
+                              onDelete={(cat) =>
+                                setModal({ type: "delete", category: cat })
+                              }
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
                 </div>
-              </header>
-
-              <div className="cat-tree-list">
-                {group.parents.map((parent) => (
-                  <div key={parent.id} className="cat-tree-branch-group">
-                    <CategoryRow
-                      category={parent}
-                      isChild={false}
-                      hasChildren={parent.children.length > 0}
-                      busy={busyId === parent.id}
-                      onAddSubcategory={(p) =>
-                        setModal({ type: "add", parent: p })
-                      }
-                      onRename={async (id, name) => {
-                        await updateCategory(id, { name });
-                      }}
-                      onChangeKind={async (id, kind) => {
-                        await updateCategory(id, { kind });
-                      }}
-                      onMove={(cat) => setModal({ type: "move", category: cat })}
-                      onToggleArchive={async (cat) => {
-                        await updateCategory(cat.id, {
-                          isArchived: !cat.isArchived,
-                        });
-                      }}
-                      onDelete={(cat) =>
-                        setModal({ type: "delete", category: cat })
-                      }
-                    />
-
-                    {parent.children.length > 0 && (
-                      <div className="cat-children-list">
-                        {parent.children.map((child) => (
-                          <CategoryRow
-                            key={child.id}
-                            category={child}
-                            isChild={true}
-                            hasChildren={false}
-                            busy={busyId === child.id}
-                            onRename={async (id, name) => {
-                              await updateCategory(id, { name });
-                            }}
-                            onChangeKind={async (id, kind) => {
-                              await updateCategory(id, { kind });
-                            }}
-                            onMove={(cat) =>
-                              setModal({ type: "move", category: cat })
-                            }
-                            onToggleArchive={async (cat) => {
-                              await updateCategory(cat.id, {
-                                isArchived: !cat.isArchived,
-                              });
-                            }}
-                            onDelete={(cat) =>
-                              setModal({ type: "delete", category: cat })
-                            }
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
+              </Card>
             </section>
           ))}
         </div>

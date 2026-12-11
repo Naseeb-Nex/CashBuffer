@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, type KeyboardEvent } from "react";
+import { Pill } from "@/shared/infrastructure/components/ui";
 import {
   CATEGORY_KINDS,
   CATEGORY_KIND_LABELS,
   type Category,
   type CategoryKind,
 } from "../domain/categories.model";
+import styles from "./Categories.module.css";
 
 interface CategoryRowProps {
   category: Category;
@@ -20,6 +22,13 @@ interface CategoryRowProps {
   onToggleArchive: (category: Category) => Promise<void>;
   onDelete: (category: Category) => void;
 }
+
+const KIND_CLASS: Record<CategoryKind, string> = {
+  spend: styles.kindSpend,
+  income: styles.kindIncome,
+  transfer: styles.kindTransfer,
+  invest: styles.kindInvest,
+};
 
 export function CategoryRow({
   category,
@@ -80,23 +89,23 @@ export function CategoryRow({
 
   return (
     <div
-      className={`cat-row ${isChild ? "cat-row--child" : "cat-row--parent"} ${
-        category.isArchived ? "cat-row--archived" : ""
+      className={`${styles.row} ${
+        category.isArchived ? styles.rowArchived : ""
       }`}
       data-category-id={category.id}
     >
-      <div className="cat-row-main">
+      <div className={styles.rowMain}>
         {isChild && (
-          <span className="cat-tree-branch" aria-hidden="true">
+          <span className={styles.treeBranch} aria-hidden="true">
             ↳
           </span>
         )}
 
         {editing ? (
-          <div className="cat-inline-rename">
+          <div className={styles.inlineRename}>
             <input
               type="text"
-              className="cat-input cat-input--sm"
+              className={`${styles.input} ${styles.inputSm}`}
               value={draftName}
               onChange={(e) => setDraftName(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -106,7 +115,7 @@ export function CategoryRow({
             />
             <button
               type="button"
-              className="btn btn-primary btn-sm"
+              className={`${styles.btnPrimary} ${styles.btnCompact}`}
               onClick={() => void submitRename()}
               disabled={savingRename || !draftName.trim()}
             >
@@ -114,7 +123,7 @@ export function CategoryRow({
             </button>
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
+              className={`${styles.btnSecondary} ${styles.btnCompact}`}
               onClick={cancelRename}
               disabled={savingRename}
             >
@@ -122,26 +131,30 @@ export function CategoryRow({
             </button>
           </div>
         ) : (
-          <div className="cat-row-identity">
-            <span className="cat-row-name">{category.name}</span>
-            <span className={`cat-kind-badge cat-kind-badge--${category.kind}`}>
+          <div className={styles.rowIdentity}>
+            <span
+              className={`${styles.rowName} ${
+                !isChild ? styles.rowParentName : ""
+              }`}
+            >
+              {category.name}
+            </span>
+            <span className={`${styles.kindPill} ${KIND_CLASS[category.kind]}`}>
               {CATEGORY_KIND_LABELS[category.kind]}
             </span>
-            <span className="cat-tx-pill" title={`${category.txCount} transactions`}>
-              {category.txCount} tx
+            <span title={`${category.txCount} transactions`}>
+              <Pill>{category.txCount} tx</Pill>
             </span>
-            {category.isArchived && (
-              <span className="badge badge-dark">Archived</span>
-            )}
+            {category.isArchived && <Pill>Archived</Pill>}
           </div>
         )}
       </div>
 
-      <div className="cat-row-actions">
+      <div className={styles.rowActions}>
         {!isChild && onAddSubcategory && !category.isArchived && (
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className={`${styles.btnSecondary} ${styles.btnCompact}`}
             onClick={() => onAddSubcategory(category)}
             disabled={busy}
           >
@@ -152,7 +165,7 @@ export function CategoryRow({
         {!editing && (
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className={`${styles.btnSecondary} ${styles.btnCompact}`}
             onClick={startRename}
             disabled={busy}
           >
@@ -161,7 +174,7 @@ export function CategoryRow({
         )}
 
         <select
-          className="cat-select cat-select--sm"
+          className={`${styles.select} ${styles.selectSm}`}
           value={category.kind}
           disabled={busy || hasChildren}
           title={kindDisabledReason ?? "Change category kind"}
@@ -179,7 +192,7 @@ export function CategoryRow({
 
         <button
           type="button"
-          className="btn btn-secondary btn-sm"
+          className={`${styles.btnSecondary} ${styles.btnCompact}`}
           onClick={() => onMove(category)}
           disabled={busy || hasChildren}
           title={
@@ -195,7 +208,7 @@ export function CategoryRow({
 
         <button
           type="button"
-          className="btn btn-secondary btn-sm"
+          className={`${styles.btnSecondary} ${styles.btnCompact}`}
           onClick={() => void onToggleArchive(category)}
           disabled={busy}
         >
@@ -204,7 +217,7 @@ export function CategoryRow({
 
         <button
           type="button"
-          className="btn btn-danger btn-sm"
+          className={styles.btnDanger}
           onClick={() => onDelete(category)}
           disabled={busy || hasChildren}
           title={
