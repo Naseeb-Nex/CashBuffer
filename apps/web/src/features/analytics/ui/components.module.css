@@ -1,0 +1,137 @@
+.kpiGrid {
+  display: grid;
+  grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+  transition: border-color 0.15s ease;
+}
+
+.card:hover {
+  border-color: var(--nm-border-strong);
+}
+
+.heroCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.spanMobile {
+  min-width: 0;
+}
+
+.valueRow {
+  margin-top: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.statValue {
+  font-size: 32px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--nm-text-primary);
+}
+
+.captionRow {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.caption {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--nm-text-muted);
+}
+
+.reviewBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+}
+
+.reviewContent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.reviewLink {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--nm-text-primary);
+  transition: color 0.15s ease;
+}
+
+.reviewLink:hover {
+  color: var(--nm-accent-blue-light);
+}
+
+.periodSelect {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.periodSelect::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .heroCard {
+    grid-column: 1 / -1;
+  }
+
+  .spanMobile {
+    grid-column: 1 / -1;
+  }
+
+  .statValue {
+    font-size: 24px;
+  }
+
+  .valueRow :global(.nm-big-amount) {
+    font-size: 22px;
+  }
+
+  .heroCard .valueRow :global(.nm-big-amount--lg) {
+    font-size: 34px;
+  }
+
+  .periodSelect :global(.nm-segmented-btn) {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+}
