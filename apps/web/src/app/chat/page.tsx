@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { formatTime } from "@/features/chat/domain/chat.service";
 import { useChat } from "@/features/chat/infrastructure/hooks/useChat";
+import { Card, CardHeader, Pill } from "@/shared/infrastructure/components/ui";
+import styles from "./ChatPage.module.css";
 
 export default function ChatPage() {
   const { messages, sending, error, sendMessage, clearMessages } = useChat();
@@ -22,7 +24,7 @@ export default function ChatPage() {
 
   return (
     <div>
-      <div className="page-header">
+      <div className={styles.pageHeader}>
         <div>
           <h1 className="page-title">AI Financial Assistant</h1>
           <p className="page-subtitle">
@@ -30,90 +32,115 @@ export default function ChatPage() {
           </p>
         </div>
         <button
+          type="button"
           onClick={clearMessages}
-          className="btn btn-secondary btn-sm"
+          className={styles.resetBtn}
           aria-label="Clear chat conversation"
         >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
           Reset Chat
         </button>
       </div>
 
-      <div className="chat-box" role="region" aria-label="AI Chat Session">
-        <div className="chat-messages" aria-live="polite">
-          {messages.map((msg) => (
-            <div key={msg.id} className={`chat-bubble ${msg.sender}`}>
-              <div>{msg.text}</div>
+      <div role="region" aria-label="AI Chat Session">
+        <Card className={styles.chatCard}>
+          <CardHeader
+            title="CashBuffer AI"
+            className={styles.chatCardHeader}
+            action={<Pill trend="up">Ready</Pill>}
+          />
 
-              {msg.actionsExecuted && msg.actionsExecuted.length > 0 && (
-                <div style={{ marginTop: "var(--space-sm)", display: "flex", flexWrap: "wrap", gap: "var(--space-xs)" }}>
-                  {msg.actionsExecuted.map((action, idx) => (
-                    <span
-                      key={idx}
-                      className="badge badge-dark"
-                      style={{ fontSize: "11px", padding: "2px 8px" }}
-                    >
-                      {action}
-                    </span>
-                  ))}
+          <div className={styles.messages} aria-live="polite">
+            {messages.map((msg) => {
+              const isUser = msg.sender === "user";
+              return (
+                <div
+                  key={msg.id}
+                  className={`${styles.bubble} ${isUser ? styles.bubbleUser : styles.bubbleAssistant}`}
+                >
+                  <div>{msg.text}</div>
+
+                  {msg.actionsExecuted && msg.actionsExecuted.length > 0 && (
+                    <div className={styles.actionsRow}>
+                      {msg.actionsExecuted.map((action, idx) => (
+                        <Pill
+                          key={idx}
+                          tone={isUser ? "light" : "dark"}
+                          className={styles.actionPill}
+                        >
+                          {action}
+                        </Pill>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className={styles.bubbleMeta}>
+                    <span>{isUser ? "You" : "CashBuffer AI"}</span>
+                    <span>{formatTime(msg.timestamp)}</span>
+                  </div>
                 </div>
-              )}
+              );
+            })}
 
-              <div className="chat-bubble-meta">
-                <span>{msg.sender === "user" ? "You" : "CashBuffer AI"}</span>
-                <span>{formatTime(msg.timestamp)}</span>
+            {sending && (
+              <div
+                className={`${styles.bubble} ${styles.bubbleAssistant}`}
+                aria-label="Assistant is thinking"
+              >
+                <span className={styles.thinkingText}>
+                  Analyzing and preparing response...
+                </span>
               </div>
-            </div>
-          ))}
+            )}
+            <div ref={messagesEndRef} />
+          </div>
 
-          {sending && (
-            <div className="chat-bubble assistant" aria-label="Assistant is thinking">
-              <span style={{ color: "var(--ink-muted)", fontStyle: "italic" }}>
-                Analyzing and preparing response...
-              </span>
+          {error && (
+            <div role="alert" className={styles.errorBanner}>
+              {error}
             </div>
           )}
-          <div ref={messagesEndRef} />
-        </div>
 
-        {error && (
-          <div
-            role="alert"
-            style={{
-              padding: "var(--space-sm) var(--space-lg)",
-              backgroundColor: "transparent",
-              color: "var(--ink)",
-              fontSize: "var(--font-caption-size)",
-              borderTop: "1px solid var(--accent-2)",
-            }}
-          >
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="chat-input-bar">
-          <label htmlFor="chat-input" className="sr-only">
-            Message the AI Financial Assistant
-          </label>
-          <input
-            id="chat-input"
-            type="text"
-            className="filter-input"
-            placeholder="Ask e.g. 'What is my buffer balance?' or 'Show my highest expense'"
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            disabled={sending}
-            autoComplete="off"
-            required
-          />
-          <button
-            type="submit"
-            className="btn btn-primary btn-sm"
-            disabled={sending}
-            aria-label="Send message to assistant"
-          >
-            {sending ? "..." : "Send"}
-          </button>
-        </form>
+          <form onSubmit={handleSubmit} className={styles.inputBar}>
+            <label htmlFor="chat-input" className="sr-only">
+              Message the AI Financial Assistant
+            </label>
+            <div className={styles.inputPill}>
+              <input
+                id="chat-input"
+                type="text"
+                className={styles.inputField}
+                placeholder="Ask e.g. 'What is my buffer balance?' or 'Show my highest expense'"
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                disabled={sending}
+                autoComplete="off"
+                required
+              />
+              <button
+                type="submit"
+                className={styles.sendBtn}
+                disabled={sending}
+                aria-label="Send message to assistant"
+              >
+                {sending ? "..." : "Send"}
+              </button>
+            </div>
+          </form>
+        </Card>
       </div>
     </div>
   );
