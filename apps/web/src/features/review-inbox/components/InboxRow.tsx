@@ -1,11 +1,25 @@
 "use client";
 
-import { formatDate, formatSignedCurrency } from "@/features/transactions/domain/transaction.service";
+import { BigAmount } from "@/shared/infrastructure/components/ui";
+import { formatDate } from "@/features/transactions/domain/transaction.service";
 import { safeGmailUrl, senderLabel } from "../domain/mappers";
 import type { Category, InboxItem } from "../domain/types";
 import { CategoryPicker } from "./CategoryPicker";
 import { ReasonChip } from "./ReasonChip";
 import { RememberToggle } from "./RememberToggle";
+import styles from "./ReviewInbox.module.css";
+
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  INR: "₹",
+  USD: "$",
+  EUR: "€",
+  GBP: "£",
+};
+
+export function currencySymbol(code?: string | null): string {
+  const normalized = (code || "INR").toUpperCase();
+  return CURRENCY_SYMBOLS[normalized] ?? `${normalized} `;
+}
 
 export interface InboxRowProps {
   item: InboxItem;
@@ -38,48 +52,67 @@ export function InboxRow({
     Boolean(item.vendorRaw) &&
     item.vendorDisplay !== item.vendorRaw;
   const gmailUrl = safeGmailUrl(item.emailUrl);
-  const amountText =
+  const isInflow = Boolean(item.isInflow);
+  const signedAmount =
     item.amount !== null
-      ? formatSignedCurrency(item.amount, item.isInflow, item.currency ?? "INR")
-      : "—";
+      ? isInflow
+        ? Math.abs(item.amount)
+        : -Math.abs(item.amount)
+      : null;
 
   return (
-    <article className="ri-row" aria-label={`Review transaction ${vendorTitle}`}>
-      <div className="ri-row-top">
-        <div className="ri-row-main">
-          <div className="ri-meta">
+    <article
+      className={`nm-card ${styles.row}`}
+      aria-label={`Review transaction ${vendorTitle}`}
+    >
+      <div className={styles.rowTop}>
+        <div className={styles.rowMain}>
+          <div className={styles.meta}>
             <span>{formatDate(item.date)}</span>
             <span aria-hidden="true">·</span>
             <span>{senderLabel(item)}</span>
             <ReasonChip reason={item.reason} />
           </div>
-          <div className="ri-vendor">{vendorTitle}</div>
-          {showRawSubline && <div className="ri-vendor-raw">{item.vendorRaw}</div>}
+          <div className={styles.vendor}>{vendorTitle}</div>
+          {showRawSubline && <div className={styles.vendorRaw}>{item.vendorRaw}</div>}
         </div>
 
-        <div className="ri-row-right">
+        <div className={styles.rowRight}>
           {gmailUrl && (
             <a
               href={gmailUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="ri-link"
+              className={styles.linkPill}
             >
               Open in Gmail
             </a>
           )}
           <div
-            className={`ri-amount ${
-              item.isInflow ? "ri-amount--inflow" : "ri-amount--outflow"
+            className={`${styles.amountWrap} ${
+              signedAmount === null
+                ? styles.amountEmpty
+                : isInflow
+                  ? styles.amountInflow
+                  : styles.amountOutflow
             }`}
           >
-            {amountText}
+            {signedAmount !== null ? (
+              <BigAmount
+                value={signedAmount}
+                currency={currencySymbol(item.currency)}
+                size="sm"
+                showSign
+              />
+            ) : (
+              "—"
+            )}
           </div>
         </div>
       </div>
 
-      <div className="ri-row-controls">
-        <div className="ri-controls-left">
+      <div className={styles.rowControls}>
+        <div className={styles.controlsLeft}>
           <CategoryPicker
             id={`ri-cat-${item.id}`}
             categories={categories}
@@ -96,7 +129,7 @@ export function InboxRow({
           />
         </div>
 
-        <div className="ri-controls-actions">
+        <div className={styles.controlsActions}>
           {notSpendingCategory && (
             <button
               type="button"
