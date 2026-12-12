@@ -8,6 +8,14 @@ import { InboxRow } from "@/features/review-inbox/components/InboxRow";
 import { UndoToast } from "@/features/review-inbox/components/UndoToast";
 import { rememberDefault } from "@/features/review-inbox/domain/mappers";
 import { useReviewInbox } from "@/features/review-inbox/hooks/useReviewInbox";
+import {
+  Card,
+  CardHeader,
+  GlassCard,
+  Pill,
+  Segmented,
+} from "@/shared/infrastructure/components/ui";
+import styles from "./Quarantine.module.css";
 
 export default function QuarantinePage() {
   const {
@@ -35,13 +43,15 @@ export default function QuarantinePage() {
   } = useReviewInbox();
 
   const isInitialLoading = loading && items.length === 0 && autoItems.length === 0;
+  const emailCount = items.filter((item) => item.kind === "email").length;
+  const txCount = items.length - emailCount;
 
   return (
-    <div>
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Review inbox</h1>
-          <p className="page-subtitle">
+    <div className={styles.page}>
+      <div className={styles.header}>
+        <div className={styles.titleGroup}>
+          <h1 className={styles.title}>Review inbox</h1>
+          <p className={styles.subtitle}>
             Verify new vendors, unparsed alerts, and recent auto-categorizations
           </p>
         </div>
@@ -49,58 +59,113 @@ export default function QuarantinePage() {
           type="button"
           onClick={() => refresh()}
           disabled={loading}
-          className="btn btn-secondary btn-sm"
+          className={styles.refreshBtn}
           aria-label="Refresh review inbox"
         >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className={loading ? styles.refreshSpin : undefined}
+          >
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <path d="M21 3v6h-6" />
+          </svg>
           {loading ? "Refreshing…" : "Refresh"}
         </button>
       </div>
 
-      <div className="ri-tabs" role="tablist" aria-label="Review inbox views">
-        <button
-          type="button"
-          role="tab"
-          id="ri-tab-review"
-          aria-selected={tab === "review"}
-          aria-controls="ri-panel-review"
-          className="ri-tab"
-          onClick={() => setTab("review")}
-        >
-          Needs review ({total})
-        </button>
-        <button
-          type="button"
-          role="tab"
-          id="ri-tab-auto"
-          aria-selected={tab === "auto"}
-          aria-controls="ri-panel-auto"
-          className="ri-tab"
-          onClick={() => setTab("auto")}
-        >
-          Recently auto-categorized
-        </button>
+      <div className={styles.heroGrid}>
+        <GlassCard className={styles.heroCard}>
+          <CardHeader
+            title="Needs review"
+            action={
+              <Pill tone="light">
+                {total === 0 ? "All caught up" : `${total} pending`}
+              </Pill>
+            }
+          />
+          <div className={styles.heroBody}>
+            <span className={styles.heroFigure}>{total}</span>
+            <div className={styles.heroMeta}>
+              <Pill tone="light">
+                {txCount === 1 ? "1 transaction" : `${txCount} transactions`}
+              </Pill>
+              <Pill tone="light">
+                {emailCount === 1 ? "1 alert" : `${emailCount} alerts`}
+              </Pill>
+            </div>
+          </div>
+        </GlassCard>
+
+        <Card className={styles.statCard}>
+          <CardHeader
+            title="Auto-categorized"
+            action={<Pill>Recent</Pill>}
+          />
+          <div>
+            <div className={styles.statFigure}>{autoItems.length}</div>
+            <p className={styles.statSub}>Available to review or override</p>
+          </div>
+        </Card>
+
+        <Card className={styles.statCard}>
+          <CardHeader
+            title="Active categories"
+            action={<Pill>Rules</Pill>}
+          />
+          <div>
+            <div className={styles.statFigure}>{categories.length}</div>
+            <p className={styles.statSub}>Ready for vendor assignment</p>
+          </div>
+        </Card>
+      </div>
+
+      <div className={styles.toolbar}>
+        <Segmented
+          ariaLabel="Review inbox views"
+          value={tab}
+          onChange={(value) => setTab(value as "review" | "auto")}
+          options={[
+            { value: "review", label: `Needs review (${total})` },
+            { value: "auto", label: "Recently auto-categorized" },
+          ]}
+        />
+        <span className={styles.toolbarHint}>
+          {tab === "review"
+            ? `${items.length} shown in queue`
+            : `${autoItems.length} recent items`}
+        </span>
       </div>
 
       {error && (
-        <div style={{ marginBottom: "var(--space-base)" }}>
+        <div className={styles.errorWrap}>
           <ErrorState message={error} onRetry={refresh} retrying={loading} />
         </div>
       )}
 
       {isInitialLoading ? (
-        <div className="ri-state-card" role="status" aria-live="polite">
-          <p className="ri-state-text">Loading review inbox…</p>
-        </div>
+        <Card className={styles.loadingCard}>
+          <div role="status" aria-live="polite">
+            <p className={styles.loadingText}>Loading review inbox…</p>
+          </div>
+        </Card>
       ) : tab === "review" ? (
         <section
           id="ri-panel-review"
           role="tabpanel"
-          aria-labelledby="ri-tab-review"
+          aria-label={`Needs review (${total})`}
         >
           {items.length === 0 ? (
             !error && <EmptyState />
           ) : (
-            <div className="ri-list">
+            <div className={styles.list}>
               {items.map((item) =>
                 item.kind === "email" ? (
                   <EmailRow
@@ -130,7 +195,7 @@ export default function QuarantinePage() {
         <section
           id="ri-panel-auto"
           role="tabpanel"
-          aria-labelledby="ri-tab-auto"
+          aria-label="Recently auto-categorized"
         >
           {autoItems.length === 0 ? (
             !error && (
@@ -140,7 +205,7 @@ export default function QuarantinePage() {
               />
             )
           ) : (
-            <div className="ri-list">
+            <div className={styles.list}>
               {autoItems.map((item) => (
                 <AutoRecentRow
                   key={`auto-${item.id}`}
