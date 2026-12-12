@@ -60,7 +60,7 @@ export const BarChart: React.FC<BarChartProps> = ({ series, labels, mode, netLin
   const width = 400;
   const height = 200;
   const plotBottom = height - bottomMargin;
-  const xScale = bandScale(labels, [leftMargin, width]);
+  const xScale = bandScale(labels, [leftMargin, width], 0.22);
   const yScale = linearScale(yDomain, [plotBottom, topMargin]);
 
   return (
@@ -123,6 +123,10 @@ export const BarChart: React.FC<BarChartProps> = ({ series, labels, mode, netLin
                     y={y}
                     width={xScale.bandwidth / (mode === "grouped" ? series.length : 1)}
                     height={h}
+                    rx={5}
+                    ry={5}
+                    stroke="var(--nm-bg-card)"
+                    strokeWidth={1.5}
                     className={`chart-c${i + 1}`}
                   >
                     <title>{`${s.label}: ${v}`}</title>
