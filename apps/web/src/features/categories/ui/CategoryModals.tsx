@@ -10,6 +10,7 @@ import {
   extractCategoryApiError,
   formatCategoryOptionLabel,
 } from "../domain/categories.model";
+import styles from "./Categories.module.css";
 
 interface AddCategoryModalProps {
   parent: Category | null;
@@ -56,31 +57,31 @@ export function AddCategoryModal({
 
   return (
     <div
-      className="modal-backdrop"
+      className={styles.modalBackdrop}
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-category-title"
     >
-      <div className="modal-dialog">
-        <h2 id="add-category-title" className="modal-title">
+      <div className={styles.modalDialog}>
+        <h2 id="add-category-title" className={styles.modalTitle}>
           {parent ? `Add subcategory under ${parent.name}` : "Add category"}
         </h2>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="cat-modal-form">
+        <form onSubmit={(e) => void handleSubmit(e)} className={styles.modalForm}>
           {error && (
-            <div className="cat-error-banner" role="alert">
+            <div className={styles.errorBanner} role="alert">
               {error}
             </div>
           )}
 
-          <div className="cat-field">
-            <label htmlFor="cat-add-name" className="cat-field-label">
+          <div className={styles.field}>
+            <label htmlFor="cat-add-name" className={styles.fieldLabel}>
               Name
             </label>
             <input
               id="cat-add-name"
               type="text"
-              className="cat-input"
+              className={styles.input}
               placeholder={parent ? "e.g., Coffee shops" : "e.g., Dining"}
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -89,13 +90,13 @@ export function AddCategoryModal({
             />
           </div>
 
-          <div className="cat-field">
-            <label htmlFor="cat-add-kind" className="cat-field-label">
+          <div className={styles.field}>
+            <label htmlFor="cat-add-kind" className={styles.fieldLabel}>
               Kind
             </label>
             <select
               id="cat-add-kind"
-              className="cat-select"
+              className={styles.select}
               value={parent ? parent.kind : kind}
               onChange={(e) => setKind(e.target.value as CategoryKind)}
               disabled={submitting || parent !== null}
@@ -107,17 +108,17 @@ export function AddCategoryModal({
               ))}
             </select>
             {parent && (
-              <span className="cat-field-hint">
+              <span className={styles.fieldHint}>
                 Subcategories inherit their parent&apos;s kind (
                 {CATEGORY_KIND_LABELS[parent.kind]}).
               </span>
             )}
           </div>
 
-          <div className="modal-actions">
+          <div className={styles.modalActions}>
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
+              className={`${styles.btnSecondary} ${styles.btnCompact}`}
               onClick={onClose}
               disabled={submitting}
             >
@@ -125,7 +126,7 @@ export function AddCategoryModal({
             </button>
             <button
               type="submit"
-              className="btn btn-primary btn-sm"
+              className={`${styles.btnPrimary} ${styles.btnCompact}`}
               disabled={submitting || !name.trim()}
             >
               {submitting ? "Creating…" : parent ? "Add subcategory" : "Create"}
@@ -185,30 +186,30 @@ export function MoveCategoryModal({
 
   return (
     <div
-      className="modal-backdrop"
+      className={styles.modalBackdrop}
       role="dialog"
       aria-modal="true"
       aria-labelledby="move-category-title"
     >
-      <div className="modal-dialog">
-        <h2 id="move-category-title" className="modal-title">
+      <div className={styles.modalDialog}>
+        <h2 id="move-category-title" className={styles.modalTitle}>
           Move &ldquo;{category.name}&rdquo;
         </h2>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="cat-modal-form">
+        <form onSubmit={(e) => void handleSubmit(e)} className={styles.modalForm}>
           {error && (
-            <div className="cat-error-banner" role="alert">
+            <div className={styles.errorBanner} role="alert">
               {error}
             </div>
           )}
 
-          <div className="cat-field">
-            <label htmlFor="cat-move-parent" className="cat-field-label">
+          <div className={styles.field}>
+            <label htmlFor="cat-move-parent" className={styles.fieldLabel}>
               Parent category ({CATEGORY_KIND_LABELS[category.kind]})
             </label>
             <select
               id="cat-move-parent"
-              className="cat-select"
+              className={styles.select}
               value={targetParentId}
               onChange={(e) => setTargetParentId(e.target.value)}
               disabled={submitting}
@@ -220,16 +221,16 @@ export function MoveCategoryModal({
                 </option>
               ))}
             </select>
-            <span className="cat-field-hint">
+            <span className={styles.fieldHint}>
               Only top-level {CATEGORY_KIND_LABELS[category.kind].toLowerCase()}{" "}
               categories can be parents (two levels max).
             </span>
           </div>
 
-          <div className="modal-actions">
+          <div className={styles.modalActions}>
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
+              className={`${styles.btnSecondary} ${styles.btnCompact}`}
               onClick={onClose}
               disabled={submitting}
             >
@@ -237,7 +238,7 @@ export function MoveCategoryModal({
             </button>
             <button
               type="submit"
-              className="btn btn-primary btn-sm"
+              className={`${styles.btnPrimary} ${styles.btnCompact}`}
               disabled={submitting}
             >
               {submitting ? "Moving…" : "Save location"}
@@ -307,26 +308,26 @@ export function DeleteCategoryModal({
 
   return (
     <div
-      className="modal-backdrop"
+      className={styles.modalBackdrop}
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-category-title"
     >
-      <div className="modal-dialog">
-        <h2 id="delete-category-title" className="modal-title">
+      <div className={styles.modalDialog}>
+        <h2 id="delete-category-title" className={styles.modalTitle}>
           Delete &ldquo;{category.name}&rdquo;
         </h2>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="cat-modal-form">
+        <form onSubmit={(e) => void handleSubmit(e)} className={styles.modalForm}>
           {error && (
-            <div className="cat-error-banner" role="alert">
+            <div className={styles.errorBanner} role="alert">
               {error}
             </div>
           )}
 
           {requiresReassign ? (
             <>
-              <p className="modal-body">
+              <p className={styles.modalBody}>
                 {category.txCount > 0
                   ? `This category has ${category.txCount} transaction${
                       category.txCount === 1 ? "" : "s"
@@ -334,13 +335,13 @@ export function DeleteCategoryModal({
                   : "Reassign existing rules and transactions to another category before deleting:"}
               </p>
 
-              <div className="cat-field">
-                <label htmlFor="cat-reassign-to" className="cat-field-label">
+              <div className={styles.field}>
+                <label htmlFor="cat-reassign-to" className={styles.fieldLabel}>
                   Reassign to
                 </label>
                 <select
                   id="cat-reassign-to"
-                  className="cat-select"
+                  className={styles.select}
                   value={reassignTo}
                   onChange={(e) => setReassignTo(e.target.value)}
                   disabled={submitting || candidates.length === 0}
@@ -359,16 +360,16 @@ export function DeleteCategoryModal({
               </div>
             </>
           ) : (
-            <p className="modal-body">
+            <p className={styles.modalBody}>
               Are you sure you want to permanently delete{" "}
               <strong>{category.name}</strong>? This action cannot be undone.
             </p>
           )}
 
-          <div className="modal-actions">
+          <div className={styles.modalActions}>
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
+              className={`${styles.btnSecondary} ${styles.btnCompact}`}
               onClick={onClose}
               disabled={submitting}
             >
@@ -376,7 +377,7 @@ export function DeleteCategoryModal({
             </button>
             <button
               type="submit"
-              className="btn btn-danger btn-sm"
+              className={styles.btnDanger}
               disabled={submitting || (requiresReassign && !reassignTo)}
             >
               {submitting
