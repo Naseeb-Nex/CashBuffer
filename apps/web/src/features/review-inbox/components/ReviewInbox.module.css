@@ -1,0 +1,331 @@
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.row:hover {
+  border-color: var(--nm-border-strong);
+}
+
+.rowTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.rowMain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--nm-text-muted);
+}
+
+.vendor {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--nm-text-primary);
+  word-break: break-word;
+}
+
+.vendorRaw {
+  font-size: 12px;
+  color: var(--nm-text-faint);
+  word-break: break-all;
+}
+
+.rowRight {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.amountWrap {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.amountInflow {
+  color: var(--nm-trend-up);
+}
+
+.amountOutflow {
+  color: var(--nm-text-primary);
+}
+
+.amountEmpty {
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--nm-text-muted);
+}
+
+.rowControls {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--nm-border-subtle);
+}
+
+.controlsLeft {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  flex: 1 1 320px;
+}
+
+.controlsActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 200px;
+}
+
+.fieldLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--nm-text-muted);
+}
+
+.select {
+  appearance: none;
+  padding: 8px 34px 8px 14px;
+  min-height: 38px;
+  background-color: var(--nm-bg-pill);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  border: 1px solid var(--nm-border);
+  border-radius: var(--nm-radius-pill);
+  color: var(--nm-text-primary);
+  font-size: 13px;
+  max-width: 100%;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.select:hover:not(:disabled) {
+  background-color: var(--nm-bg-pill-hover);
+  border-color: var(--nm-border-strong);
+}
+
+.select:focus {
+  border-color: var(--nm-border-focus);
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(122, 167, 230, 0.22);
+}
+
+.select:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.checkboxWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 4px;
+}
+
+.checkboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--nm-text-secondary);
+  cursor: pointer;
+  min-height: 32px;
+}
+
+.checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--nm-accent-blue);
+  cursor: pointer;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--nm-text-faint);
+}
+
+.chipInfo {
+  background: rgba(122, 167, 230, 0.14);
+  border-color: rgba(122, 167, 230, 0.35);
+  color: var(--nm-accent-blue-light);
+}
+
+.chipWarn {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fcd34d;
+}
+
+.chipAccent {
+  background: var(--nm-trend-up-bg);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: var(--nm-trend-up);
+}
+
+.chipDanger {
+  background: var(--nm-trend-down-bg);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: var(--nm-trend-down);
+}
+
+.chipMuted {
+  background: var(--nm-bg-pill);
+  border-color: var(--nm-border);
+  color: var(--nm-text-muted);
+}
+
+.linkPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: var(--nm-radius-pill);
+  background: var(--nm-bg-icon-btn);
+  border: 1px solid var(--nm-border);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--nm-text-secondary);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.linkPill:hover {
+  background: var(--nm-bg-icon-btn-hover);
+  color: var(--nm-text-primary);
+  border-color: var(--nm-border-strong);
+}
+
+.stateCard {
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.stateInner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.stateTitle {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--nm-text-primary);
+}
+
+.stateText {
+  font-size: 13px;
+  color: var(--nm-text-muted);
+  max-width: 420px;
+  line-height: 1.5;
+}
+
+.toastRegion {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 900;
+  width: min(calc(100% - 24px), 520px);
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--nm-bg-card-elevated);
+  border: 1px solid var(--nm-border-strong);
+  border-radius: var(--nm-radius-pill);
+  padding: 10px 12px 10px 20px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(12px);
+}
+
+.toastText {
+  font-size: 13px;
+  color: var(--nm-text-primary);
+  font-weight: 500;
+}
+
+.toastActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .row {
+    padding: 16px;
+  }
+
+  .rowControls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .controlsLeft {
+    flex-direction: column;
+    align-items: stretch;
+    flex: 1 1 auto;
+  }
+
+  .field {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .select {
+    width: 100%;
+  }
+
+  .controlsActions {
+    width: 100%;
+  }
+
+  .controlsActions :global(.btn) {
+    flex: 1 1 auto;
+  }
+
+  .toast {
+    flex-wrap: wrap;
+    border-radius: var(--nm-radius-card);
+    padding: 14px 16px;
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import styles from "./ReviewInbox.module.css";
 
 export interface RememberToggleProps {
   id?: string;
@@ -22,12 +23,12 @@ export function RememberToggle({
   const hintId = `${inputId}-hint`;
 
   return (
-    <div className="ri-checkbox-wrap">
-      <label htmlFor={inputId} className="ri-checkbox-label">
+    <div className={styles.checkboxWrap}>
+      <label htmlFor={inputId} className={styles.checkboxLabel}>
         <input
           id={inputId}
           type="checkbox"
-          className="ri-checkbox"
+          className={styles.checkbox}
           checked={checked}
           disabled={disabled}
           aria-describedby={isPerson ? hintId : undefined}
@@ -36,7 +37,7 @@ export function RememberToggle({
         <span>Remember this vendor</span>
       </label>
       {isPerson && (
-        <span id={hintId} className="ri-hint">
+        <span id={hintId} className={styles.hint}>
           Person transfer: off by default
         </span>
       )}

@@ -1,6 +1,7 @@
 "use client";
 
 import type { UndoBannerState } from "../hooks/useReviewInbox";
+import styles from "./ReviewInbox.module.css";
 
 export interface UndoToastProps {
   undoState: UndoBannerState | null;
@@ -16,14 +17,14 @@ export function UndoToast({
   busy = false,
 }: UndoToastProps) {
   return (
-    <div className="ri-toast-region" aria-live="polite">
+    <div className={styles.toastRegion} aria-live="polite">
       {undoState && (
-        <div className="ri-toast" role="status">
-          <span className="ri-toast-text">
+        <div className={styles.toast} role="status">
+          <span className={styles.toastText}>
             Updated {undoState.count}{" "}
             {undoState.count === 1 ? "transaction" : "transactions"}
           </span>
-          <div className="ri-toast-actions">
+          <div className={styles.toastActions}>
             <button
               type="button"
               className="btn btn-primary btn-sm"

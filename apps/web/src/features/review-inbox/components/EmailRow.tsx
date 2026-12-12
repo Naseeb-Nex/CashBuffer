@@ -4,6 +4,7 @@ import { formatDate } from "@/features/transactions/domain/transaction.service";
 import { safeGmailUrl, senderLabel } from "../domain/mappers";
 import type { InboxItem } from "../domain/types";
 import { ReasonChip } from "./ReasonChip";
+import styles from "./ReviewInbox.module.css";
 
 export interface EmailRowProps {
   item: InboxItem;
@@ -16,10 +17,13 @@ export function EmailRow({ item, onMarkHandled, busy = false }: EmailRowProps) {
   const sender = senderLabel(item);
 
   return (
-    <article className="ri-row" aria-label={`Unparsed email from ${sender}`}>
-      <div className="ri-row-top">
-        <div className="ri-row-main">
-          <div className="ri-meta">
+    <article
+      className={`nm-card ${styles.row}`}
+      aria-label={`Unparsed email from ${sender}`}
+    >
+      <div className={styles.rowTop}>
+        <div className={styles.rowMain}>
+          <div className={styles.meta}>
             <span>{formatDate(item.date)}</span>
             <span aria-hidden="true">·</span>
             <span>{sender}</span>
@@ -27,13 +31,13 @@ export function EmailRow({ item, onMarkHandled, busy = false }: EmailRowProps) {
           </div>
         </div>
 
-        <div className="ri-controls-actions">
+        <div className={styles.controlsActions}>
           {gmailUrl && (
             <a
               href={gmailUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="ri-link"
+              className={styles.linkPill}
             >
               Open in Gmail
             </a>

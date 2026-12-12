@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatDate, formatSignedCurrency } from "@/features/transactions/domain/transaction.service";
+import { BigAmount, Chip } from "@/shared/infrastructure/components/ui";
+import { formatDate } from "@/features/transactions/domain/transaction.service";
 import { formatCategoryLabel } from "../domain/mappers";
 import type { AutoRecentItem, Category } from "../domain/types";
 import { CategoryPicker } from "./CategoryPicker";
+import { currencySymbol } from "./InboxRow";
+import styles from "./ReviewInbox.module.css";
 
 export interface AutoRecentRowProps {
   item: AutoRecentItem;
@@ -27,38 +30,44 @@ export function AutoRecentRow({
     setSelectedCatId(item.categoryId ?? "");
   }, [item.categoryId]);
 
-  const amountText = formatSignedCurrency(
-    item.amount,
-    item.isInflow,
-    item.currency
-  );
+  const signedAmount = item.isInflow
+    ? Math.abs(item.amount)
+    : -Math.abs(item.amount);
 
   return (
-    <article className="ri-row" aria-label={`Auto-categorized ${item.vendorRaw}`}>
-      <div className="ri-row-top">
-        <div className="ri-row-main">
-          <div className="ri-meta">
+    <article
+      className={`nm-card ${styles.row}`}
+      aria-label={`Auto-categorized ${item.vendorRaw}`}
+    >
+      <div className={styles.rowTop}>
+        <div className={styles.rowMain}>
+          <div className={styles.meta}>
             <span>{formatDate(item.recordDate)}</span>
             <span aria-hidden="true">·</span>
             <span>{formatCategoryLabel(item.categoryId, categories, item.categoryName)}</span>
-            <span className="ri-badge-auto">auto</span>
+            <Chip className={styles.chipInfo}>auto</Chip>
           </div>
-          <div className="ri-vendor">{item.vendorRaw}</div>
+          <div className={styles.vendor}>{item.vendorRaw}</div>
         </div>
 
-        <div className="ri-row-right">
+        <div className={styles.rowRight}>
           <div
-            className={`ri-amount ${
-              item.isInflow ? "ri-amount--inflow" : "ri-amount--outflow"
+            className={`${styles.amountWrap} ${
+              item.isInflow ? styles.amountInflow : styles.amountOutflow
             }`}
           >
-            {amountText}
+            <BigAmount
+              value={signedAmount}
+              currency={currencySymbol(item.currency)}
+              size="sm"
+              showSign
+            />
           </div>
         </div>
       </div>
 
-      <div className="ri-row-controls">
-        <div className="ri-controls-left">
+      <div className={styles.rowControls}>
+        <div className={styles.controlsLeft}>
           <CategoryPicker
             id={`ri-auto-cat-${item.id}`}
             categories={categories}
@@ -68,7 +77,7 @@ export function AutoRecentRow({
           />
         </div>
 
-        <div className="ri-controls-actions">
+        <div className={styles.controlsActions}>
           <button
             type="button"
             className="btn btn-secondary btn-sm"
