@@ -253,7 +253,7 @@ function Facts({ plugin }: { plugin: PluginCatalogEntry }) {
     [t('plugins.detail.type'), <span className="inline-flex flex-wrap justify-end gap-x-2"><PluginTypes entry={plugin} /></span>],
     [t('plugins.detail.version'), <span className="tabular-nums">{plugin.version}</span>],
     [t('plugins.detail.license'), plugin.license],
-    [t('plugins.detail.requires'), <span className="tabular-nums">Securo {plugin.min_securo_version}+</span>],
+    [t('plugins.detail.requires'), <span className="tabular-nums">CashBuffer {plugin.min_securo_version}+</span>],
     [t('plugins.detail.workspaces'), workspacesLabel],
     ...(plugin.updated_at ? [[t('plugins.detail.updated'), relativeDate(plugin.updated_at, lang)] as [string, React.ReactNode]] : []),
     ...(plugin.added_at ? [[t('plugins.detail.added'), relativeDate(plugin.added_at, lang)] as [string, React.ReactNode]] : []),
