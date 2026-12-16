@@ -283,7 +283,7 @@ async def install_rule_pack(
     """
     if get_pack(pack_code) is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Rule pack not found")
-    lang = (ctx.user.preferences or {}).get("language", "pt-BR")
+    lang = (ctx.user.preferences or {}).get("language", "en")
     result = await rule_packs.install_rule_pack(
         session,
         ctx.workspace.id,

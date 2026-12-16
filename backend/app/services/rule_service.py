@@ -325,7 +325,7 @@ def _build_rules_from_templates(
 async def create_default_rules(
     session: AsyncSession,
     user_id: uuid.UUID,
-    lang: str = "pt-BR",
+    lang: str = "en",
     workspace_id: Optional[uuid.UUID] = None,
     *,
     commit: bool = True,

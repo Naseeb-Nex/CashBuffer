@@ -91,7 +91,7 @@ import { usePluginWidgets } from '@/hooks/use-plugin-reports'
 import { useEntryAvailability } from '@/hooks/use-entry-availability'
 import { useLibrary } from '@/contexts/library-context'
 
-function formatDate(dateStr: string, locale = 'pt-BR') {
+function formatDate(dateStr: string, locale = 'en-US') {
   return new Date(dateStr + 'T00:00:00').toLocaleDateString(locale)
 }
 

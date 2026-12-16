@@ -234,7 +234,7 @@ function creditCardCycleBoundaries(
   }
 }
 
-function formatDateStr(dateStr: string, locale = 'pt-BR') {
+function formatDateStr(dateStr: string, locale = 'en-US') {
   return new Date(dateStr + 'T00:00:00').toLocaleDateString(locale)
 }
 

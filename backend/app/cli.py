@@ -54,7 +54,7 @@ async def create_user(email: str, password: str) -> None:
             is_superuser=False,
             is_verified=True,
             preferences={
-                "language": "pt-BR",
+                "language": "en",
                 "date_format": "DD/MM/YYYY",
                 "timezone": "America/Sao_Paulo",
                 "currency_display": "USD",

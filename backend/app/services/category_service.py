@@ -53,7 +53,7 @@ class CategoryGroupNotFoundError(ValueError):
 async def create_default_categories(
     session: AsyncSession,
     user_id: uuid.UUID,
-    lang: str = "pt-BR",
+    lang: str = "en",
     workspace_id: Optional[uuid.UUID] = None,
     *,
     commit: bool = True,

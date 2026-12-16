@@ -121,7 +121,7 @@ async def install_rule_pack(
     workspace_id: uuid.UUID,
     user_id: uuid.UUID,
     pack_code: str,
-    lang: str = "pt-BR",
+    lang: str = "en",
     create_missing_categories: bool = False,
 ) -> RulePackInstallResult:
     """Install (or bring up to date) a built-in pack in a workspace, without a preview.
