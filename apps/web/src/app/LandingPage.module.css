@@ -1,0 +1,277 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  padding-top: 12px;
+}
+
+/* Hero Split */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: 36px;
+  padding: 20px 0 8px;
+}
+
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.heroTitle {
+  font-size: clamp(32px, 4.4vw, 52px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: var(--nm-text-primary);
+  max-width: 600px;
+}
+
+.heroSubtitle {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: var(--nm-text-secondary);
+  max-width: 520px;
+}
+
+.heroActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+/* Hero Novamint Preview Stack */
+.heroShowcase {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.glassHeroCard {
+  min-height: 196px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.glassAmountRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.glassMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.glassPills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.miniBars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 44px;
+  flex-shrink: 0;
+  opacity: 0.72;
+}
+
+.miniBar {
+  width: 3px;
+  border-radius: 9999px;
+  background: var(--nm-text-on-glass);
+}
+
+.miniStatsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.miniStatCard {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.miniStatHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.miniStatLabel {
+  font-size: 14px;
+  font-weight: 450;
+  color: var(--nm-text-secondary);
+}
+
+/* Features Section */
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.featuresHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sectionTitle {
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--nm-text-primary);
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.featureCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 248px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.featureCard:hover {
+  border-color: var(--nm-border-strong);
+  transform: translateY(-2px);
+}
+
+.featureCardBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.featureTitle {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--nm-text-primary);
+}
+
+.featureCopy {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--nm-text-secondary);
+}
+
+.featureMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--nm-border-subtle);
+  font-size: 12px;
+  color: var(--nm-text-muted);
+}
+
+.dotSep {
+  opacity: 0.5;
+}
+
+/* Footer */
+.footer {
+  margin-top: 8px;
+  padding: 24px 0 8px;
+  border-top: 1px solid var(--nm-border-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  font-size: 13px;
+  color: var(--nm-text-muted);
+}
+
+.footerBrand {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.footerBrandName {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--nm-text-primary);
+}
+
+.footerTagline {
+  color: var(--nm-text-muted);
+}
+
+.footerCopy {
+  color: var(--nm-text-muted);
+}
+
+@media (max-width: 1024px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .cardsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .featureCard {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    gap: 40px;
+    padding-top: 4px;
+  }
+
+  .hero {
+    padding: 8px 0 0;
+  }
+
+  .miniStatsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .glassAmountRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .miniBars {
+    display: none;
+  }
+}
