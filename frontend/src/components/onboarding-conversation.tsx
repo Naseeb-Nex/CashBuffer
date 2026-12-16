@@ -549,7 +549,7 @@ export function OnboardingConversation({ onLeaving, onDone }: Props) {
       >
         <div className="flex items-center gap-2">
           <ShellLogo size={22} className="text-primary" />
-          <h1 id="onboarding-title" className="sr-only text-sm font-semibold sm:not-sr-only">Securo</h1>
+          <h1 id="onboarding-title" className="sr-only text-sm font-semibold sm:not-sr-only">CashBuffer</h1>
         </div>
         <div className="flex items-center gap-2">
           <Select value={language} onValueChange={(lng) => void i18n.changeLanguage(lng)}>
