@@ -1,0 +1,59 @@
+import type { QueryClient } from '@tanstack/react-query'
+
+// Invalidate every "money view" query that can reflect the outcome of a
+// financial mutation — transaction list, dashboard summary/totals/charts,
+// account balances (sidebar + accounts page), budget comparison, and any
+// open drill-down overlay. Call this from every mutation that creates/
+// updates/deletes a transaction, transfer, or anything that shifts account
+// balances. Pages that also need to refresh entity-specific lists
+// (payees, connections, etc.) should invalidate those keys
+// on top of this call.
+export function invalidateCategoryQueries(queryClient: QueryClient) {
+  queryClient.invalidateQueries({ queryKey: ['categories'] })
+  // Both key families are currently used across the frontend. Invalidate both
+  // until callers have been migrated to a single convention.
+  queryClient.invalidateQueries({ queryKey: ['categoryGroups'] })
+  queryClient.invalidateQueries({ queryKey: ['category-groups'] })
+}
+
+export function invalidateFinancialQueries(queryClient: QueryClient) {
+  queryClient.invalidateQueries({ queryKey: ['transactions'] })
+  queryClient.invalidateQueries({ queryKey: ['dashboard'] })
+  queryClient.invalidateQueries({ queryKey: ['accounts'] })
+  queryClient.invalidateQueries({ queryKey: ['budgets'] })
+  queryClient.invalidateQueries({ queryKey: ['reports'] })
+  queryClient.invalidateQueries({ queryKey: ['goals'] })
+  queryClient.invalidateQueries({ queryKey: ['drill-down'] })
+  // Recurring price history is derived from linked transaction rows, so a
+  // financial mutation must refresh both consumers. The series list itself is
+  // not derived from transaction evidence: invalidating ['recurring'] here
+  // refetched every schedule on every transaction change. Explicit recurring
+  // create/update/delete/generate callbacks still invalidate the whole family.
+  queryClient.invalidateQueries({ queryKey: ['recurring', 'recent-price-changes'] })
+  queryClient.invalidateQueries({ queryKey: ['recurring', 'price-history'] })
+  queryClient.invalidateQueries({ queryKey: ['card-recurring'] })
+}
+
+// A bank sync (native, plugin or a new connection) can change its connections,
+// the money views and the investment side: holdings, their values and, once
+// trades are mirrored, each holding's trade ledger and the Performance tab
+// built from it. A new connection also takes a place in the account's usage
+// limits (ADR 0049). Refresh all of them so nothing waits for staleTime or a reload.
+export function invalidateSyncedRecords(queryClient: QueryClient) {
+  invalidateFinancialQueries(queryClient)
+  for (const key of [
+    'connections',
+    'quotas',
+    'assets',
+    'asset-groups',
+    'asset-values',
+    'asset-trend',
+    'asset-transactions',
+    'portfolio-trend',
+    'asset-performance',
+    'holding-trade-import',
+    'import-logs',
+  ]) {
+    queryClient.invalidateQueries({ queryKey: [key] })
+  }
+}

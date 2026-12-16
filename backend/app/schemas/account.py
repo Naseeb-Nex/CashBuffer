@@ -1,0 +1,326 @@
+import uuid
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Literal, Optional
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.core.currency import parse_supported_currency
+from app.schemas.bank_connection import AccountConnectionLinkRead
+
+LoanKind = Literal["mortgage", "auto", "personal", "student", "other"]
+LoanRatePeriod = Literal["monthly", "yearly_effective", "yearly_nominal"]
+LoanAmortization = Literal["price", "sac"]
+
+
+class LoanReadjustment(BaseModel):
+    """A correction of an indexed loan contract (see loan_schedule.Readjustment)."""
+
+    date: date
+    # A deflation index can correct the contract down, so a negative percent
+    # is allowed; -100 would wipe the debt out and is not a correction.
+    percent: Decimal = Field(gt=-100, le=100, max_digits=9, decimal_places=6)
+
+
+class LoanReadjustmentRead(BaseModel):
+    date: date
+    percent: float
+
+
+def _check_readjustments(value: Optional[list[LoanReadjustment]]) -> Optional[list[LoanReadjustment]]:
+    if value is None:
+        return value
+    if len({readjustment.date for readjustment in value}) != len(value):
+        raise ValueError("Two readjustments share a date; combine them into one")
+    return sorted(value, key=lambda readjustment: readjustment.date)
+
+
+class AccountBase(BaseModel):
+    name: str
+    type: str
+    balance: Decimal
+    currency: str = "USD"
+    # Loan accounts only: the property or vehicle the loan is secured against.
+    secured_asset_id: Optional[uuid.UUID] = None
+
+
+class AccountCreate(BaseModel):
+    name: str
+    type: str
+    balance: Decimal = Decimal("0.00")
+    balance_date: Optional[date] = None
+    # `validate_default` so an instance that does not support USD refuses the
+    # omitted field too instead of storing it unvalidated.
+    currency: str = Field(default="USD", validate_default=True)
+    secured_asset_id: Optional[uuid.UUID] = None
+    credit_limit: Optional[Decimal] = None
+    statement_close_day: Optional[int] = None
+    payment_due_day: Optional[int] = None
+    minimum_payment: Optional[Decimal] = None
+    card_brand: Optional[str] = None
+    card_level: Optional[str] = None
+    # Loan accounts only: contract terms, all optional (see loan_schedule.py).
+    loan_kind: Optional[LoanKind] = None
+    loan_original_amount: Optional[Decimal] = Field(default=None, gt=0)
+    loan_interest_rate: Optional[Decimal] = Field(default=None, ge=0, le=100)
+    loan_rate_period: Optional[LoanRatePeriod] = None
+    loan_term_months: Optional[int] = Field(default=None, ge=1, le=600)
+    loan_first_payment_date: Optional[date] = None
+    loan_amortization: Optional[LoanAmortization] = None
+    loan_readjustments: Optional[list[LoanReadjustment]] = Field(default=None, max_length=600)
+
+    _readjustments = field_validator("loan_readjustments")(_check_readjustments)
+
+    @field_validator("currency", mode="before")
+    @classmethod
+    def check_currency(cls, value: object) -> object:
+        # The column is varchar(3): " eur " reached the database and failed
+        # there with a 500, while "brl" and "XYZ" were stored as typed.
+        return parse_supported_currency(value) if isinstance(value, str) else value
+
+
+class AccountUpdate(BaseModel):
+    name: Optional[str] = None
+    display_name: Optional[str] = None
+    type: Optional[str] = None
+    secured_asset_id: Optional[uuid.UUID] = None
+    balance: Optional[Decimal] = None
+    balance_date: Optional[date] = None
+    credit_limit: Optional[Decimal] = None
+    statement_close_day: Optional[int] = None
+    payment_due_day: Optional[int] = None
+    minimum_payment: Optional[Decimal] = None
+    card_brand: Optional[str] = None
+    card_level: Optional[str] = None
+    # Loan accounts only: contract terms, all optional (see loan_schedule.py).
+    loan_kind: Optional[LoanKind] = None
+    loan_original_amount: Optional[Decimal] = Field(default=None, gt=0)
+    loan_interest_rate: Optional[Decimal] = Field(default=None, ge=0, le=100)
+    loan_rate_period: Optional[LoanRatePeriod] = None
+    loan_term_months: Optional[int] = Field(default=None, ge=1, le=600)
+    loan_first_payment_date: Optional[date] = None
+    loan_amortization: Optional[LoanAmortization] = None
+    loan_readjustments: Optional[list[LoanReadjustment]] = Field(default=None, max_length=600)
+
+    _readjustments = field_validator("loan_readjustments")(_check_readjustments)
+
+
+class AccountReservedBalanceRead(BaseModel):
+    """Provider-held reserved funds inside an account (cofrinhos). Read-only:
+    the sync owns these rows, so they are absent from Create/Update."""
+
+    id: uuid.UUID
+    external_id: str
+    name: Optional[str] = None
+    currency: str
+    amount: float
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class BillSettlementRead(BaseModel):
+    """What was paid of a closed credit-card bill (ADR 0085)."""
+
+    due_date: date
+    total_amount: float
+    currency: str
+    status: Literal["open", "partial", "paid"]
+    paid_amount: float
+    # Payments the bank has not confirmed yet, not part of `paid_amount`.
+    pending_amount: float
+    remaining_amount: float
+    last_payment_date: Optional[date] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class AccountRead(AccountBase):
+    id: uuid.UUID
+    user_id: uuid.UUID
+    connection_id: Optional[uuid.UUID] = None
+    external_id: Optional[str] = None
+    display_name: Optional[str] = None
+    # Last 4 chars of the bank's identifier, when the provider exposes one.
+    # Read-only: absent from AccountUpdate because sync owns it.
+    masked_number: Optional[str] = None
+    # The account's own institution (issue #345), falling back to the linked
+    # BankConnection's when the provider doesn't distinguish. Null for manual
+    # accounts.
+    institution_name: Optional[str] = None
+    institution_logo_url: Optional[str] = None
+    current_balance: float = 0.0
+    # Provider-owned reserves are a separate display-only breakdown. Their
+    # relationship to the provider's balance is not guaranteed (ADR 0022).
+    reserved_balances: list[AccountReservedBalanceRead] = []
+    # Sum of the same-currency reservations, in the account's currency.
+    reserved_total: float = 0.0
+    previous_balance: Optional[float] = None
+    # Date of the opening-balance transaction; null when there is none.
+    balance_date: Optional[date] = None
+    balance_primary: Optional[float] = None
+    # True when the account is in a foreign currency and no real FX rate is
+    # available, so balance_primary is left unset rather than a 1:1 guess.
+    fx_fallback: bool = False
+    credit_limit: Optional[float] = None
+    available_credit: Optional[float] = None
+    statement_close_day: Optional[int] = None
+    payment_due_day: Optional[int] = None
+    next_close_date: Optional[date] = None
+    next_due_date: Optional[date] = None
+    # The card's newest closed bill. Null when there is none to speak of; the
+    # due dates above then say all that is known.
+    current_bill: Optional[BillSettlementRead] = None
+    minimum_payment: Optional[float] = None
+    card_brand: Optional[str] = None
+    card_level: Optional[str] = None
+    loan_kind: Optional[str] = None
+    loan_original_amount: Optional[float] = None
+    loan_interest_rate: Optional[float] = None
+    loan_rate_period: Optional[str] = None
+    loan_term_months: Optional[int] = None
+    loan_first_payment_date: Optional[date] = None
+    loan_amortization: Optional[str] = None
+    loan_readjustments: Optional[list[LoanReadjustmentRead]] = None
+    shared_balance_group: Optional[str] = None
+    # Open bill of a card on a shared credit line (earliest due_date on or
+    # after today), in the account's currency. The sidebar leads with it so
+    # every card stops repeating the contract-wide balance. Null when the
+    # card has no such bill, and for all accounts outside a shared line.
+    open_bill_total: Optional[float] = None
+    # Same bill converted to the user's primary currency. None when the
+    # account is already in it or no real FX rate is available.
+    open_bill_total_primary: Optional[float] = None
+    is_closed: bool = False
+    closed_at: Optional[datetime] = None
+    connection_links: list[AccountConnectionLinkRead] = []
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class AccountCardRead(BaseModel):
+    id: uuid.UUID
+    account_id: uuid.UUID
+    masked_number: str
+    label: Optional[str] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class AccountCardLabelUpdate(BaseModel):
+    id: uuid.UUID
+    # Required so an item without a label cannot erase one by accident; an
+    # explicit empty value clears the alias. The final four is never editable
+    # here because it is supplied by the financial institution.
+    label: str = Field(max_length=80)
+
+    @field_validator("label")
+    @classmethod
+    def _reject_nul(cls, value: str) -> str:
+        if "\x00" in value:
+            raise ValueError("Label cannot contain a NUL character")
+        return value
+
+
+class AccountCardsUpdate(BaseModel):
+    cards: list[AccountCardLabelUpdate] = Field(default_factory=list, max_length=100)
+
+
+class CreditCardBillRead(BaseModel):
+    """Provider-agnostic credit-card bill (fatura) — issue #92.
+
+    Provider-specific extras live in `raw_data` on the model but are not
+    exposed here so that consumers don't form provider-shaped dependencies.
+    """
+
+    id: uuid.UUID
+    account_id: uuid.UUID
+    external_id: str
+    due_date: date
+    total_amount: float
+    currency: str
+    minimum_payment: Optional[float] = None
+    # Null while the bill is still open for purchases.
+    settlement: Optional[BillSettlementRead] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class AccountSummary(BaseModel):
+    account_id: uuid.UUID
+    current_balance: float
+    opening_balance: float
+    monthly_income: float
+    monthly_expenses: float
+    projected_income: float = 0.0
+    projected_expenses: float = 0.0
+    current_balance_primary: Optional[float] = None
+    opening_balance_primary: Optional[float] = None
+    monthly_income_primary: Optional[float] = None
+    monthly_expenses_primary: Optional[float] = None
+    projected_income_primary: Optional[float] = None
+    projected_expenses_primary: Optional[float] = None
+    # True when no real FX rate is available, so the *_primary fields are
+    # left unset rather than a 1:1 guess.
+    fx_fallback: bool = False
+
+
+class AccountRunningBalancePoint(BaseModel):
+    """End-of-day balance on the account page's walk (#1202)."""
+
+    date: date
+    balance: float
+    balance_primary: Optional[float] = None
+
+
+class LoanInstallmentRead(BaseModel):
+    number: int
+    due_date: date
+    payment: float
+    interest: float
+    principal: float
+    balance: float
+    # The combined percent of the readjustments applied from this installment on.
+    readjusted_by: Optional[float] = None
+
+
+class LoanScheduleRead(BaseModel):
+    """A loan's payment schedule, computed from its contract terms on read."""
+
+    account_id: uuid.UUID
+    currency: str
+    # What the account's own transactions say is still owed (never negative).
+    current_debt: float
+    # False until every term the schedule needs is set; `missing` lists them.
+    configured: bool
+    missing: list[str] = []
+    monthly_payment: Optional[float] = None
+    payments_due: Optional[int] = None
+    remaining_payments: Optional[int] = None
+    next_payment: Optional[LoanInstallmentRead] = None
+    scheduled_balance: Optional[float] = None
+    # Positive when less is owed than the contract expects by now.
+    ahead_by: Optional[float] = None
+    total_interest: Optional[float] = None
+    total_paid: Optional[float] = None
+    payoff_date: Optional[date] = None
+    projected_payoff_date: Optional[date] = None
+    paid_off: bool = False
+    installments: list[LoanInstallmentRead] = []
+
+
+class LoanBalanceUpdate(BaseModel):
+    """What the lender says is owed on a date, to bring the ledger in line."""
+
+    balance: Decimal = Field(ge=0)
+    date: date
+    description: str = Field(min_length=1, max_length=500)
+    # Category of the adjustment when the debt grew (interest, indexation).
+    category_id: Optional[uuid.UUID] = None
+
+
+class LoanBalanceAdjustment(BaseModel):
+    # Positive when the debt grew, negative when it fell, zero when the
+    # ledger already matched and nothing was recorded.
+    adjustment: float
+    current_debt: float
+    transaction_id: Optional[uuid.UUID] = None
