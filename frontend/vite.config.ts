@@ -118,7 +118,7 @@ export default defineConfig(async ({ mode }) => {
     server: {
       port: 5173,
       host: '0.0.0.0',
-      allowedHosts: getFrontendHost(frontendUrl),
+      allowedHosts: Array.from(new Set(['localhost', '100.81.175.22', ...getFrontendHost(frontendUrl)])),
       proxy: {
         '/api': {
           target: backendUrl ?? 'http://localhost:8000',

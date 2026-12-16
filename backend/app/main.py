@@ -295,7 +295,11 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.frontend_url],
+    allow_origins=list(dict.fromkeys([
+        settings.frontend_url,
+        "http://localhost:5200",
+        "http://100.81.175.22:5200",
+    ])),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
