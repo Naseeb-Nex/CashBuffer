@@ -1,17 +1,16 @@
 apiVersion: v2
-name: securo
-description: A Helm chart for Securo Finance, an open-source personal finance application.
+name: cashbuffer
+description: A Helm chart for CashBuffer, an open-source personal finance application based on Securo.
 type: application
 version: 0.27.0
 appVersion: "0.27.0"
-icon: https://raw.githubusercontent.com/securo-finance/securo/main/favicons/android-icon-192x192.png
-home: https://github.com/securo-finance/securo
+home: https://github.com/Naseeb-Nex/CashBuffer
 sources:
-  - https://github.com/securo-finance/securo
+  - https://github.com/Naseeb-Nex/CashBuffer
 keywords:
   - finance
   - accounting
-  - securo
+  - cashbuffer
 annotations:
   # Artifact Hub only accepts ai-machine-learning, database,
   # integration-delivery, monitoring-logging, networking, security, storage or
@@ -22,10 +21,10 @@ annotations:
   artifacthub.io/category: skip-prediction
   artifacthub.io/license: "AGPL-3.0"
   artifacthub.io/images: |
-    - name: securo-backend
-      image: ghcr.io/securo-finance/securo-backend:latest
-    - name: securo-frontend
-      image: ghcr.io/securo-finance/securo-frontend:latest
+    - name: cashbuffer-backend
+      image: ghcr.io/naseeb-nex/cashbuffer-backend:latest
+    - name: cashbuffer-frontend
+      image: ghcr.io/naseeb-nex/cashbuffer-frontend:latest
   artifacthub.io/links: |
     - name: Source
-      url: https://github.com/securo-finance/securo
+      url: https://github.com/Naseeb-Nex/CashBuffer/tree/base/securo

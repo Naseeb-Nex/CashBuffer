@@ -76,9 +76,9 @@ URL_PATTERN = re.compile(
 # over the text as the reader gets it, not only as the admin wrote it: a host
 # name can be assembled from the values, and `reset{minutes}.com` is no
 # address in the template while `reset60.com` is one in the message.
-CHECK_LINK = "https://securo.example/reset-password?token=check"
-CHECK_VALUES = {"app_name": "Securo", "link": CHECK_LINK, "minutes": 60}
-FIRST_ACCESS_CHECK_VALUES = {"app_name": "Securo", "link": CHECK_LINK, "lifetime": "72 hours"}
+CHECK_LINK = "https://cashbuffer.example/reset-password?token=check"
+CHECK_VALUES = {"app_name": "CashBuffer", "link": CHECK_LINK, "minutes": 60}
+FIRST_ACCESS_CHECK_VALUES = {"app_name": "CashBuffer", "link": CHECK_LINK, "lifetime": "72 hours"}
 
 
 class EmailDisabled(RuntimeError):
@@ -386,7 +386,7 @@ def password_reset_email(
     language: object,
     token_minutes: int,
     *,
-    app_name: str = "Securo",
+    app_name: str = "CashBuffer",
     templates: dict[str, dict[str, str]] | None = None,
 ) -> Email:
     """The recovery message in the account's language."""
@@ -444,7 +444,7 @@ def first_access_email(
     language: object,
     token_minutes: int,
     *,
-    app_name: str = "Securo",
+    app_name: str = "CashBuffer",
     templates: dict[str, dict[str, str]] | None = None,
 ) -> Email:
     """The first-access message in the account's language."""

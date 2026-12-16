@@ -104,7 +104,7 @@
     "invitationRevoked": "Meghívó visszavonva"
   },
   "app": {
-    "name": "Securo",
+    "name": "CashBuffer",
     "versionAriaLabel": "Futó verzió: {{version}}",
     "versionLabel": "Verzió: {{version}}",
     "updateAvailable": "Frissítés érhető el",
@@ -289,7 +289,7 @@
       "presetTracking": "Befizetések követése",
       "presetDocument": "Dokumentumok kiállítása",
       "presetTrackingHint": "Máshol számlázol. Itt azt követed, ki tartozik neked, és megérkezett-e a pénz.",
-      "presetDocumentHint": "A Securo készíti el a számlát, amit az ügyfeled megkap. Ehhez meg kell adnod, mit számlázol.",
+      "presetDocumentHint": "A CashBuffer készíti el a számlát, amit az ügyfeled megkap. Ehhez meg kell adnod, mit számlázol.",
       "numberPrefix": "Sorszám előtagja",
       "paymentTerms": "Fizetési határidő (nap)",
       "issuerName": "Vállalkozásod neve",
@@ -468,7 +468,7 @@
       "notOurs": "A dokumentumot máshol állították ki",
       "notOursHint": "Csatold a kapott fájlt, és itt pontosan úgy jelenik meg, ahogy megérkezett.",
       "ourPage": "Számla",
-      "rendered": "Készítette: Securo · {{date}}",
+      "rendered": "Készítette: CashBuffer · {{date}}",
       "kindLabel": "Dokumentum típusa",
       "fromSystem": "Forrás: {{source}} · {{date}}",
       "fromUpload": "Feltöltve · {{date}}"
@@ -1117,11 +1117,11 @@
     "amountErrors": {
       "notPositive": "Az összegnek nagyobbnak kell lennie nullánál.",
       "tooSmall": "Az összegnek legalább 0,01-nek kell lennie.",
-      "tooLarge": "Az összeg nagyobb annál, amit a Securo tárolni tud.",
+      "tooLarge": "Az összeg nagyobb annál, amit a CashBuffer tárolni tud.",
       "convertedNegative": "Az átváltott összeg nem lehet negatív.",
-      "convertedTooLarge": "Az átváltott összeg nagyobb annál, amit a Securo tárolni tud.",
+      "convertedTooLarge": "Az átváltott összeg nagyobb annál, amit a CashBuffer tárolni tud.",
       "rateNotPositive": "Az árfolyam nem lehet negatív. A nulla árfolyam csak akkor fogadható el, ha az átváltott összeg nullára kerekítődik.",
-      "rateTooLarge": "Az árfolyam nagyobb annál, amit a Securo tárolni tud.",
+      "rateTooLarge": "Az árfolyam nagyobb annál, amit a CashBuffer tárolni tud.",
       "required": "Adjon meg egy összeget."
     },
     "uncategorized": "Kategorizálatlan",
@@ -1520,7 +1520,7 @@
       "openBridge": "Token generálása a SimpleFIN Bridge-en",
       "tokenLabel": "Beállítási token",
       "tokenPlaceholder": "Illeszd be a kapott tokent…",
-      "tokenHelp": "A beállítási token egyszer használható. A Securo egy privát hozzáférési URL-t kér le vele, és azt titkosítva tárolja.",
+      "tokenHelp": "A beállítási token egyszer használható. A CashBuffer egy privát hozzáférési URL-t kér le vele, és azt titkosítva tárolja.",
       "connect": "Csatlakozás",
       "connecting": "Csatlakozás…",
       "simplefin": {
@@ -1593,7 +1593,7 @@
     "colBalance": "Fennálló tartozás",
     "adjustAction": "Egyenleg frissítése",
     "adjustTitle": "Fennálló tartozás frissítése",
-    "adjustHint": "Add meg a hitelező által közölt egyenleget. A Securo a különbséget egy tranzakcióként rögzíti ezen a hitelen, így az indexált vagy újratárgyalt szerződések egyeznek a bankkal.",
+    "adjustHint": "Add meg a hitelező által közölt egyenleget. A CashBuffer a különbséget egy tranzakcióként rögzíti ezen a hitelen, így az indexált vagy újratárgyalt szerződések egyeznek a bankkal.",
     "adjustBalance": "Fennálló tartozás",
     "adjustDate": "Kivonat dátuma",
     "adjustDescription": "Leírás",
@@ -1862,7 +1862,7 @@
     "priceChangeAmount": "{{old}} → {{new}}",
     "priceChangeDelta": "{{absolute}} ({{percent}})",
     "priceChangeGap": "After a {{days}}-day gap",
-    "priceChangeInsufficient": "At least 3 matched posted charges are needed before Securo reports a stable price change.",
+    "priceChangeInsufficient": "At least 3 matched posted charges are needed before CashBuffer reports a stable price change.",
     "summaryIncome": "Bevételek",
     "summaryExpenses": "Kiadások",
     "summaryNet": "Nettó",
@@ -2271,11 +2271,11 @@
     "outflowColumn": "Kimenő oszlop",
     "selectColumn": "Válassz oszlopot...",
     "columnMapping": "Oszlopok hozzárendelése",
-    "columnMappingHint": "Rendeld hozzá a CSV-oszlopaidat a Securo mezőihez. Hagyd automatikus felismerésen, ha a felismert oszlopot szeretnéd megtartani.",
-    "columnMappingHintXlsx": "Rendeld hozzá a XLSX-oszlopaidat a Securo mezőihez. Hagyd automatikus felismerésen, ha a felismert oszlopot szeretnéd megtartani.",
+    "columnMappingHint": "Rendeld hozzá a CSV-oszlopaidat a CashBuffer mezőihez. Hagyd automatikus felismerésen, ha a felismert oszlopot szeretnéd megtartani.",
+    "columnMappingHintXlsx": "Rendeld hozzá a XLSX-oszlopaidat a CashBuffer mezőihez. Hagyd automatikus felismerésen, ha a felismert oszlopot szeretnéd megtartani.",
     "columnAutoDetect": "Automatikus felismerés",
-    "mappingNeeded": "Nem sikerült automatikusan felismerni a CSV-oszlopaidat. A folytatáshoz rendeld hozzá őket lent a Securo mezőihez.",
-    "mappingNeededXlsx": "Nem sikerült automatikusan felismerni a XLSX-oszlopaidat. A folytatáshoz rendeld hozzá őket lent a Securo mezőihez.",
+    "mappingNeeded": "Nem sikerült automatikusan felismerni a CSV-oszlopaidat. A folytatáshoz rendeld hozzá őket lent a CashBuffer mezőihez.",
+    "mappingNeededXlsx": "Nem sikerült automatikusan felismerni a XLSX-oszlopaidat. A folytatáshoz rendeld hozzá őket lent a CashBuffer mezőihez.",
     "failedRowsWarning": "A fájl {{count}} sorát nem sikerült feldolgozni, ezért kihagytuk.",
     "viewDetails": "Részletek",
     "failedRowsTitle": "Fel nem dolgozott CSV-sorok",
@@ -3129,11 +3129,11 @@
     "you": "te",
     "memberName": "Név",
     "memberEmail": "E-mail",
-    "memberEmailHint": "Nem kötelező — hasznos, ha később meghívod Securo-felhasználónak.",
-    "linkedUser": "Kapcsolt Securo-felhasználó",
+    "memberEmailHint": "Nem kötelező — hasznos, ha később meghívod CashBuffer-felhasználónak.",
+    "linkedUser": "Kapcsolt CashBuffer-felhasználó",
     "linkedUserNone": "— Nincs kapcsolva (nem felhasználó) —",
-    "linkedUserHint": "Válassz egy meglévő Securo-felhasználót, akihez a tagot kapcsolod, vagy hagyd kapcsolat nélkül, ha nem felhasználót adsz hozzá (pl. valakit, akinek még nincs fiókja).",
-    "willLinkToUser": "Kapcsolva lesz a meglévő Securo-felhasználóhoz: {{email}}",
+    "linkedUserHint": "Válassz egy meglévő CashBuffer-felhasználót, akihez a tagot kapcsolod, vagy hagyd kapcsolat nélkül, ha nem felhasználót adsz hozzá (pl. valakit, akinek még nincs fiókja).",
+    "willLinkToUser": "Kapcsolva lesz a meglévő CashBuffer-felhasználóhoz: {{email}}",
     "sharedWithYou": "Megosztva veled",
     "sharedRowBadge": "Megosztott · {{group}}",
     "sharedRowBadgeAuthor": "{{author}} · {{group}}",
@@ -3218,7 +3218,7 @@
     "show": "Értékek megjelenítése"
   },
   "setup": {
-    "title": "Üdvözöl a Securo",
+    "title": "Üdvözöl a CashBuffer",
     "description": "Hozd létre az adminisztrátori fiókodat a kezdéshez.",
     "confirmPassword": "Jelszó megerősítése",
     "createAdmin": "Adminisztrátori fiók létrehozása",
@@ -3256,11 +3256,11 @@
     "passwordLabel": "Jelszó (nem kötelező)",
     "passwordPlaceholder": "Hagyd üresen titkosítatlan mentéshez",
     "passwordTooShort": "Legalább {{min}} karaktert adj meg",
-    "encryptionNote": "Az archívum AES-256 titkosítású, és bármely szabványos tömörítőprogrammal megnyitható. A Securo nem tárolja ezt a jelszót, és nélküle nem tudja helyreállítani a fájlt.",
+    "encryptionNote": "Az archívum AES-256 titkosítású, és bármely szabványos tömörítőprogrammal megnyitható. A CashBuffer nem tárolja ezt a jelszót, és nélküle nem tudja helyreállítani a fájlt.",
     "successEncrypted": "A titkosított biztonsági mentés sikeresen letöltve",
     "restoreSuccess": "A biztonsági mentés visszaállítva a(z) {{name}} munkaterületre",
     "runSuccess": "Biztonsági mentés létrehozva",
-    "uploadDescription": "Tölts fel egy Securo biztonsági mentést tartalmazó ZIP-fájlt, tekintsd meg az előnézetét, majd állítsd vissza – alapértelmezés szerint egy új munkaterületre.",
+    "uploadDescription": "Tölts fel egy CashBuffer biztonsági mentést tartalmazó ZIP-fájlt, tekintsd meg az előnézetét, majd állítsd vissza – alapértelmezés szerint egy új munkaterületre.",
     "menu": "Biztonsági mentések",
     "storedDescription": "A „Biztonsági mentés indítása” művelettel vagy a munkaterület ütemezése alapján létrehozott mentések.",
     "content": {
@@ -3341,7 +3341,7 @@
     "title": "Szerverfrissítés",
     "runningLabel": "futó verzió",
     "newVersionAvailable": "Új verzió érhető el:",
-    "description": "Elérhető a Securo új verziója. Érdemes frissítened, ha:",
+    "description": "Elérhető a CashBuffer új verziója. Érdemes frissítened, ha:",
     "reasonFeatures": "Szeretnéd elérni a legújabb funkciókat és fejlesztéseket",
     "reasonBugs": "Olyan problémákba ütközöl, amelyeket az új verzió megoldhat",
     "releaseNotesHintBefore": "Frissítés előtt javasoljuk, hogy nézd át a",
@@ -3420,9 +3420,9 @@
     },
     "settings": {
       "title": "Adminisztrációs beállítások",
-      "managedTitle": "Ezt a példányt a Securo kezeli",
+      "managedTitle": "Ezt a példányt a CashBuffer kezeli",
       "managedDesc": "Az ezen az oldalon lévő példánybeállításokat a példány üzemeltetője határozza meg. Mindenkire érvényesek, és itt nem módosíthatók.",
-      "managedReadOnly": "A Securo állította be",
+      "managedReadOnly": "A CashBuffer állította be",
       "registrationTitle": "Regisztráció",
       "registration": "Felhasználói regisztráció engedélyezése",
       "registrationDesc": "Ha ki van kapcsolva, csak adminisztrátorok hozhatnak létre új felhasználói fiókot.",
@@ -3484,7 +3484,7 @@
     "gettingStartedDesc": "Bármikor visszatérhetsz ehhez a listához. Minden lépés magától kipipálódik."
   },
   "onboardingChat": {
-    "hello": "Szia! Securo vagyok. Pár gyors koppintás, és mindent ahhoz igazítok, amit szeretnél.",
+    "hello": "Szia! CashBuffer vagyok. Pár gyors koppintás, és mindent ahhoz igazítok, amit szeretnél.",
     "askName": "Hogy szólíthatlak?",
     "namePlaceholder": "A keresztneved",
     "niceNamed": "Örülök, hogy megismerhetlek, {{name}}.",
@@ -3498,9 +3498,9 @@
     "askBusinessName": "Mi a vállalkozás neve? Nyitok neki egy külön munkaterületet, elválasztva a saját pénzedtől.",
     "businessNameLabel": "Vállalkozás neve",
     "defaultBusinessName": "A vállalkozásom",
-    "askIntents": "Miben segítsen neked a Securo?",
-    "askIntentsCouple": "Miben segítsen nektek a Securo?",
-    "askIntentsBusiness": "Miben segítsen a Securo a vállalkozásnak?",
+    "askIntents": "Miben segítsen neked a CashBuffer?",
+    "askIntentsCouple": "Miben segítsen nektek a CashBuffer?",
+    "askIntentsBusiness": "Miben segítsen a CashBuffer a vállalkozásnak?",
     "pickUpTo": "Válassz legfeljebb {{count}} lehetőséget",
     "intents": {
       "debt": "Megszabadulni az adósságtól és a kártyakamatoktól",
@@ -3610,18 +3610,18 @@
       "import": "Kivonat importálása",
       "dashboard": "Később"
     },
-    "settingUp": "A Securo beállítása…",
+    "settingUp": "A CashBuffer beállítása…",
     "skip": "Kihagyás",
     "continue": "Tovább",
     "skipped": "Kihagyás",
     "skipAll": "Beállítás kihagyása",
-    "helloNamed": "Szia, {{name}}! Securo vagyok. Pár gyors koppintás, és mindent ahhoz igazítok, amit szeretnél.",
+    "helloNamed": "Szia, {{name}}! CashBuffer vagyok. Pár gyors koppintás, és mindent ahhoz igazítok, amit szeretnél.",
     "pickUpToOrWrite": "Válassz legfeljebb {{count}}-t, vagy írd le a saját szavaiddal lent",
     "followUpPlaceholder": "Vagy válaszolj a saját szavaiddal…",
     "thinking": "Gondolkodom…",
     "signOff": "Bármikor szükséged van rám, számíthatsz rám. Itt találsz a csevegőben. Végig melletted leszek a pénzügyi céljaid felé vezető úton.",
     "chatTitle": "Első lépések",
-    "typing": "A Securo ír",
+    "typing": "A CashBuffer ír",
     "introWelcome": "Üdv",
     "introWelcomeNamed": "Üdv, {{name}}",
     "introTagline": "A pénzed, a te szabályaid szerint.",
@@ -3709,7 +3709,7 @@
       }
     },
     "title": "Ügynökök",
-    "subtitle": "Építs beszélgetős asszisztenseket a Securo-adataidra. Minden ügynöknek saját tudásbázisa, eszközei és szolgáltatója lehet.",
+    "subtitle": "Építs beszélgetős asszisztenseket a CashBuffer-adataidra. Minden ügynöknek saját tudásbázisa, eszközei és szolgáltatója lehet.",
     "newAgent": "Új ügynök",
     "newConversation": "Új beszélgetés",
     "conversationsCount": "Beszélgetések",
@@ -3980,14 +3980,14 @@
     },
     "mcpExternal": {
       "title": "Külső MCP-hozzáférés",
-      "subtitle": "Csatlakoztass egy külső ügynököt (Claude Desktop, ChatGPT, n8n, saját kliens) a Securo beépített MCP-szerveréhez. Az alábbi token a felhasználódhoz kötött, és {{days}} nap múlva lejár.",
+      "subtitle": "Csatlakoztass egy külső ügynököt (Claude Desktop, ChatGPT, n8n, saját kliens) a CashBuffer beépített MCP-szerveréhez. Az alábbi token a felhasználódhoz kötött, és {{days}} nap múlva lejár.",
       "copy": "Másolás",
       "copied": "Másolva",
       "copyFailed": "A másolás nem sikerült",
       "mint": "Token generálása",
       "minting": "Generálás…",
       "mintFailed": "Nem sikerült tokent generálni",
-      "warning": "Másold ki most — a Securo nem tárolja a tokent, ezért később nem tudjuk újra megmutatni. Visszavonni az AGENTS_MCP_JWT_SECRET lecserélésével lehet.",
+      "warning": "Másold ki most — a CashBuffer nem tárolja a tokent, ezért később nem tudjuk újra megmutatni. Visszavonni az AGENTS_MCP_JWT_SECRET lecserélésével lehet.",
       "regenerate": "Újabb generálása",
       "snippets": {
         "token": "Token",
@@ -4002,7 +4002,7 @@
     },
     "connections": {
       "title": "MI-szolgáltatók",
-      "subtitle": "Az MI-szolgáltatások, amelyeket a Securo használhat: helyi Ollama, OpenAI, Anthropic vagy bármely OpenAI-kompatibilis szerver. Mindegyiket egyszer add hozzá; az ügynökök, a dokumentumolvasás és a hangbevitel ebből választ modellt.",
+      "subtitle": "Az MI-szolgáltatások, amelyeket a CashBuffer használhat: helyi Ollama, OpenAI, Anthropic vagy bármely OpenAI-kompatibilis szerver. Mindegyiket egyszer add hozzá; az ügynökök, a dokumentumolvasás és a hangbevitel ebből választ modellt.",
       "manage": "MI-szolgáltatók kezelése",
       "add": "Szolgáltató hozzáadása",
       "createTitle": "Új MI-szolgáltató",
@@ -4039,7 +4039,7 @@
       "optional": "nem kötelező",
       "empty": {
         "title": "Még nincs MI-szolgáltató",
-        "subtitle": "Adj hozzá egy szolgáltatót, hogy a Securo a helyi Ollamádhoz, az OpenAI-hoz, az Anthropichoz vagy egy OpenAI-kompatibilis szerverhez kapcsolódjon."
+        "subtitle": "Adj hozzá egy szolgáltatót, hogy a CashBuffer a helyi Ollamádhoz, az OpenAI-hoz, az Anthropichoz vagy egy OpenAI-kompatibilis szerverhez kapcsolódjon."
       },
       "capabilities": {
         "chat": "Csevegés",
@@ -4076,7 +4076,7 @@
         "noConnections": "A hangbevitelhez OpenAI vagy OpenAI-kompatibilis szolgáltató kell. Adj hozzá egyet: Ügynökök → MI-szolgáltatók.",
         "manageConnections": "MI-szolgáltatók kezelése",
         "current": "Átírás ezzel: {{connection}} · {{model}}",
-        "privacy": "A Securo soha nem tárolja a felvételeket. Ennek a szolgáltatónak a szerverére mennek, amely saját szabályai szerint megőrzi őket vagy sem; saját hálózaton futó szerverrel nem hagyják el azt.",
+        "privacy": "A CashBuffer soha nem tárolja a felvételeket. Ennek a szolgáltatónak a szerverére mennek, amely saját szabályai szerint megőrzi őket vagy sem; saját hálózaton futó szerverrel nem hagyják el azt.",
         "saved": "A hangbevitel beállításai mentve",
         "saveError": "A beállításokat nem sikerült menteni",
         "cannotTranscribe": "Ez a szolgáltató nem tud hangot átírni. Válassz OpenAI vagy OpenAI-kompatibilis szolgáltatót.",
@@ -4122,7 +4122,7 @@
     },
     "mcpServers": {
       "title": "MCP-szerverek",
-      "subtitle": "Eszközök, amelyeket az ügynökeid a Securo sajátjain túl használhatnak. Adj hozzá szervert kézzel, vagy telepíts egy bővítményt, amely hoz egyet; aztán ügynökönként válaszd ki, mely eszközeit hívhatja.",
+      "subtitle": "Eszközök, amelyeket az ügynökeid a CashBuffer sajátjain túl használhatnak. Adj hozzá szervert kézzel, vagy telepíts egy bővítményt, amely hoz egyet; aztán ügynökönként válaszd ki, mely eszközeit hívhatja.",
       "browsePlugins": "Bővítmények",
       "add": "Szerver hozzáadása",
       "manage": "MCP-szerverek kezelése",
@@ -4676,7 +4676,7 @@
     "viewSource": "Forráskód megtekintése",
     "revoked": "Visszavonva",
     "unavailable": "Nem érhető el",
-    "needsVersion": "Securo {{version}} szükséges",
+    "needsVersion": "CashBuffer {{version}} szükséges",
     "updateAvailable": "Frissítés érhető el",
     "installed": "Telepítve",
     "install": "Telepítés",
@@ -4723,11 +4723,11 @@
       "defaults_other": "Létrehoz {{count}} alapértelmezett kategóriát is a szabályokhoz",
       "themes": "Témákat ad a könyvtárhoz: {{names}}",
       "themesRemove": "Eltávolítja ezeket a témákat a könyvtárból: {{names}}",
-      "themeInUse": "A(z) {{name}} témát használod: visszaállsz a Securo saját témájára."
+      "themeInUse": "A(z) {{name}} témát használod: visszaállsz a CashBuffer saját témájára."
     },
     "page": {
       "section": "Katalógus",
-      "notice": "A bővítményeket a Securo nem ellenőrzi. Mielőtt bármi érvénybe lép, pontosan látod, mi változik, és semmi sem hagyja el a szerveredet.",
+      "notice": "A bővítményeket a CashBuffer nem ellenőrzi. Mielőtt bármi érvénybe lép, pontosan látod, mi változik, és semmi sem hagyja el a szerveredet.",
       "search": "Bővítmények keresése",
       "type": {
         "data": "Adatok",
@@ -4800,7 +4800,7 @@
       "insideHint": "Minden, amit ez a bővítmény hozzáad egy munkaterülethez. Telepítéskor látod, mi van már meg.",
       "noReadme": "A szerző még nem írt README-t ehhez a bővítményhez.",
       "loadFailed": "Nem sikerült betölteni a bővítmény részleteit.",
-      "contentsUnavailable": "A Securo ezen verziója nem tudja listázni a bővítmény tartalmát.",
+      "contentsUnavailable": "A CashBuffer ezen verziója nem tudja listázni a bővítmény tartalmát.",
       "version": "Verzió",
       "license": "Licenc",
       "requires": "Szükséges",
@@ -4816,7 +4816,7 @@
       "codeNote": "A telepítés megmutatja, mit érhet el és mit módosíthat, mielőtt bármi futna.",
       "workspaces": "Munkaterületek",
       "anyWorkspace": "Személyes és üzleti",
-      "newerNeedsSecuro": "A(z) {{version}} verzióhoz Securo {{securo}} vagy újabb kell."
+      "newerNeedsSecuro": "A(z) {{version}} verzióhoz CashBuffer {{securo}} vagy újabb kell."
     },
     "installedFailed": "Nem sikerült betölteni a telepített bővítményeket.",
     "planRecordOnly": {
@@ -4825,7 +4825,7 @@
       "remove": "Egyetlen eleme sem maradt itt; az eltávolítás csak a listáról veszi le."
     },
     "code": {
-      "runsCode": "Ez a bővítmény kódot futtat a szervereden, elkülönítve a Securótól és az adataidtól. A Securo nem ellenőrzi a bővítményeket: csak megbízható kódot telepíts.",
+      "runsCode": "Ez a bővítmény kódot futtat a szervereden, elkülönítve a Securótól és az adataidtól. A CashBuffer nem ellenőrzi a bővítményeket: csak megbízható kódot telepíts.",
       "network": "Elér",
       "noNetwork": "Semmit: semmilyen adat nem hagyja el a szervered.",
       "access": "Ebben a munkaterületben használja",
@@ -4862,7 +4862,7 @@
         "remove": "A kódja ebben a munkaterületben többé nem fut."
       },
       "provides": "Összekapcsolt bankként szinkronizál",
-      "providesHint": "A Securo hozzáadja ezeket az adatokat ehhez a munkaterülethez, és naprakészen tartja őket, mint egy összekapcsolt banknál. Minden kapcsolat a Bankkapcsolatok között jelenik meg.",
+      "providesHint": "A CashBuffer hozzáadja ezeket az adatokat ehhez a munkaterülethez, és naprakészen tartja őket, mint egy összekapcsolt banknál. Minden kapcsolat a Bankkapcsolatok között jelenik meg.",
       "kinds": {
         "accounts": "Számlák",
         "transactions": "tranzakciók",
@@ -4945,7 +4945,7 @@
     },
     "oauth": {
       "title": "Bejelentkezés befejezése",
-      "wait": "A Securo menti a kapcsolatot. Ez egy pillanat.",
+      "wait": "A CashBuffer menti a kapcsolatot. Ez egy pillanat.",
       "connected": "{{name}} csatlakoztatva",
       "failed": "Nem sikerült befejezni a bejelentkezést. Próbáld újra.",
       "missing": "A szolgáltatás nem küldte vissza a bejelentkezést. Próbáld újra.",
@@ -4956,7 +4956,7 @@
   },
   "library": {
     "title": "Könyvtár",
-    "subtitle": "Válaszd ki, mit mutasson az irányítópult és a jelentések, és hogyan nézzen ki a Securo.",
+    "subtitle": "Válaszd ki, mit mutasson az irányítópult és a jelentések, és hogyan nézzen ki a CashBuffer.",
     "kind": {
       "widgets": "Widgetek",
       "reports": "Jelentések",
@@ -4980,7 +4980,7 @@
     "remove": "Eltávolítás",
     "add": "Hozzáadás",
     "theme": {
-      "securo": "Securo",
+      "securo": "CashBuffer",
       "ocean": "Óceán",
       "forest": "Erdő",
       "sunset": "Naplemente",
@@ -5121,7 +5121,7 @@
   },
   "offline": {
     "title": "A szerver nem érhető el",
-    "description": "Offline vagy, vagy a Securo újraindul. Az adataid biztonságban vannak, és semmi sem változott. Amint a szerver válaszol, automatikusan újracsatlakozunk."
+    "description": "Offline vagy, vagy a CashBuffer újraindul. Az adataid biztonságban vannak, és semmi sem változott. Amint a szerver válaszol, automatikusan újracsatlakozunk."
   },
   "goalChart": {
     "region": "A(z) {{name}} cél előrehaladása",
@@ -5203,7 +5203,7 @@
       "current": "Olvasás: {{connection}} · {{model}}",
       "vision_yes": "Képeket is olvas: a fotók és a szkennelt PDF-ek működnek.",
       "vision_no": "Csak szöveget olvas: a fotókhoz és a szkennelt PDF-ekhez képeket olvasó modell kell.",
-      "vision_unknown": "Nem ismert, hogy ez a modell olvas-e képeket. A Securo megpróbálja, és jelzi, ha nem.",
+      "vision_unknown": "Nem ismert, hogy ez a modell olvas-e képeket. A CashBuffer megpróbálja, és jelzi, ha nem.",
       "visionSource_setting": "beállítás szerint",
       "visionSource_provider": "a szolgáltató szerint",
       "visionSource_catalog": "a modell nevéből felismerve",
@@ -5309,7 +5309,7 @@
     },
     "backup": {
       "title": "Az ütemezett biztonsági mentés sikertelen",
-      "detail": "Utolsó próbálkozás: {{date}}. A Securo újra megpróbálja."
+      "detail": "Utolsó próbálkozás: {{date}}. A CashBuffer újra megpróbálja."
     },
     "seeAll": "Összes értesítés megtekintése",
     "markRead": "Megjelölés olvasottként",
@@ -5328,7 +5328,7 @@
     },
     "match": {
       "title": "Ellenőrizendő egyezések: {{number}}",
-      "detail": "A Securo lehetséges egyezéseket talált, és a válaszodra vár."
+      "detail": "A CashBuffer lehetséges egyezéseket talált, és a válaszodra vár."
     },
     "categorySuggestion": {
       "title": "Átnézendő kategóriák: {{number}}",
@@ -5363,7 +5363,7 @@
       },
       "reconciliation_pending": {
         "label": "Ellenőrizendő egyezések",
-        "hint": "A Securo lehetséges egyezéseket talált, és a válaszodra vár."
+        "hint": "A CashBuffer lehetséges egyezéseket talált, és a válaszodra vár."
       },
       "invoice_overdue": {
         "label": "Számlák",

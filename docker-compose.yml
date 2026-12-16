@@ -1,4 +1,4 @@
-name: securo
+name: cashbuffer
 
 # podman-compose groups all services into a single pod by default, which
 # interferes with per-service port mapping and networking. Disabling it makes
@@ -34,7 +34,7 @@ x-backend-env: &backend-env
   # Empty FRONTEND_URL makes the backend use http://localhost:$FRONTEND_PORT.
   FRONTEND_URL: ${FRONTEND_URL:-}
   FRONTEND_PORT: ${FRONTEND_PORT:-3000}
-  WEBAUTHN_RP_NAME: ${WEBAUTHN_RP_NAME:-Securo}
+  WEBAUTHN_RP_NAME: ${WEBAUTHN_RP_NAME:-CashBuffer}
   WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:-}
   WEBAUTHN_ORIGIN: ${WEBAUTHN_ORIGIN:-}
   PLUGGY_CLIENT_ID: ${PLUGGY_CLIENT_ID:-}

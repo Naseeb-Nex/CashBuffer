@@ -1,6 +1,6 @@
 {
-  "name": "Securo",
-  "short_name": "Securo",
+  "name": "CashBuffer",
+  "short_name": "CashBuffer",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

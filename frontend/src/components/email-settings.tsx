@@ -30,7 +30,7 @@ const URL_PATTERN =
 // What the placeholders stand for while a template is checked, so both sides
 // read the text as the reader gets it: `reset{minutes}.com` is no address in
 // the template and `reset60.com` is one in the message.
-const SAMPLE_LINK = 'https://securo.example/reset-password?token=check'
+const SAMPLE_LINK = 'https://cashbuffer.example/reset-password?token=check'
 
 // `{{link}}` is the literal text `{link}`, which the server's formatter leaves
 // alone: only an unescaped `{link}` is a field.
@@ -52,7 +52,7 @@ function asSent(text: string, link: string = SAMPLE_LINK): string {
     .split('{lifetime}')
     .join('72 hours')
     .split('{app_name}')
-    .join('Securo')
+    .join('CashBuffer')
     .split('\u0000')
     .join('{')
     .split('\u0001')

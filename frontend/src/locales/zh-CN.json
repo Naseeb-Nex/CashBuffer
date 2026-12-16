@@ -104,7 +104,7 @@
     "invitationRevoked": "邀请已撤销"
   },
   "app": {
-    "name": "Securo",
+    "name": "CashBuffer",
     "versionAriaLabel": "当前运行版本 {{version}}",
     "versionLabel": "版本 {{version}}",
     "updateAvailable": "有可用更新",
@@ -289,7 +289,7 @@
       "presetTracking": "追踪收付款",
       "presetDocument": "开具发票文档",
       "presetTrackingHint": "您通过其他工具开票，仅在此追踪应收款项及到账情况。",
-      "presetDocumentHint": "由 Securo 生成发送给客户的发票文档，需要填写收费明细。",
+      "presetDocumentHint": "由 CashBuffer 生成发送给客户的发票文档，需要填写收费明细。",
       "numberPrefix": "编号前缀",
       "paymentTerms": "付款账期（天）",
       "issuerName": "您的企业名称",
@@ -468,7 +468,7 @@
       "notOurs": "文档由外部开具",
       "notOursHint": "上传收到的文件后，将按原样显示在此处。",
       "ourPage": "发票",
-      "rendered": "由 Securo 生成 · {{date}}",
+      "rendered": "由 CashBuffer 生成 · {{date}}",
       "kindLabel": "文档类型",
       "fromSystem": "来自 {{source}} · {{date}}",
       "fromUpload": "已上传 · {{date}}"
@@ -847,9 +847,9 @@
     "passkeysCleanupDescription": "本地登录已禁用。你可以移除已保存的通行密钥，但无法添加新的密钥。",
     "passkeyLoadError": "无法加载通行密钥",
     "passkeyUnsupported": "当前浏览器不支持通行密钥。",
-    "passkeyInsecureContext": "通行密钥需要安全连接。请通过 HTTPS 或 http://localhost 打开 Securo。",
-    "passkeyIpAddress": "通行密钥不支持在 IP 地址下使用。请通过 HTTPS 域名或 http://localhost 打开 Securo。",
-    "passkeyDomainError": "浏览器拒绝为此域名使用通行密钥。请通过 HTTPS 访问为 Securo 配置的域名。",
+    "passkeyInsecureContext": "通行密钥需要安全连接。请通过 HTTPS 或 http://localhost 打开 CashBuffer。",
+    "passkeyIpAddress": "通行密钥不支持在 IP 地址下使用。请通过 HTTPS 域名或 http://localhost 打开 CashBuffer。",
+    "passkeyDomainError": "浏览器拒绝为此域名使用通行密钥。请通过 HTTPS 访问为 CashBuffer 配置的域名。",
     "passkeyDomainMismatch": "当前地址不在服务器配置的通行密钥域名（WEBAUTHN_RP_ID）范围内。",
     "passkeyDuplicate": "此设备已为你的账号注册过通行密钥。",
     "passkeyWaiting": "正在等待你的设备响应…",
@@ -1117,11 +1117,11 @@
     "amountErrors": {
       "notPositive": "金额必须大于 0。",
       "tooSmall": "金额至少为 0.01。",
-      "tooLarge": "金额超出 Securo 可存储的上限。",
+      "tooLarge": "金额超出 CashBuffer 可存储的上限。",
       "convertedNegative": "折算金额不能为负数。",
-      "convertedTooLarge": "折算金额超出 Securo 可存储的上限。",
+      "convertedTooLarge": "折算金额超出 CashBuffer 可存储的上限。",
       "rateNotPositive": "汇率不能为负数。仅当折算金额四舍五入为零时，才允许汇率为 0。",
-      "rateTooLarge": "汇率超出 Securo 可存储的上限。",
+      "rateTooLarge": "汇率超出 CashBuffer 可存储的上限。",
       "required": "请输入金额。"
     },
     "uncategorized": "未分类",
@@ -1434,7 +1434,7 @@
     "syncError": "同步失败",
     "syncFailure": {
       "failedAt": "上次同步失败于 {{when}}。",
-      "psu_present_required": "该银行仅在您使用 Securo 时才允许获取此数据。",
+      "psu_present_required": "该银行仅在您使用 CashBuffer 时才允许获取此数据。",
       "consent_expired": "银行需要您重新授权访问。",
       "reauthorize_at_provider": "请在您的 SimpleFIN Bridge 账户中重新授权此银行，然后再进行同步。",
       "provider_error": "银行返回了错误。",
@@ -1520,7 +1520,7 @@
       "openBridge": "前往 SimpleFIN Bridge 生成令牌",
       "tokenLabel": "配置令牌",
       "tokenPlaceholder": "粘贴您获取的令牌…",
-      "tokenHelp": "配置令牌仅限单次使用。Securo 会借此获取私密访问 URL 并加密存储。",
+      "tokenHelp": "配置令牌仅限单次使用。CashBuffer 会借此获取私密访问 URL 并加密存储。",
       "connect": "连接",
       "connecting": "正在连接…",
       "simplefin": {
@@ -1593,7 +1593,7 @@
     "colBalance": "剩余本金",
     "adjustAction": "更新余额",
     "adjustTitle": "更新欠款余额",
-    "adjustHint": "输入贷款机构显示的当前欠款余额。Securo 会将差额记录为此贷款的一笔交易，使挂钩指数或重新协商的合同始终与机构对账一致。",
+    "adjustHint": "输入贷款机构显示的当前欠款余额。CashBuffer 会将差额记录为此贷款的一笔交易，使挂钩指数或重新协商的合同始终与机构对账一致。",
     "adjustBalance": "欠款余额",
     "adjustDate": "对账单日期",
     "adjustDescription": "说明",
@@ -1862,7 +1862,7 @@
     "priceChangeAmount": "{{old}} → {{new}}",
     "priceChangeDelta": "{{absolute}}（{{percent}}）",
     "priceChangeGap": "间隔 {{days}} 天后",
-    "priceChangeInsufficient": "至少需要 3 笔已匹配的已入账扣款，Securo 才会报告稳定的价格变动。",
+    "priceChangeInsufficient": "至少需要 3 笔已匹配的已入账扣款，CashBuffer 才会报告稳定的价格变动。",
     "summaryIncome": "收入",
     "summaryExpenses": "支出",
     "summaryNet": "净额",
@@ -2271,11 +2271,11 @@
     "outflowColumn": "流出列",
     "selectColumn": "选择列…",
     "columnMapping": "列映射",
-    "columnMappingHint": "将您的 CSV 列映射到 Securo 字段。保持“自动检测”即可使用系统识别的列。",
-    "columnMappingHintXlsx": "将您的 XLSX 列映射到 Securo 字段。保持“自动检测”即可使用系统识别的列。",
+    "columnMappingHint": "将您的 CSV 列映射到 CashBuffer 字段。保持“自动检测”即可使用系统识别的列。",
+    "columnMappingHintXlsx": "将您的 XLSX 列映射到 CashBuffer 字段。保持“自动检测”即可使用系统识别的列。",
     "columnAutoDetect": "自动检测",
-    "mappingNeeded": "无法自动识别您的 CSV 列。请在下方将其映射到 Securo 字段以继续。",
-    "mappingNeededXlsx": "无法自动识别您的 XLSX 列。请在下方将其映射到 Securo 字段以继续。",
+    "mappingNeeded": "无法自动识别您的 CSV 列。请在下方将其映射到 CashBuffer 字段以继续。",
+    "mappingNeededXlsx": "无法自动识别您的 XLSX 列。请在下方将其映射到 CashBuffer 字段以继续。",
     "failedRowsWarning": "此文件中有 {{count}} 行无法解析，已跳过。",
     "viewDetails": "查看详情",
     "failedRowsTitle": "未解析的 CSV 行",
@@ -3129,11 +3129,11 @@
     "you": "你",
     "memberName": "姓名",
     "memberEmail": "邮箱",
-    "memberEmailHint": "选填——方便日后邀请对方成为 Securo 用户。",
-    "linkedUser": "关联的 Securo 用户",
+    "memberEmailHint": "选填——方便日后邀请对方成为 CashBuffer 用户。",
+    "linkedUser": "关联的 CashBuffer 用户",
     "linkedUserNone": "— 未关联（非注册用户）—",
-    "linkedUserHint": "选择一位现有 Securo 用户进行关联，或保持未关联以添加非注册成员（例如尚未拥有账号的人）。",
-    "willLinkToUser": "将关联至现有 Securo 用户 {{email}}",
+    "linkedUserHint": "选择一位现有 CashBuffer 用户进行关联，或保持未关联以添加非注册成员（例如尚未拥有账号的人）。",
+    "willLinkToUser": "将关联至现有 CashBuffer 用户 {{email}}",
     "sharedWithYou": "与你共享",
     "sharedRowBadge": "共享 · {{group}}",
     "sharedRowBadgeAuthor": "{{author}} · {{group}}",
@@ -3218,7 +3218,7 @@
     "show": "显示金额"
   },
   "setup": {
-    "title": "欢迎使用 Securo",
+    "title": "欢迎使用 CashBuffer",
     "description": "创建管理员账号以开始使用。",
     "confirmPassword": "确认密码",
     "createAdmin": "创建管理员账号",
@@ -3256,11 +3256,11 @@
     "passwordLabel": "密码（可选）",
     "passwordPlaceholder": "留空则生成未加密备份",
     "passwordTooShort": "请至少输入 {{min}} 个字符",
-    "encryptionNote": "压缩包采用 AES-256 加密，可使用任意标准解压工具打开。Securo 不会保存此密码，遗失后将无法恢复文件。",
+    "encryptionNote": "压缩包采用 AES-256 加密，可使用任意标准解压工具打开。CashBuffer 不会保存此密码，遗失后将无法恢复文件。",
     "successEncrypted": "加密备份下载成功",
     "restoreSuccess": "备份已恢复至 {{name}}",
     "runSuccess": "备份已创建",
-    "uploadDescription": "上传 Securo 备份 ZIP 文件，预览内容后默认恢复到新工作区。",
+    "uploadDescription": "上传 CashBuffer 备份 ZIP 文件，预览内容后默认恢复到新工作区。",
     "menu": "备份",
     "storedDescription": "通过“立即备份”或定时计划为此工作区创建的备份。",
     "content": {
@@ -3341,7 +3341,7 @@
     "title": "服务端更新",
     "runningLabel": "当前运行",
     "newVersionAvailable": "发现新版本：",
-    "description": "Securo 已有新版本可用。如果符合以下情况，建议进行更新：",
+    "description": "CashBuffer 已有新版本可用。如果符合以下情况，建议进行更新：",
     "reasonFeatures": "希望体验最新功能与改进",
     "reasonBugs": "遇到的问题可能已在新版本中修复",
     "releaseNotesHintBefore": "升级前建议先查阅",
@@ -3420,9 +3420,9 @@
     },
     "settings": {
       "title": "管理员设置",
-      "managedTitle": "此实例由 Securo 托管",
+      "managedTitle": "此实例由 CashBuffer 托管",
       "managedDesc": "此页面的实例设置由实例运维方统一配置，对所有用户生效且无法在此处修改。",
-      "managedReadOnly": "由 Securo 配置",
+      "managedReadOnly": "由 CashBuffer 配置",
       "registrationTitle": "用户注册",
       "registration": "允许用户自行注册",
       "registrationDesc": "关闭后，只有管理员可以创建新的用户账号。",
@@ -3484,7 +3484,7 @@
     "gettingStartedDesc": "随时回到这份清单。每完成一步都会自动勾选。"
   },
   "onboardingChat": {
-    "hello": "你好！我是 Securo。点几下，我就按你的需求把一切准备好。",
+    "hello": "你好！我是 CashBuffer。点几下，我就按你的需求把一切准备好。",
     "askName": "我该怎么称呼你？",
     "namePlaceholder": "你的名字",
     "niceNamed": "很高兴认识你，{{name}}。",
@@ -3498,9 +3498,9 @@
     "askBusinessName": "你的生意叫什么名字？我会为它单独开一个工作区，和你的个人资金分开。",
     "businessNameLabel": "生意名称",
     "defaultBusinessName": "我的生意",
-    "askIntents": "你希望 Securo 怎样帮助你？",
-    "askIntentsCouple": "你们希望 Securo 怎样帮助你们？",
-    "askIntentsBusiness": "Securo 可以怎样帮助你的生意？",
+    "askIntents": "你希望 CashBuffer 怎样帮助你？",
+    "askIntentsCouple": "你们希望 CashBuffer 怎样帮助你们？",
+    "askIntentsBusiness": "CashBuffer 可以怎样帮助你的生意？",
     "pickUpTo": "最多选 {{count}} 项",
     "intents": {
       "debt": "摆脱债务和信用卡利息",
@@ -3610,18 +3610,18 @@
       "import": "导入对账单",
       "dashboard": "稍后"
     },
-    "settingUp": "正在准备你的 Securo…",
+    "settingUp": "正在准备你的 CashBuffer…",
     "skip": "跳过",
     "continue": "继续",
     "skipped": "跳过",
     "skipAll": "跳过设置",
-    "helloNamed": "你好，{{name}}！我是 Securo。轻点几下，我就按你的需要把一切准备好。",
+    "helloNamed": "你好，{{name}}！我是 CashBuffer。轻点几下，我就按你的需要把一切准备好。",
     "pickUpToOrWrite": "最多选 {{count}} 项，或在下方用自己的话写出来",
     "followUpPlaceholder": "或者用自己的话回答…",
     "thinking": "思考中…",
     "signOff": "需要的时候，随时找我。我就在这个聊天里。在实现财务目标的路上，我会一直陪着你。",
     "chatTitle": "入门",
-    "typing": "Securo 正在输入",
+    "typing": "CashBuffer 正在输入",
     "introWelcome": "欢迎",
     "introWelcomeNamed": "欢迎，{{name}}",
     "introTagline": "你的钱，你做主。",
@@ -3677,8 +3677,8 @@
       "topCategoryPast": "{{month}}{{category}}花了{{amount}}。",
       "topCategoryPastVs": "{{month}}{{category}}花了{{amount}}，是{{next}}的{{ratio}}倍。"
     },
-    "welcomeNamed": "欢迎，{{name}}！一起把你的 Securo 准备好",
-    "welcome": "欢迎！一起把你的 Securo 准备好",
+    "welcomeNamed": "欢迎，{{name}}！一起把你的 CashBuffer 准备好",
+    "welcome": "欢迎！一起把你的 CashBuffer 准备好",
     "startHere": "从高亮的步骤开始。每一步完成后都会自动勾选，这份清单会一直留在这里，直到你完成。",
     "nextStep": "下一步",
     "start": "开始",
@@ -3709,7 +3709,7 @@
       }
     },
     "title": "智能体",
-    "subtitle": "基于你的 Securo 财务数据打造对话式助手。每个智能体都可以拥有独立的知识库、工具和模型服务商。",
+    "subtitle": "基于你的 CashBuffer 财务数据打造对话式助手。每个智能体都可以拥有独立的知识库、工具和模型服务商。",
     "newAgent": "新建智能体",
     "newConversation": "新建对话",
     "conversationsCount": "对话数",
@@ -3980,14 +3980,14 @@
     },
     "mcpExternal": {
       "title": "外部 MCP 接入",
-      "subtitle": "将外部智能体（Claude Desktop、ChatGPT、n8n 或自定义客户端）接入 Securo 内置的 MCP 服务器。以下令牌仅限当前用户使用，有效期为 {{days}} 天。",
+      "subtitle": "将外部智能体（Claude Desktop、ChatGPT、n8n 或自定义客户端）接入 CashBuffer 内置的 MCP 服务器。以下令牌仅限当前用户使用，有效期为 {{days}} 天。",
       "copy": "复制",
       "copied": "已复制",
       "copyFailed": "复制失败",
       "mint": "生成令牌",
       "minting": "生成中…",
       "mintFailed": "无法生成令牌",
-      "warning": "请立即复制——Securo 不会保存此令牌，关闭后将无法再次查看。如需吊销，请轮换 AGENTS_MCP_JWT_SECRET。",
+      "warning": "请立即复制——CashBuffer 不会保存此令牌，关闭后将无法再次查看。如需吊销，请轮换 AGENTS_MCP_JWT_SECRET。",
       "regenerate": "重新生成",
       "snippets": {
         "token": "令牌",
@@ -4002,7 +4002,7 @@
     },
     "connections": {
       "title": "AI 提供方",
-      "subtitle": "Securo 可以使用的 AI 服务：本地 Ollama、OpenAI、Anthropic 或任何兼容 OpenAI 的服务器。每个只需添加一次；智能体、文档读取和语音输入各自从中选择模型。",
+      "subtitle": "CashBuffer 可以使用的 AI 服务：本地 Ollama、OpenAI、Anthropic 或任何兼容 OpenAI 的服务器。每个只需添加一次；智能体、文档读取和语音输入各自从中选择模型。",
       "manage": "管理 AI 提供方",
       "add": "添加提供方",
       "createTitle": "新建 AI 提供方",
@@ -4039,7 +4039,7 @@
       "optional": "可选",
       "empty": {
         "title": "还没有 AI 提供方",
-        "subtitle": "添加提供方，让 Securo 连接到你的本地 Ollama、OpenAI、Anthropic 或任何兼容 OpenAI 的服务器。"
+        "subtitle": "添加提供方，让 CashBuffer 连接到你的本地 Ollama、OpenAI、Anthropic 或任何兼容 OpenAI 的服务器。"
       },
       "capabilities": {
         "chat": "聊天",
@@ -4076,7 +4076,7 @@
         "noConnections": "语音输入需要 OpenAI 或兼容 OpenAI 的提供方。请在 智能体 → AI 提供方 中添加。",
         "manageConnections": "管理 AI 提供方",
         "current": "正在使用 {{connection}} · {{model}} 转写",
-        "privacy": "Securo 从不保存录音。录音会发送到此提供方的服务器，是否保留取决于其自身政策；若服务器在你自己的网络中，录音不会离开该网络。",
+        "privacy": "CashBuffer 从不保存录音。录音会发送到此提供方的服务器，是否保留取决于其自身政策；若服务器在你自己的网络中，录音不会离开该网络。",
         "saved": "语音输入设置已保存",
         "saveError": "无法保存设置",
         "cannotTranscribe": "此提供方无法转写音频。请选择 OpenAI 或兼容 OpenAI 的提供方。",
@@ -4122,7 +4122,7 @@
     },
     "mcpServers": {
       "title": "MCP 服务器",
-      "subtitle": "除 Securo 自带工具外，你的智能体还能使用的工具。可以手动添加服务器，或安装带有服务器的插件；然后在每个智能体中选择它可以调用哪些工具。",
+      "subtitle": "除 CashBuffer 自带工具外，你的智能体还能使用的工具。可以手动添加服务器，或安装带有服务器的插件；然后在每个智能体中选择它可以调用哪些工具。",
       "browsePlugins": "浏览插件",
       "add": "添加服务器",
       "manage": "管理 MCP 服务器",
@@ -4676,7 +4676,7 @@
     "viewSource": "查看源码",
     "revoked": "已撤销",
     "unavailable": "不可用",
-    "needsVersion": "需要 Securo {{version}}",
+    "needsVersion": "需要 CashBuffer {{version}}",
     "updateAvailable": "有可用更新",
     "installed": "已安装",
     "install": "安装",
@@ -4723,11 +4723,11 @@
       "defaults_other": "同时创建规则所需的 {{count}} 个默认分类",
       "themes": "向主题库添加以下主题：{{names}}",
       "themesRemove": "从主题库移除以下主题：{{names}}",
-      "themeInUse": "你正在使用 {{name}}：移除后将恢复为 Securo 默认主题。"
+      "themeInUse": "你正在使用 {{name}}：移除后将恢复为 CashBuffer 默认主题。"
     },
     "page": {
       "section": "插件目录",
-      "notice": "插件未经 Securo 审核。任何更改在生效前都会完整展示，且不会有任何数据离开你的服务器。",
+      "notice": "插件未经 CashBuffer 审核。任何更改在生效前都会完整展示，且不会有任何数据离开你的服务器。",
       "search": "搜索插件",
       "type": {
         "data": "数据",
@@ -4800,7 +4800,7 @@
       "insideHint": "此插件会向工作区添加的全部内容。安装时会标注哪些项目你已拥有。",
       "noReadme": "作者尚未为此插件编写说明文档（README）。",
       "loadFailed": "无法加载此插件的详情。",
-      "contentsUnavailable": "当前版本的 Securo 无法列出此插件包含的内容。",
+      "contentsUnavailable": "当前版本的 CashBuffer 无法列出此插件包含的内容。",
       "version": "版本",
       "license": "许可证",
       "requires": "版本要求",
@@ -4816,7 +4816,7 @@
       "codeNote": "安装前会展示它可能访问的网络目标和工作区权限，确认后才会运行。",
       "workspaces": "适用工作区",
       "anyWorkspace": "个人与企业",
-      "newerNeedsSecuro": "版本 {{version}} 需要 Securo {{securo}} 或更高版本。"
+      "newerNeedsSecuro": "版本 {{version}} 需要 CashBuffer {{securo}} 或更高版本。"
     },
     "installedFailed": "无法加载已安装的插件。",
     "planRecordOnly": {
@@ -4825,7 +4825,7 @@
       "remove": "此工作区中已无该插件的项目；移除后仅将其从列表中删除。"
     },
     "code": {
-      "runsCode": "此插件会在你的服务器上运行代码，并与 Securo 及你的数据隔离。插件未经 Securo 审核：请仅安装你信任的代码。",
+      "runsCode": "此插件会在你的服务器上运行代码，并与 CashBuffer 及你的数据隔离。插件未经 CashBuffer 审核：请仅安装你信任的代码。",
       "network": "访问外部网络",
       "noNetwork": "无：不会有任何数据离开你的服务器。",
       "access": "在当前工作区使用的权限",
@@ -4862,7 +4862,7 @@
         "remove": "其代码将在此工作区停止运行。"
       },
       "provides": "以已连接银行的方式同步",
-      "providesHint": "Securo 会像已连接银行一样将这些记录添加到此工作区并持续保持同步。每个连接都会显示在“银行连接”中。",
+      "providesHint": "CashBuffer 会像已连接银行一样将这些记录添加到此工作区并持续保持同步。每个连接都会显示在“银行连接”中。",
       "kinds": {
         "accounts": "账户",
         "transactions": "交易记录",
@@ -4945,7 +4945,7 @@
     },
     "oauth": {
       "title": "正在完成登录",
-      "wait": "Securo 正在保存连接，请稍候。",
+      "wait": "CashBuffer 正在保存连接，请稍候。",
       "connected": "已连接 {{name}}",
       "failed": "无法完成登录，请重试。",
       "missing": "该服务未返回登录信息，请重试。",
@@ -4956,7 +4956,7 @@
   },
   "library": {
     "title": "资源库",
-    "subtitle": "自定义仪表盘与报表展示内容，以及 Securo 的外观样式。",
+    "subtitle": "自定义仪表盘与报表展示内容，以及 CashBuffer 的外观样式。",
     "kind": {
       "widgets": "小组件",
       "reports": "报表",
@@ -4980,7 +4980,7 @@
     "remove": "移除",
     "add": "添加",
     "theme": {
-      "securo": "Securo",
+      "securo": "CashBuffer",
       "ocean": "海洋",
       "forest": "森林",
       "sunset": "日落",
@@ -5121,7 +5121,7 @@
   },
   "offline": {
     "title": "无法连接到服务器",
-    "description": "你可能处于离线状态，或 Securo 正在重启。你的数据安全无虞且未发生任何更改，服务器恢复响应后将自动重连。"
+    "description": "你可能处于离线状态，或 CashBuffer 正在重启。你的数据安全无虞且未发生任何更改，服务器恢复响应后将自动重连。"
   },
   "goalChart": {
     "region": "{{name}} 的进度",
@@ -5203,7 +5203,7 @@
       "current": "当前使用 {{connection}} · {{model}}",
       "vision_yes": "支持图像识别：可处理照片和扫描版 PDF。",
       "vision_no": "仅支持文本识别：处理照片和扫描版 PDF 需要支持图像识别的模型。",
-      "vision_unknown": "尚不确定此模型是否支持图像识别。Securo 会先尝试读取，若不支持则会提示。",
+      "vision_unknown": "尚不确定此模型是否支持图像识别。CashBuffer 会先尝试读取，若不支持则会提示。",
       "visionSource_setting": "手动设置",
       "visionSource_provider": "由服务商报告",
       "visionSource_catalog": "根据模型名称识别",
@@ -5309,7 +5309,7 @@
     },
     "backup": {
       "title": "定时备份失败",
-      "detail": "上次尝试时间为 {{date}}，Securo 将稍后重试。"
+      "detail": "上次尝试时间为 {{date}}，CashBuffer 将稍后重试。"
     },
     "seeAll": "查看全部通知",
     "markRead": "标为已读",
@@ -5328,7 +5328,7 @@
     },
     "match": {
       "title": "待审核匹配：{{number}}",
-      "detail": "Securo 发现了可能的匹配项，需要你的确认。"
+      "detail": "CashBuffer 发现了可能的匹配项，需要你的确认。"
     },
     "categorySuggestion": {
       "title": "待审核的分类:{{number}}",
@@ -5363,7 +5363,7 @@
       },
       "reconciliation_pending": {
         "label": "待审核匹配",
-        "hint": "Securo 发现可能的匹配项并需要你确认时通知。"
+        "hint": "CashBuffer 发现可能的匹配项并需要你确认时通知。"
       },
       "invoice_overdue": {
         "label": "发票",

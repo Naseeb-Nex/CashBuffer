@@ -40,7 +40,7 @@ def parse_trusted_proxy_networks(
 
 class Settings(BaseSettings):
     # App
-    app_name: str = "Securo"
+    app_name: str = "CashBuffer"
     debug: bool = False
     # Hosted instances (ADR 0045). On, the instance-side settings (bank and
     # rate providers, open registration, defaults and timezone) are the
@@ -210,7 +210,7 @@ class Settings(BaseSettings):
     frontend_port: int = 3000
 
     # WebAuthn / passkeys
-    webauthn_rp_name: str = "Securo"
+    webauthn_rp_name: str = "CashBuffer"
     # Empty means the RP ID follows the domain the browser is on, which is what
     # most deployments want. Set it to pin passkeys to one domain (e.g.
     # securo.example.com); requests from other origins are then rejected.

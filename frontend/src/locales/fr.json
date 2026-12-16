@@ -104,7 +104,7 @@
     "invitationRevoked": "Invitation révoquée"
   },
   "app": {
-    "name": "Securo",
+    "name": "CashBuffer",
     "versionAriaLabel": "Version en cours d'exécution {{version}}",
     "versionLabel": "Version {{version}}",
     "updateAvailable": "Mise à jour disponible",
@@ -289,7 +289,7 @@
       "presetTracking": "Track payments",
       "presetDocument": "Issue documents",
       "presetTrackingHint": "Vous facturez ailleurs. Ici vous suivez qui vous doit et si l'argent est arrivé.",
-      "presetDocumentHint": "Securo rédige la facture que votre client reçoit. Il lui faut ce que vous facturez.",
+      "presetDocumentHint": "CashBuffer rédige la facture que votre client reçoit. Il lui faut ce que vous facturez.",
       "numberPrefix": "Number prefix",
       "paymentTerms": "Payment terms (days)",
       "issuerName": "Your business name",
@@ -468,7 +468,7 @@
       "notOurs": "Le document a été émis ailleurs",
       "notOursHint": "Joignez le fichier que vous avez reçu et il s'affichera ici, tel qu'il est arrivé.",
       "ourPage": "Facture",
-      "rendered": "Générée par Securo · {{date}}",
+      "rendered": "Générée par CashBuffer · {{date}}",
       "kindLabel": "Type de document",
       "fromSystem": "De {{source}} · {{date}}",
       "fromUpload": "Importé · {{date}}"
@@ -849,9 +849,9 @@
     "passkeysCleanupDescription": "La connexion locale est désactivée. Vous pouvez supprimer les clés d’accès enregistrées, mais pas en ajouter.",
     "passkeyLoadError": "Impossible de charger les clés d'accès",
     "passkeyUnsupported": "Ce navigateur ne prend pas en charge les clés d'accès.",
-    "passkeyInsecureContext": "Les clés d'accès nécessitent une connexion sécurisée. Ouvrez Securo en HTTPS, ou sur http://localhost.",
-    "passkeyIpAddress": "Les clés d'accès ne fonctionnent pas sur une adresse IP. Ouvrez Securo sur un nom de domaine en HTTPS, ou sur http://localhost.",
-    "passkeyDomainError": "Votre navigateur a rejeté ce domaine pour les clés d'accès. Ouvrez Securo sur le domaine pour lequel il est configuré, en HTTPS.",
+    "passkeyInsecureContext": "Les clés d'accès nécessitent une connexion sécurisée. Ouvrez CashBuffer en HTTPS, ou sur http://localhost.",
+    "passkeyIpAddress": "Les clés d'accès ne fonctionnent pas sur une adresse IP. Ouvrez CashBuffer sur un nom de domaine en HTTPS, ou sur http://localhost.",
+    "passkeyDomainError": "Votre navigateur a rejeté ce domaine pour les clés d'accès. Ouvrez CashBuffer sur le domaine pour lequel il est configuré, en HTTPS.",
     "passkeyDomainMismatch": "Cette adresse est en dehors du domaine de clé d'accès configuré sur le serveur (WEBAUTHN_RP_ID).",
     "passkeyDuplicate": "Cet appareil possède déjà une clé d'accès pour votre compte.",
     "passkeyWaiting": "En attente de votre appareil...",
@@ -1120,11 +1120,11 @@
     "amountErrors": {
       "notPositive": "Le montant doit être supérieur à zéro.",
       "tooSmall": "Le montant doit être d'au moins 0,01.",
-      "tooLarge": "Le montant dépasse ce que Securo peut enregistrer.",
+      "tooLarge": "Le montant dépasse ce que CashBuffer peut enregistrer.",
       "convertedNegative": "Le montant converti ne peut pas être négatif.",
-      "convertedTooLarge": "Le montant converti dépasse ce que Securo peut enregistrer.",
+      "convertedTooLarge": "Le montant converti dépasse ce que CashBuffer peut enregistrer.",
       "rateNotPositive": "Le taux de change ne peut pas être négatif. Un taux nul n'est accepté que si le montant converti s'arrondit à zéro.",
-      "rateTooLarge": "Le taux de change dépasse ce que Securo peut enregistrer.",
+      "rateTooLarge": "Le taux de change dépasse ce que CashBuffer peut enregistrer.",
       "required": "Saisissez un montant."
     },
     "uncategorized": "Non catégorisée",
@@ -1440,7 +1440,7 @@
     "syncError": "Échec de la synchronisation",
     "syncFailure": {
       "failedAt": "La dernière synchronisation a échoué le {{when}}.",
-      "psu_present_required": "La banque ne partage ces données que pendant que vous utilisez Securo.",
+      "psu_present_required": "La banque ne partage ces données que pendant que vous utilisez CashBuffer.",
       "consent_expired": "La banque vous demande d'autoriser à nouveau l'accès.",
       "reauthorize_at_provider": "Autorisez à nouveau cette banque dans votre compte SimpleFIN Bridge, puis synchronisez.",
       "provider_error": "La banque a renvoyé une erreur.",
@@ -1526,7 +1526,7 @@
       "openBridge": "Générer un jeton sur SimpleFIN Bridge",
       "tokenLabel": "Jeton de configuration",
       "tokenPlaceholder": "Collez le jeton que vous avez reçu…",
-      "tokenHelp": "Le jeton de configuration est à usage unique. Securo en extrait une URL d'accès privée qu'il stocke chiffrée.",
+      "tokenHelp": "Le jeton de configuration est à usage unique. CashBuffer en extrait une URL d'accès privée qu'il stocke chiffrée.",
       "connect": "Connecter",
       "connecting": "Connexion…",
       "simplefin": {
@@ -1599,7 +1599,7 @@
     "colBalance": "Restant dû",
     "adjustAction": "Mettre à jour le solde",
     "adjustTitle": "Mettre à jour le capital restant dû",
-    "adjustHint": "Saisissez le solde indiqué par le prêteur. Securo enregistre la différence comme une transaction sur ce prêt, pour que les contrats indexés ou renégociés restent alignés sur la banque.",
+    "adjustHint": "Saisissez le solde indiqué par le prêteur. CashBuffer enregistre la différence comme une transaction sur ce prêt, pour que les contrats indexés ou renégociés restent alignés sur la banque.",
     "adjustBalance": "Capital restant dû",
     "adjustDate": "Date du relevé",
     "adjustDescription": "Description",
@@ -1868,7 +1868,7 @@
     "priceChangeAmount": "{{old}} → {{new}}",
     "priceChangeDelta": "{{absolute}} ({{percent}})",
     "priceChangeGap": "Après un intervalle de {{days}} jours",
-    "priceChangeInsufficient": "Au moins 3 frais publiés et liés sont nécessaires avant que Securo ne signale une variation de prix stable.",
+    "priceChangeInsufficient": "Au moins 3 frais publiés et liés sont nécessaires avant que CashBuffer ne signale une variation de prix stable.",
     "summaryIncome": "Revenus",
     "summaryExpenses": "Dépenses",
     "summaryNet": "Net",
@@ -2277,11 +2277,11 @@
     "outflowColumn": "Colonne des sorties",
     "selectColumn": "Sélectionner une colonne...",
     "columnMapping": "Correspondance des colonnes",
-    "columnMappingHint": "Faites correspondre vos colonnes CSV aux champs de Securo. Laissez sur détection automatique pour conserver la colonne détectée.",
-    "columnMappingHintXlsx": "Faites correspondre vos colonnes XLSX aux champs de Securo. Laissez sur détection automatique pour conserver la colonne détectée.",
+    "columnMappingHint": "Faites correspondre vos colonnes CSV aux champs de CashBuffer. Laissez sur détection automatique pour conserver la colonne détectée.",
+    "columnMappingHintXlsx": "Faites correspondre vos colonnes XLSX aux champs de CashBuffer. Laissez sur détection automatique pour conserver la colonne détectée.",
     "columnAutoDetect": "Détection automatique",
-    "mappingNeeded": "Nous n'avons pas pu reconnaître automatiquement vos colonnes CSV. Faites-les correspondre aux champs de Securo ci-dessous pour continuer.",
-    "mappingNeededXlsx": "Nous n'avons pas pu reconnaître automatiquement vos colonnes XLSX. Faites-les correspondre aux champs de Securo ci-dessous pour continuer.",
+    "mappingNeeded": "Nous n'avons pas pu reconnaître automatiquement vos colonnes CSV. Faites-les correspondre aux champs de CashBuffer ci-dessous pour continuer.",
+    "mappingNeededXlsx": "Nous n'avons pas pu reconnaître automatiquement vos colonnes XLSX. Faites-les correspondre aux champs de CashBuffer ci-dessous pour continuer.",
     "failedRowsWarning": "{{count}} ligne(s) dans ce fichier n'ont pas pu être analysées et ont été ignorées.",
     "viewDetails": "Voir les détails",
     "failedRowsTitle": "Lignes CSV non analysées",
@@ -3140,11 +3140,11 @@
     "you": "vous",
     "memberName": "Nom",
     "memberEmail": "E-mail",
-    "memberEmailHint": "Optionnel — utile si vous l'invitez plus tard comme utilisateur Securo.",
-    "linkedUser": "Utilisateur Securo lié",
+    "memberEmailHint": "Optionnel — utile si vous l'invitez plus tard comme utilisateur CashBuffer.",
+    "linkedUser": "Utilisateur CashBuffer lié",
     "linkedUserNone": "— Non lié (non-utilisateur) —",
-    "linkedUserHint": "Choisissez un utilisateur Securo existant pour lier le membre, ou laissez non lié pour ajouter un non-utilisateur (ex. une personne qui n'a pas encore de compte).",
-    "willLinkToUser": "Sera lié à l'utilisateur Securo existant {{email}}",
+    "linkedUserHint": "Choisissez un utilisateur CashBuffer existant pour lier le membre, ou laissez non lié pour ajouter un non-utilisateur (ex. une personne qui n'a pas encore de compte).",
+    "willLinkToUser": "Sera lié à l'utilisateur CashBuffer existant {{email}}",
     "sharedWithYou": "Partagé avec vous",
     "sharedRowBadge": "Partagé · {{group}}",
     "sharedRowBadgeAuthor": "{{author}} · {{group}}",
@@ -3229,7 +3229,7 @@
     "show": "Afficher les valeurs"
   },
   "setup": {
-    "title": "Bienvenue sur Securo",
+    "title": "Bienvenue sur CashBuffer",
     "description": "Créez votre compte administrateur pour commencer.",
     "confirmPassword": "Confirmer le mot de passe",
     "createAdmin": "Créer le compte administrateur",
@@ -3267,7 +3267,7 @@
     "passwordLabel": "Mot de passe (facultatif)",
     "passwordPlaceholder": "Laissez vide pour une sauvegarde non chiffrée",
     "passwordTooShort": "Utilisez au moins {{min}} caractères",
-    "encryptionNote": "L'archive est chiffrée en AES-256 et s'ouvre avec n'importe quel logiciel d'archivage. Securo ne conserve pas ce mot de passe et ne peut pas récupérer le fichier sans lui.",
+    "encryptionNote": "L'archive est chiffrée en AES-256 et s'ouvre avec n'importe quel logiciel d'archivage. CashBuffer ne conserve pas ce mot de passe et ne peut pas récupérer le fichier sans lui.",
     "successEncrypted": "Sauvegarde chiffrée téléchargée avec succès",
     "menu": "Backups",
     "title": "Backups",
@@ -3298,7 +3298,7 @@
     "emptyStored": "No stored backups yet. Run one now or enable the schedule.",
     "listError": "Impossible de charger les sauvegardes stockées.",
     "uploadTitle": "Restore from upload",
-    "uploadDescription": "Upload a Securo backup ZIP, preview it, then restore to a new workspace by default.",
+    "uploadDescription": "Upload a CashBuffer backup ZIP, preview it, then restore to a new workspace by default.",
     "previewing": "Reading backup…",
     "restoreModeLabel": "Restore target",
     "restoreUpload": "Restore uploaded backup",
@@ -3358,7 +3358,7 @@
     "title": "Mise à jour du serveur",
     "runningLabel": "en cours d'exécution",
     "newVersionAvailable": "Nouvelle version disponible :",
-    "description": "Une nouvelle version de Securo est disponible. Envisagez une mise à jour si vous :",
+    "description": "Une nouvelle version de CashBuffer est disponible. Envisagez une mise à jour si vous :",
     "reasonFeatures": "Souhaitez accéder aux dernières fonctionnalités et améliorations",
     "reasonBugs": "Rencontrez des problèmes qui pourraient être résolus dans la nouvelle version",
     "releaseNotesHintBefore": "Nous recommandons de consulter les",
@@ -3437,9 +3437,9 @@
     },
     "settings": {
       "title": "Paramètres d'administration",
-      "managedTitle": "Cette instance est gérée par Securo",
+      "managedTitle": "Cette instance est gérée par CashBuffer",
       "managedDesc": "Les paramètres de l'instance sur cette page sont définis par l'exploitant de l'instance. Ils s'appliquent à tous et ne peuvent pas être modifiés ici.",
-      "managedReadOnly": "Configuré par Securo",
+      "managedReadOnly": "Configuré par CashBuffer",
       "registrationTitle": "Inscription",
       "registration": "Autoriser l'inscription des utilisateurs",
       "registrationDesc": "Lorsque désactivé, seuls les administrateurs peuvent créer de nouveaux comptes utilisateurs.",
@@ -3501,7 +3501,7 @@
     "gettingStartedDesc": "Revenez à cette liste quand vous voulez. Chaque étape se coche toute seule au fil de vos actions."
   },
   "onboardingChat": {
-    "hello": "Bonjour ! Je suis Securo. Quelques clics rapides et je configure tout selon ce que vous voulez.",
+    "hello": "Bonjour ! Je suis CashBuffer. Quelques clics rapides et je configure tout selon ce que vous voulez.",
     "askName": "Comment dois-je vous appeler ?",
     "namePlaceholder": "Votre prénom",
     "niceNamed": "Ravi de vous rencontrer, {{name}}.",
@@ -3515,9 +3515,9 @@
     "askBusinessName": "Comment s'appelle l'entreprise ? Je vais lui ouvrir un espace de travail, séparé de votre argent personnel.",
     "businessNameLabel": "Nom de l'entreprise",
     "defaultBusinessName": "Mon entreprise",
-    "askIntents": "Comment espérez-vous que Securo vous aide ?",
-    "askIntentsCouple": "Comment espérez-vous que Securo vous aide tous les deux ?",
-    "askIntentsBusiness": "Comment Securo peut-il aider l'entreprise ?",
+    "askIntents": "Comment espérez-vous que CashBuffer vous aide ?",
+    "askIntentsCouple": "Comment espérez-vous que CashBuffer vous aide tous les deux ?",
+    "askIntentsBusiness": "Comment CashBuffer peut-il aider l'entreprise ?",
     "pickUpTo": "Choisissez jusqu'à {{count}}",
     "intents": {
       "debt": "Sortir des dettes et des intérêts de carte",
@@ -3627,18 +3627,18 @@
       "import": "Importer un relevé",
       "dashboard": "Plus tard"
     },
-    "settingUp": "Configuration de votre Securo…",
+    "settingUp": "Configuration de votre CashBuffer…",
     "skip": "Passer",
     "continue": "Continuer",
     "skipped": "Passer",
     "skipAll": "Passer la configuration",
-    "helloNamed": "Bonjour {{name}} ! Je suis Securo. Quelques touches et je prépare tout autour de ce que vous voulez.",
+    "helloNamed": "Bonjour {{name}} ! Je suis CashBuffer. Quelques touches et je prépare tout autour de ce que vous voulez.",
     "pickUpToOrWrite": "Choisissez jusqu'à {{count}}, ou écrivez-le à votre façon ci-dessous",
     "followUpPlaceholder": "Ou répondez avec vos mots…",
     "thinking": "Réflexion…",
     "signOff": "Chaque fois que vous en avez besoin, comptez sur moi. Vous me trouvez ici, dans le chat. Je vous accompagne tout au long du chemin vers vos objectifs financiers.",
     "chatTitle": "Premiers pas",
-    "typing": "Securo écrit",
+    "typing": "CashBuffer écrit",
     "introWelcome": "Bienvenue",
     "introWelcomeNamed": "Bienvenue, {{name}}",
     "introTagline": "Votre argent, à votre façon.",
@@ -3694,8 +3694,8 @@
       "topCategoryPast": "{{category}} a pris {{amount}} en {{month}}.",
       "topCategoryPastVs": "{{category}} a pris {{amount}} en {{month}}, {{ratio}}x ce qui est allé à {{next}}."
     },
-    "welcomeNamed": "Bienvenue, {{name}} ! Préparons votre Securo",
-    "welcome": "Bienvenue ! Préparons votre Securo",
+    "welcomeNamed": "Bienvenue, {{name}} ! Préparons votre CashBuffer",
+    "welcome": "Bienvenue ! Préparons votre CashBuffer",
     "startHere": "Commencez par l'étape en surbrillance. Chacune se coche toute seule au fil de vos actions, et cette liste reste ici jusqu'à la fin.",
     "nextStep": "Étape suivante",
     "start": "Commencer",
@@ -3726,7 +3726,7 @@
       }
     },
     "title": "Agents",
-    "subtitle": "Créez des assistants conversationnels par-dessus vos données Securo. Chaque agent peut avoir sa propre base de connaissances, ses outils et son fournisseur.",
+    "subtitle": "Créez des assistants conversationnels par-dessus vos données CashBuffer. Chaque agent peut avoir sa propre base de connaissances, ses outils et son fournisseur.",
     "newAgent": "Nouvel agent",
     "newConversation": "Nouvelle conversation",
     "conversationsCount": "Conversations",
@@ -3997,14 +3997,14 @@
     },
     "mcpExternal": {
       "title": "Accès MCP externe",
-      "subtitle": "Branchez un agent externe (Claude Desktop, ChatGPT, n8n, un client personnalisé) au serveur MCP intégré de Securo. Le jeton ci-dessous est limité à votre utilisateur et expire dans {{days}} jours.",
+      "subtitle": "Branchez un agent externe (Claude Desktop, ChatGPT, n8n, un client personnalisé) au serveur MCP intégré de CashBuffer. Le jeton ci-dessous est limité à votre utilisateur et expire dans {{days}} jours.",
       "copy": "Copier",
       "copied": "Copié",
       "copyFailed": "Échec de la copie",
       "mint": "Générer un jeton",
       "minting": "Génération…",
       "mintFailed": "Impossible de générer le jeton",
-      "warning": "Copiez-le maintenant — Securo ne stocke pas le jeton, nous ne pourrons donc pas le réafficher. Révoquez-le en changeant AGENTS_MCP_JWT_SECRET.",
+      "warning": "Copiez-le maintenant — CashBuffer ne stocke pas le jeton, nous ne pourrons donc pas le réafficher. Révoquez-le en changeant AGENTS_MCP_JWT_SECRET.",
       "regenerate": "En générer un autre",
       "snippets": {
         "token": "Jeton",
@@ -4019,7 +4019,7 @@
     },
     "connections": {
       "title": "Fournisseurs d'IA",
-      "subtitle": "Les services d'IA que Securo peut utiliser : Ollama en local, OpenAI, Anthropic ou tout serveur compatible OpenAI. Ajoutez chacun une fois ; les agents, la lecture de documents et la saisie vocale y choisissent leur modèle.",
+      "subtitle": "Les services d'IA que CashBuffer peut utiliser : Ollama en local, OpenAI, Anthropic ou tout serveur compatible OpenAI. Ajoutez chacun une fois ; les agents, la lecture de documents et la saisie vocale y choisissent leur modèle.",
       "manage": "Gérer les fournisseurs d'IA",
       "add": "Ajouter un fournisseur",
       "createTitle": "Nouveau fournisseur d'IA",
@@ -4056,7 +4056,7 @@
       "optional": "optionnel",
       "empty": {
         "title": "Aucun fournisseur d'IA",
-        "subtitle": "Ajoutez un fournisseur pour relier Securo à votre Ollama local, OpenAI, Anthropic ou tout serveur compatible OpenAI."
+        "subtitle": "Ajoutez un fournisseur pour relier CashBuffer à votre Ollama local, OpenAI, Anthropic ou tout serveur compatible OpenAI."
       },
       "capabilities": {
         "chat": "Chat",
@@ -4093,7 +4093,7 @@
         "noConnections": "La saisie vocale nécessite un fournisseur OpenAI ou compatible OpenAI. Ajoutez-en un dans Agents → Fournisseurs d'IA.",
         "manageConnections": "Gérer les fournisseurs d'IA",
         "current": "Transcription avec {{connection}} · {{model}}",
-        "privacy": "Securo ne conserve jamais les enregistrements. Ils vont au serveur de ce fournisseur, qui les garde ou non selon sa propre politique ; avec un serveur sur votre propre réseau, ils n'en sortent pas.",
+        "privacy": "CashBuffer ne conserve jamais les enregistrements. Ils vont au serveur de ce fournisseur, qui les garde ou non selon sa propre politique ; avec un serveur sur votre propre réseau, ils n'en sortent pas.",
         "saved": "Paramètres de saisie vocale enregistrés",
         "saveError": "Impossible d'enregistrer les paramètres",
         "cannotTranscribe": "Ce fournisseur ne transcrit pas l'audio. Choisissez-en un OpenAI ou compatible OpenAI.",
@@ -4139,7 +4139,7 @@
     },
     "mcpServers": {
       "title": "Serveurs MCP",
-      "subtitle": "Des outils que vos agents peuvent utiliser en plus de ceux de Securo. Ajoutez un serveur à la main ou installez un plugin qui en apporte un ; puis choisissez, pour chaque agent, les outils qu'il peut appeler.",
+      "subtitle": "Des outils que vos agents peuvent utiliser en plus de ceux de CashBuffer. Ajoutez un serveur à la main ou installez un plugin qui en apporte un ; puis choisissez, pour chaque agent, les outils qu'il peut appeler.",
       "browsePlugins": "Parcourir les plugins",
       "add": "Ajouter un serveur",
       "manage": "Gérer les serveurs MCP",
@@ -4693,7 +4693,7 @@
     "viewSource": "Voir le code source",
     "revoked": "Révoqué",
     "unavailable": "Indisponible",
-    "needsVersion": "Nécessite Securo {{version}}",
+    "needsVersion": "Nécessite CashBuffer {{version}}",
     "updateAvailable": "Mise à jour disponible",
     "installed": "Installé",
     "install": "Installer",
@@ -4740,11 +4740,11 @@
       "defaults_other": "Crée aussi {{count}} catégories par défaut utilisées par ses règles",
       "themes": "Ajoute des thèmes à la bibliothèque : {{names}}",
       "themesRemove": "Retire ces thèmes de la bibliothèque : {{names}}",
-      "themeInUse": "Vous utilisez {{name}} : vous reviendrez au thème de Securo."
+      "themeInUse": "Vous utilisez {{name}} : vous reviendrez au thème de CashBuffer."
     },
     "page": {
       "section": "Catalogue",
-      "notice": "Les plugins ne sont pas vérifiés par Securo. Avant d'appliquer quoi que ce soit, vous voyez exactement ce qui change, et rien ne quitte votre serveur.",
+      "notice": "Les plugins ne sont pas vérifiés par CashBuffer. Avant d'appliquer quoi que ce soit, vous voyez exactement ce qui change, et rien ne quitte votre serveur.",
       "search": "Rechercher des plugins",
       "type": {
         "data": "Données",
@@ -4817,7 +4817,7 @@
       "insideHint": "Tout ce que ce plugin ajoute à un espace. À l'installation, vous voyez ce que vous avez déjà.",
       "noReadme": "L'auteur n'a pas encore écrit de README pour ce plugin.",
       "loadFailed": "Impossible de charger les détails du plugin.",
-      "contentsUnavailable": "Cette version de Securo ne peut pas lister le contenu de ce plugin.",
+      "contentsUnavailable": "Cette version de CashBuffer ne peut pas lister le contenu de ce plugin.",
       "version": "Version",
       "license": "Licence",
       "requires": "Nécessite",
@@ -4833,7 +4833,7 @@
       "codeNote": "L'installation montre ce à quoi il peut accéder et ce qu'il peut modifier avant toute exécution.",
       "workspaces": "Espaces de travail",
       "anyWorkspace": "Personnel et professionnel",
-      "newerNeedsSecuro": "La version {{version}} nécessite Securo {{securo}} ou une version plus récente."
+      "newerNeedsSecuro": "La version {{version}} nécessite CashBuffer {{securo}} ou une version plus récente."
     },
     "installedFailed": "Impossible de charger les plugins installés.",
     "planRecordOnly": {
@@ -4842,7 +4842,7 @@
       "remove": "Aucun de ses éléments n'est resté ici ; le retirer l'enlève seulement de la liste."
     },
     "code": {
-      "runsCode": "Ce plugin exécute du code sur votre serveur, isolé de Securo et de vos données. Les plugins ne sont pas vérifiés par Securo : n'installez que du code en lequel vous avez confiance.",
+      "runsCode": "Ce plugin exécute du code sur votre serveur, isolé de CashBuffer et de vos données. Les plugins ne sont pas vérifiés par CashBuffer : n'installez que du code en lequel vous avez confiance.",
       "network": "Accède à",
       "noNetwork": "Rien : aucune donnée ne quitte votre serveur.",
       "access": "Utilise dans cet espace de travail",
@@ -4879,7 +4879,7 @@
         "remove": "Son code cesse de s'exécuter dans cet espace de travail."
       },
       "provides": "Se synchronise comme une banque connectée",
-      "providesHint": "Securo ajoute ces données à cet espace de travail et les tient à jour, comme pour une banque connectée. Chaque connexion apparaît dans Connexions bancaires.",
+      "providesHint": "CashBuffer ajoute ces données à cet espace de travail et les tient à jour, comme pour une banque connectée. Chaque connexion apparaît dans Connexions bancaires.",
       "kinds": {
         "accounts": "Comptes",
         "transactions": "transactions",
@@ -4962,7 +4962,7 @@
     },
     "oauth": {
       "title": "Finalisation de la connexion",
-      "wait": "Securo enregistre la connexion. Cela prend un instant.",
+      "wait": "CashBuffer enregistre la connexion. Cela prend un instant.",
       "connected": "{{name}} connectée",
       "failed": "Impossible de finaliser la connexion. Réessayez.",
       "missing": "Le service n'a pas renvoyé la connexion. Réessayez.",
@@ -4973,7 +4973,7 @@
   },
   "library": {
     "title": "Bibliothèque",
-    "subtitle": "Choisissez ce qu'affichent le tableau de bord et les rapports, et l'apparence de Securo.",
+    "subtitle": "Choisissez ce qu'affichent le tableau de bord et les rapports, et l'apparence de CashBuffer.",
     "kind": {
       "widgets": "Widgets",
       "reports": "Rapports",
@@ -4997,7 +4997,7 @@
     "remove": "Retirer",
     "add": "Ajouter",
     "theme": {
-      "securo": "Securo",
+      "securo": "CashBuffer",
       "ocean": "Océan",
       "forest": "Forêt",
       "sunset": "Coucher de soleil",
@@ -5138,7 +5138,7 @@
   },
   "offline": {
     "title": "Serveur injoignable",
-    "description": "Vous êtes hors ligne ou Securo redémarre. Vos données sont en sécurité et rien n'a été modifié. Nous nous reconnecterons automatiquement dès que le serveur répondra."
+    "description": "Vous êtes hors ligne ou CashBuffer redémarre. Vos données sont en sécurité et rien n'a été modifié. Nous nous reconnecterons automatiquement dès que le serveur répondra."
   },
   "goalChart": {
     "region": "Progression de {{name}}",
@@ -5220,7 +5220,7 @@
       "current": "Lecture avec {{connection}} · {{model}}",
       "vision_yes": "Lit les images : les photos et les PDF numérisés fonctionnent.",
       "vision_no": "Lit uniquement le texte : les photos et les PDF numérisés nécessitent un modèle qui lit les images.",
-      "vision_unknown": "On ne sait pas si ce modèle lit les images. Securo essaiera, et le signalera si ce n'est pas le cas.",
+      "vision_unknown": "On ne sait pas si ce modèle lit les images. CashBuffer essaiera, et le signalera si ce n'est pas le cas.",
       "visionSource_setting": "selon le paramètre",
       "visionSource_provider": "indiqué par le fournisseur",
       "visionSource_catalog": "reconnu d'après le nom du modèle",
@@ -5326,7 +5326,7 @@
     },
     "backup": {
       "title": "La sauvegarde planifiée a échoué",
-      "detail": "Dernière tentative le {{date}}. Securo va réessayer."
+      "detail": "Dernière tentative le {{date}}. CashBuffer va réessayer."
     },
     "seeAll": "Voir toutes les notifications",
     "markRead": "Marquer comme lue",
@@ -5345,7 +5345,7 @@
     },
     "match": {
       "title": "Correspondances à vérifier : {{number}}",
-      "detail": "Securo a trouvé des correspondances possibles et attend votre réponse."
+      "detail": "CashBuffer a trouvé des correspondances possibles et attend votre réponse."
     },
     "categorySuggestion": {
       "title": "Catégories à revoir : {{number}}",
@@ -5380,7 +5380,7 @@
       },
       "reconciliation_pending": {
         "label": "Correspondances à vérifier",
-        "hint": "Securo a trouvé des correspondances possibles et attend votre réponse."
+        "hint": "CashBuffer a trouvé des correspondances possibles et attend votre réponse."
       },
       "invoice_overdue": {
         "label": "Factures",

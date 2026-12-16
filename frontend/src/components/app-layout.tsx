@@ -779,6 +779,25 @@ export function AppLayout() {
               <span aria-hidden="true" className="block break-all line-clamp-2">
                 {t('app.versionLabel', { version: APP_VERSION })}
               </span>
+              <span className="mt-0.5 block text-[10px] text-sidebar-muted/60">
+                <a
+                  href="https://github.com/Naseeb-Nex/CashBuffer/tree/base/securo"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-sidebar-foreground underline underline-offset-2"
+                >
+                  Source code
+                </a>
+                {' · '}
+                <a
+                  href="https://github.com/securo-finance/securo"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-sidebar-foreground underline underline-offset-2"
+                >
+                  Based on Securo
+                </a>
+              </span>
             </div>
           </div>
         </aside>

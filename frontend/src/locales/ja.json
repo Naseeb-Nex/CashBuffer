@@ -104,7 +104,7 @@
     "invitationRevoked": "招待を取り消しました"
   },
   "app": {
-    "name": "Securo",
+    "name": "CashBuffer",
     "versionAriaLabel": "実行中のバージョン: {{version}}",
     "versionLabel": "バージョン {{version}}",
     "updateAvailable": "更新があります",
@@ -289,7 +289,7 @@
       "presetTracking": "入金を追跡",
       "presetDocument": "書類を発行",
       "presetTrackingHint": "請求書の発行は別の場所で行います。ここでは誰がいくら未払いか、入金されたかを追跡します。",
-      "presetDocumentHint": "Securoがクライアントに送る請求書を作成します。請求内容の入力が必要です。",
+      "presetDocumentHint": "CashBufferがクライアントに送る請求書を作成します。請求内容の入力が必要です。",
       "numberPrefix": "番号の接頭辞",
       "paymentTerms": "支払条件(日)",
       "issuerName": "あなたの事業者名",
@@ -468,7 +468,7 @@
       "notOurs": "この書類は他で発行されたものです",
       "notOursHint": "受領したファイルを添付すると、届いたままの形でここに表示されます。",
       "ourPage": "請求書",
-      "rendered": "Securoが生成 · {{date}}",
+      "rendered": "CashBufferが生成 · {{date}}",
       "kindLabel": "書類の種類",
       "fromSystem": "{{source}}から · {{date}}",
       "fromUpload": "アップロード · {{date}}"
@@ -847,8 +847,8 @@
     "passkeysCleanupDescription": "ローカルログインは無効です。保存済みのパスキーは削除できますが、新しく追加することはできません。",
     "passkeyLoadError": "パスキーを読み込めませんでした",
     "passkeyUnsupported": "このブラウザはパスキーに対応していません。",
-    "passkeyInsecureContext": "パスキーにはセキュアな接続が必要です。HTTPSで開くか、http://localhostでSecuroを開いてください。",
-    "passkeyIpAddress": "IPアドレスではパスキーは機能しません。HTTPSのドメイン名か、http://localhostでSecuroを開いてください。",
+    "passkeyInsecureContext": "パスキーにはセキュアな接続が必要です。HTTPSで開くか、http://localhostでCashBufferを開いてください。",
+    "passkeyIpAddress": "IPアドレスではパスキーは機能しません。HTTPSのドメイン名か、http://localhostでCashBufferを開いてください。",
     "passkeyDomainError": "このドメインはブラウザにパスキー用として拒否されました。設定されたドメインをHTTPSで開いてください。",
     "passkeyDomainMismatch": "このアドレスはサーバーに設定されたパスキードメイン(WEBAUTHN_RP_ID)の範囲外です。",
     "passkeyDuplicate": "このデバイスにはすでにこのアカウントのパスキーがあります。",
@@ -1117,11 +1117,11 @@
     "amountErrors": {
       "notPositive": "金額は0より大きくする必要があります。",
       "tooSmall": "金額は0.01以上にする必要があります。",
-      "tooLarge": "金額がSecuroで保存できる上限を超えています。",
+      "tooLarge": "金額がCashBufferで保存できる上限を超えています。",
       "convertedNegative": "換算後の金額をマイナスにすることはできません。",
-      "convertedTooLarge": "換算後の金額がSecuroで保存できる上限を超えています。",
+      "convertedTooLarge": "換算後の金額がCashBufferで保存できる上限を超えています。",
       "rateNotPositive": "為替レートは負の値にできません。レートが0の場合は、換算後の金額が0に丸められる場合にのみ受け付けられます。",
-      "rateTooLarge": "為替レートがSecuroで保存できる上限を超えています。",
+      "rateTooLarge": "為替レートがCashBufferで保存できる上限を超えています。",
       "required": "金額を入力してください。"
     },
     "uncategorized": "未分類",
@@ -1434,7 +1434,7 @@
     "syncError": "同期に失敗しました",
     "syncFailure": {
       "failedAt": "前回の同期は {{when}} に失敗しました。",
-      "psu_present_required": "銀行はSecuroを利用中の間だけこのデータを共有します。",
+      "psu_present_required": "銀行はCashBufferを利用中の間だけこのデータを共有します。",
       "consent_expired": "銀行へのアクセスを再度承認する必要があります。",
       "reauthorize_at_provider": "SimpleFIN Bridge のアカウントでこの銀行を再度承認してから、もう一度同期してください。",
       "provider_error": "銀行からエラーが返されました。",
@@ -1520,7 +1520,7 @@
       "openBridge": "SimpleFIN Bridgeでトークンを生成",
       "tokenLabel": "セットアップトークン",
       "tokenPlaceholder": "受け取ったトークンを貼り付けてください…",
-      "tokenHelp": "セットアップトークンは1回限りです。Securoはトークンから非公開のアクセスURLを取得し、暗号化して保存します。",
+      "tokenHelp": "セットアップトークンは1回限りです。CashBufferはトークンから非公開のアクセスURLを取得し、暗号化して保存します。",
       "connect": "接続",
       "connecting": "接続中…",
       "simplefin": {
@@ -1593,7 +1593,7 @@
     "colBalance": "残高",
     "adjustAction": "残高を更新",
     "adjustTitle": "残債を更新",
-    "adjustHint": "貸し手が示す残高を入力してください。Securo は差額をこのローンの取引として 1 件記録し、指数連動や条件変更のある契約も金融機関と一致させます。",
+    "adjustHint": "貸し手が示す残高を入力してください。CashBuffer は差額をこのローンの取引として 1 件記録し、指数連動や条件変更のある契約も金融機関と一致させます。",
     "adjustBalance": "残債",
     "adjustDate": "明細の日付",
     "adjustDescription": "説明",
@@ -1862,7 +1862,7 @@
     "priceChangeAmount": "{{old}} → {{new}}",
     "priceChangeDelta": "{{absolute}} ({{percent}})",
     "priceChangeGap": "{{days}} 日間の間隔を経て",
-    "priceChangeInsufficient": "Securoが安定した価格変更を報告するには、リンクされた確定取引が最低 3 件必要です。",
+    "priceChangeInsufficient": "CashBufferが安定した価格変更を報告するには、リンクされた確定取引が最低 3 件必要です。",
     "summaryIncome": "収入",
     "summaryExpenses": "支出",
     "summaryNet": "純額",
@@ -2271,11 +2271,11 @@
     "outflowColumn": "出金列",
     "selectColumn": "列を選択...",
     "columnMapping": "列のマッピング",
-    "columnMappingHint": "CSVの列をSecuroの項目に対応させます。自動検出のままにすると検出された列を保持します。",
-    "columnMappingHintXlsx": "XLSXの列をSecuroの項目に対応させます。自動検出のままにすると検出された列を保持します。",
+    "columnMappingHint": "CSVの列をCashBufferの項目に対応させます。自動検出のままにすると検出された列を保持します。",
+    "columnMappingHintXlsx": "XLSXの列をCashBufferの項目に対応させます。自動検出のままにすると検出された列を保持します。",
     "columnAutoDetect": "自動検出",
-    "mappingNeeded": "CSVの列を自動認識できませんでした。続行するには、下でSecuroの項目にマッピングしてください。",
-    "mappingNeededXlsx": "XLSXの列を自動認識できませんでした。続行するには、下でSecuroの項目にマッピングしてください。",
+    "mappingNeeded": "CSVの列を自動認識できませんでした。続行するには、下でCashBufferの項目にマッピングしてください。",
+    "mappingNeededXlsx": "XLSXの列を自動認識できませんでした。続行するには、下でCashBufferの項目にマッピングしてください。",
     "failedRowsWarning": "このファイルの{{count}}行を解析できず、スキップしました。",
     "viewDetails": "詳細を表示",
     "failedRowsTitle": "解析できなかったCSV行",
@@ -3129,11 +3129,11 @@
     "you": "あなた",
     "memberName": "名前",
     "memberEmail": "メールアドレス",
-    "memberEmailHint": "任意 — 後でSecuroユーザーとして招待する場合に便利です。",
-    "linkedUser": "連携Securoユーザー",
+    "memberEmailHint": "任意 — 後でCashBufferユーザーとして招待する場合に便利です。",
+    "linkedUser": "連携CashBufferユーザー",
     "linkedUserNone": "— 未連携(非ユーザー) —",
-    "linkedUserHint": "既存のSecuroユーザーを選んでメンバーに連携するか、未連携のままアカウントを持たない人を追加します。",
-    "willLinkToUser": "既存のSecuroユーザー{{email}}に連携されます",
+    "linkedUserHint": "既存のCashBufferユーザーを選んでメンバーに連携するか、未連携のままアカウントを持たない人を追加します。",
+    "willLinkToUser": "既存のCashBufferユーザー{{email}}に連携されます",
     "sharedWithYou": "あなたと共有",
     "sharedRowBadge": "共有 · {{group}}",
     "sharedRowBadgeAuthor": "{{author}} · {{group}}",
@@ -3218,7 +3218,7 @@
     "show": "金額を表示"
   },
   "setup": {
-    "title": "Securoへようこそ",
+    "title": "CashBufferへようこそ",
     "description": "管理者アカウントを作成して始めましょう。",
     "confirmPassword": "パスワード(確認)",
     "createAdmin": "管理者アカウントを作成",
@@ -3256,11 +3256,11 @@
     "passwordLabel": "パスワード(任意)",
     "passwordPlaceholder": "空欄で暗号化しないバックアップ",
     "passwordTooShort": "{{min}}文字以上にしてください",
-    "encryptionNote": "アーカイブはAES-256で暗号化され、標準的なアーカイバで開けます。Securoはこのパスワードを保存せず、パスワードなしではファイルを復元できません。",
+    "encryptionNote": "アーカイブはAES-256で暗号化され、標準的なアーカイバで開けます。CashBufferはこのパスワードを保存せず、パスワードなしではファイルを復元できません。",
     "successEncrypted": "暗号化バックアップをダウンロードしました",
     "restoreSuccess": "バックアップを{{name}}に復元しました",
     "runSuccess": "バックアップを作成しました",
-    "uploadDescription": "SecuroのバックアップZIPをアップロードして内容を確認し、既定では新しいワークスペースに復元します。",
+    "uploadDescription": "CashBufferのバックアップZIPをアップロードして内容を確認し、既定では新しいワークスペースに復元します。",
     "menu": "バックアップ",
     "storedDescription": "このワークスペースで「バックアップを実行」またはスケジュールによって作成されたバックアップです。",
     "content": {
@@ -3341,7 +3341,7 @@
     "title": "サーバーの更新",
     "runningLabel": "実行中",
     "newVersionAvailable": "新しいバージョン:",
-    "description": "Securoの新しいバージョンが利用できます。以下に該当する場合は更新を検討してください:",
+    "description": "CashBufferの新しいバージョンが利用できます。以下に該当する場合は更新を検討してください:",
     "reasonFeatures": "最新の機能と改善を使いたい",
     "reasonBugs": "新しいバージョンで解決される可能性のある問題が発生している",
     "releaseNotesHintBefore": "更新前に",
@@ -3420,9 +3420,9 @@
     },
     "settings": {
       "title": "管理者設定",
-      "managedTitle": "このインスタンスは Securo が管理しています",
+      "managedTitle": "このインスタンスは CashBuffer が管理しています",
       "managedDesc": "このページのインスタンス設定はインスタンスの運営者が決めます。すべての利用者に適用され、ここでは変更できません。",
-      "managedReadOnly": "Securo により設定済み",
+      "managedReadOnly": "CashBuffer により設定済み",
       "registrationTitle": "登録",
       "registration": "ユーザー登録を許可",
       "registrationDesc": "無効にすると、管理者のみが新しいユーザーアカウントを作成できます。",
@@ -3484,7 +3484,7 @@
     "gettingStartedDesc": "このリストにはいつでも戻れます。各ステップは進めると自動でチェックされます。"
   },
   "onboardingChat": {
-    "hello": "こんにちは！Securo です。いくつかタップするだけで、あなたの目的に合わせて準備します。",
+    "hello": "こんにちは！CashBuffer です。いくつかタップするだけで、あなたの目的に合わせて準備します。",
     "askName": "何とお呼びすればいいですか？",
     "namePlaceholder": "名前",
     "niceNamed": "はじめまして、{{name}}さん。",
@@ -3498,9 +3498,9 @@
     "askBusinessName": "事業の名前は何ですか？個人のお金とは別に、専用のワークスペースを作ります。",
     "businessNameLabel": "事業名",
     "defaultBusinessName": "自分の事業",
-    "askIntents": "Securo にどんなことを手伝ってほしいですか？",
-    "askIntentsCouple": "お二人は Securo にどんなことを手伝ってほしいですか？",
-    "askIntentsBusiness": "Securo は事業をどう手伝えばよいですか？",
+    "askIntents": "CashBuffer にどんなことを手伝ってほしいですか？",
+    "askIntentsCouple": "お二人は CashBuffer にどんなことを手伝ってほしいですか？",
+    "askIntentsBusiness": "CashBuffer は事業をどう手伝えばよいですか？",
     "pickUpTo": "{{count}} つまで選択",
     "intents": {
       "debt": "借金とカードの利息から抜け出す",
@@ -3610,18 +3610,18 @@
       "import": "明細をインポート",
       "dashboard": "あとで"
     },
-    "settingUp": "Securo を準備しています…",
+    "settingUp": "CashBuffer を準備しています…",
     "skip": "スキップ",
     "continue": "続ける",
     "skipped": "スキップ",
     "skipAll": "設定をスキップ",
-    "helloNamed": "こんにちは、{{name}}さん。Securo です。数回タップするだけで、あなたの目的に合わせて準備します。",
+    "helloNamed": "こんにちは、{{name}}さん。CashBuffer です。数回タップするだけで、あなたの目的に合わせて準備します。",
     "pickUpToOrWrite": "{{count}} つまで選ぶか、下に自分の言葉で書いてください",
     "followUpPlaceholder": "または自分の言葉で答えてください…",
     "thinking": "考え中…",
     "signOff": "必要なときはいつでも頼ってください。このチャットにいます。お金の目標に向けた道のりを、ずっとサポートします。",
     "chatTitle": "はじめに",
-    "typing": "Securo が入力中",
+    "typing": "CashBuffer が入力中",
     "introWelcome": "ようこそ",
     "introWelcomeNamed": "ようこそ、{{name}}さん",
     "introTagline": "あなたのお金を、あなたのやり方で。",
@@ -3677,8 +3677,8 @@
       "topCategoryPast": "{{month}}は{{category}}に{{amount}}かかりました。",
       "topCategoryPastVs": "{{month}}は{{category}}に{{amount}}かかりました。{{next}}の{{ratio}}倍です。"
     },
-    "welcomeNamed": "ようこそ、{{name}}さん。Securo の準備をしましょう",
-    "welcome": "ようこそ。Securo の準備をしましょう",
+    "welcomeNamed": "ようこそ、{{name}}さん。CashBuffer の準備をしましょう",
+    "welcome": "ようこそ。CashBuffer の準備をしましょう",
     "startHere": "強調されたステップから始めてください。各ステップは進めると自動でチェックされ、終わるまでこのリストはここに表示されます。",
     "nextStep": "次のステップ",
     "start": "始める",
@@ -3709,7 +3709,7 @@
       }
     },
     "title": "エージェント",
-    "subtitle": "Securoのデータの上に会話型アシスタントを作成します。各エージェントは独自のナレッジベース、ツール、プロバイダーを持てます。",
+    "subtitle": "CashBufferのデータの上に会話型アシスタントを作成します。各エージェントは独自のナレッジベース、ツール、プロバイダーを持てます。",
     "newAgent": "新規エージェント",
     "newConversation": "新規会話",
     "conversationsCount": "会話",
@@ -3980,14 +3980,14 @@
     },
     "mcpExternal": {
       "title": "外部MCPアクセス",
-      "subtitle": "外部エージェント(Claude Desktop、ChatGPT、n8n、カスタムクライアント)をSecuro内蔵のMCPサーバーに接続します。下のトークンはあなたのユーザーに限定され、{{days}}日で失効します。",
+      "subtitle": "外部エージェント(Claude Desktop、ChatGPT、n8n、カスタムクライアント)をCashBuffer内蔵のMCPサーバーに接続します。下のトークンはあなたのユーザーに限定され、{{days}}日で失効します。",
       "copy": "コピー",
       "copied": "コピーしました",
       "copyFailed": "コピーに失敗しました",
       "mint": "トークンを生成",
       "minting": "生成中…",
       "mintFailed": "トークンを生成できませんでした",
-      "warning": "今すぐコピーしてください — Securoはトークンを保存しないため、再表示できません。失効はAGENTS_MCP_JWT_SECRETのローテーションで行います。",
+      "warning": "今すぐコピーしてください — CashBufferはトークンを保存しないため、再表示できません。失効はAGENTS_MCP_JWT_SECRETのローテーションで行います。",
       "regenerate": "別のトークンを生成",
       "snippets": {
         "token": "トークン",
@@ -4002,7 +4002,7 @@
     },
     "connections": {
       "title": "AI プロバイダー",
-      "subtitle": "Securo が使える AI サービス：ローカルの Ollama、OpenAI、Anthropic、または OpenAI 互換サーバー。各サービスは一度だけ追加すれば、エージェント、書類の読み取り、音声入力がそれぞれモデルを選びます。",
+      "subtitle": "CashBuffer が使える AI サービス：ローカルの Ollama、OpenAI、Anthropic、または OpenAI 互換サーバー。各サービスは一度だけ追加すれば、エージェント、書類の読み取り、音声入力がそれぞれモデルを選びます。",
       "manage": "AI プロバイダーを管理",
       "add": "プロバイダーを追加",
       "createTitle": "新しい AI プロバイダー",
@@ -4039,7 +4039,7 @@
       "optional": "任意",
       "empty": {
         "title": "AI プロバイダーはまだありません",
-        "subtitle": "プロバイダーを追加して、Securo をローカルの Ollama、OpenAI、Anthropic、または OpenAI 互換サーバーにつなぎます。"
+        "subtitle": "プロバイダーを追加して、CashBuffer をローカルの Ollama、OpenAI、Anthropic、または OpenAI 互換サーバーにつなぎます。"
       },
       "capabilities": {
         "chat": "チャット",
@@ -4076,7 +4076,7 @@
         "noConnections": "音声入力には OpenAI または OpenAI 互換のプロバイダーが必要です。エージェント → AI プロバイダーで追加してください。",
         "manageConnections": "AI プロバイダーを管理",
         "current": "{{connection}} · {{model}} で文字起こし中",
-        "privacy": "Securo が録音を保存することはありません。録音はこのプロバイダーのサーバーに送られ、保存するかどうかはそのポリシー次第です。自分のネットワーク内のサーバーなら外に出ません。",
+        "privacy": "CashBuffer が録音を保存することはありません。録音はこのプロバイダーのサーバーに送られ、保存するかどうかはそのポリシー次第です。自分のネットワーク内のサーバーなら外に出ません。",
         "saved": "音声入力の設定を保存しました",
         "saveError": "設定を保存できませんでした",
         "cannotTranscribe": "このプロバイダーは音声を文字起こしできません。OpenAI または OpenAI 互換のものを選んでください。",
@@ -4122,7 +4122,7 @@
     },
     "mcpServers": {
       "title": "MCP サーバー",
-      "subtitle": "Securo 自身のツールに加えて、エージェントが使えるツールです。サーバーを手動で追加するか、サーバーを含むプラグインをインストールし、エージェントごとに呼び出せるツールを選びます。",
+      "subtitle": "CashBuffer 自身のツールに加えて、エージェントが使えるツールです。サーバーを手動で追加するか、サーバーを含むプラグインをインストールし、エージェントごとに呼び出せるツールを選びます。",
       "browsePlugins": "プラグインを見る",
       "add": "サーバーを追加",
       "manage": "MCP サーバーを管理",
@@ -4676,7 +4676,7 @@
     "viewSource": "ソースを見る",
     "revoked": "取り消し済み",
     "unavailable": "利用不可",
-    "needsVersion": "Securo {{version}} が必要",
+    "needsVersion": "CashBuffer {{version}} が必要",
     "updateAvailable": "アップデートあり",
     "installed": "インストール済み",
     "install": "インストール",
@@ -4723,11 +4723,11 @@
       "defaults_other": "ルール用のデフォルトカテゴリも {{count}} 件作成します",
       "themes": "ライブラリにテーマを追加します：{{names}}",
       "themesRemove": "これらのテーマをライブラリから外します：{{names}}",
-      "themeInUse": "{{name}} を使用中です。Securo のテーマに戻ります。"
+      "themeInUse": "{{name}} を使用中です。CashBuffer のテーマに戻ります。"
     },
     "page": {
       "section": "カタログ",
-      "notice": "プラグインは Securo によって審査されていません。適用する前に何が変わるかを正確に確認でき、データはサーバーの外に出ません。",
+      "notice": "プラグインは CashBuffer によって審査されていません。適用する前に何が変わるかを正確に確認でき、データはサーバーの外に出ません。",
       "search": "プラグインを検索",
       "type": {
         "data": "データ",
@@ -4800,7 +4800,7 @@
       "insideHint": "このプラグインがワークスペースに追加するすべての項目。インストール時に既存のものを確認できます。",
       "noReadme": "作者はまだこのプラグインの README を書いていません。",
       "loadFailed": "プラグインの詳細を読み込めませんでした。",
-      "contentsUnavailable": "この Securo のバージョンではこのプラグインの内容を表示できません。",
+      "contentsUnavailable": "この CashBuffer のバージョンではこのプラグインの内容を表示できません。",
       "version": "バージョン",
       "license": "ライセンス",
       "requires": "必要条件",
@@ -4816,7 +4816,7 @@
       "codeNote": "インストールすると、何かが実行される前に、接続先と変更できる内容が表示されます。",
       "workspaces": "ワークスペース",
       "anyWorkspace": "個人用とビジネス用",
-      "newerNeedsSecuro": "バージョン {{version}} には Securo {{securo}} 以降が必要です。"
+      "newerNeedsSecuro": "バージョン {{version}} には CashBuffer {{securo}} 以降が必要です。"
     },
     "installedFailed": "インストール済みのプラグインを読み込めませんでした。",
     "planRecordOnly": {
@@ -4825,7 +4825,7 @@
       "remove": "項目はもう残っていません。削除するとリストから外れるだけです。"
     },
     "code": {
-      "runsCode": "このプラグインはサーバー上でコードを実行します。Securo やデータからは隔離されています。プラグインは Securo の審査を受けていません。信頼できるコードだけをインストールしてください。",
+      "runsCode": "このプラグインはサーバー上でコードを実行します。CashBuffer やデータからは隔離されています。プラグインは CashBuffer の審査を受けていません。信頼できるコードだけをインストールしてください。",
       "network": "接続先",
       "noNetwork": "なし：データがサーバーの外に出ることはありません。",
       "access": "このワークスペースで使うもの",
@@ -4862,7 +4862,7 @@
         "remove": "このワークスペースでのコードの実行が止まります。"
       },
       "provides": "接続済みの銀行として同期",
-      "providesHint": "Securo はこれらの記録をこのワークスペースに追加し、接続済みの銀行と同じように最新の状態に保ちます。各接続は「銀行接続」に表示されます。",
+      "providesHint": "CashBuffer はこれらの記録をこのワークスペースに追加し、接続済みの銀行と同じように最新の状態に保ちます。各接続は「銀行接続」に表示されます。",
       "kinds": {
         "accounts": "口座",
         "transactions": "取引",
@@ -4945,7 +4945,7 @@
     },
     "oauth": {
       "title": "サインインを完了しています",
-      "wait": "Securo が接続を保存しています。少々お待ちください。",
+      "wait": "CashBuffer が接続を保存しています。少々お待ちください。",
       "connected": "{{name}} を接続しました",
       "failed": "サインインを完了できませんでした。もう一度お試しください。",
       "missing": "サービスからサインインの結果が返されませんでした。もう一度お試しください。",
@@ -4956,7 +4956,7 @@
   },
   "library": {
     "title": "ライブラリ",
-    "subtitle": "ダッシュボードとレポートに表示する内容と、Securoの見た目を選べます。",
+    "subtitle": "ダッシュボードとレポートに表示する内容と、CashBufferの見た目を選べます。",
     "kind": {
       "widgets": "ウィジェット",
       "reports": "レポート",
@@ -4980,7 +4980,7 @@
     "remove": "外す",
     "add": "追加",
     "theme": {
-      "securo": "Securo",
+      "securo": "CashBuffer",
       "ocean": "オーシャン",
       "forest": "フォレスト",
       "sunset": "サンセット",
@@ -5121,7 +5121,7 @@
   },
   "offline": {
     "title": "サーバーに接続できません",
-    "description": "オフラインか、Securo が再起動中です。データは安全で、何も変更されていません。サーバーが応答し次第、自動的に再接続します。"
+    "description": "オフラインか、CashBuffer が再起動中です。データは安全で、何も変更されていません。サーバーが応答し次第、自動的に再接続します。"
   },
   "goalChart": {
     "region": "{{name}}の進捗",
@@ -5203,7 +5203,7 @@
       "current": "{{connection}} で読み取り中 · {{model}}",
       "vision_yes": "画像を読み取れます: 写真やスキャンした PDF も使えます。",
       "vision_no": "テキストのみ読み取れます: 写真やスキャンした PDF には画像を読み取れるモデルが必要です。",
-      "vision_unknown": "このモデルが画像を読み取れるかは不明です。Securo が試して、読み取れない場合はお知らせします。",
+      "vision_unknown": "このモデルが画像を読み取れるかは不明です。CashBuffer が試して、読み取れない場合はお知らせします。",
       "visionSource_setting": "設定どおり",
       "visionSource_provider": "プロバイダーからの情報",
       "visionSource_catalog": "モデル名から判定",
@@ -5309,7 +5309,7 @@
     },
     "backup": {
       "title": "スケジュールされたバックアップに失敗しました",
-      "detail": "最後の試行は{{date}}です。Securoが再試行します。"
+      "detail": "最後の試行は{{date}}です。CashBufferが再試行します。"
     },
     "seeAll": "すべての通知を見る",
     "markRead": "既読にする",

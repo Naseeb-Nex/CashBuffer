@@ -104,7 +104,7 @@
     "invitationRevoked": "Uitnodiging ingetrokken"
   },
   "app": {
-    "name": "Securo",
+    "name": "CashBuffer",
     "versionAriaLabel": "Lopende versie {{version}}",
     "versionLabel": "Versie {{version}}",
     "updateAvailable": "Update beschikbaar",
@@ -289,7 +289,7 @@
       "presetTracking": "Track payments",
       "presetDocument": "Issue documents",
       "presetTrackingHint": "Je factureert elders. Hier volg je wie je nog moet betalen en of het geld binnen is.",
-      "presetDocumentHint": "Securo schrijft de factuur die je klant ontvangt. Daarvoor is nodig wat je in rekening brengt.",
+      "presetDocumentHint": "CashBuffer schrijft de factuur die je klant ontvangt. Daarvoor is nodig wat je in rekening brengt.",
       "numberPrefix": "Number prefix",
       "paymentTerms": "Payment terms (days)",
       "issuerName": "Your business name",
@@ -468,7 +468,7 @@
       "notOurs": "Het document is elders uitgegeven",
       "notOursHint": "Voeg het ontvangen bestand toe, dan wordt het hier getoond zoals het binnenkwam.",
       "ourPage": "Factuur",
-      "rendered": "Gegenereerd door Securo · {{date}}",
+      "rendered": "Gegenereerd door CashBuffer · {{date}}",
       "kindLabel": "Documenttype",
       "fromSystem": "Van {{source}} · {{date}}",
       "fromUpload": "Geüpload · {{date}}"
@@ -845,9 +845,9 @@
     "passkeysCleanupDescription": "Lokaal aanmelden is uitgeschakeld. U kunt opgeslagen passkeys verwijderen, maar geen nieuwe toevoegen.",
     "passkeyLoadError": "Kan de passkeys niet laden",
     "passkeyUnsupported": "Deze browser ondersteunt geen passkeys.",
-    "passkeyInsecureContext": "Passkeys hebben een beveiligde verbinding nodig. Open Securo via HTTPS of op http://localhost.",
-    "passkeyIpAddress": "Passkeys werken niet op een IP-adres. Open Securo op een domeinnaam via HTTPS of op http://localhost.",
-    "passkeyDomainError": "Uw browser heeft dit domein afgewezen voor passkeys. Open Securo op het domein waarvoor het is geconfigureerd, via HTTPS.",
+    "passkeyInsecureContext": "Passkeys hebben een beveiligde verbinding nodig. Open CashBuffer via HTTPS of op http://localhost.",
+    "passkeyIpAddress": "Passkeys werken niet op een IP-adres. Open CashBuffer op een domeinnaam via HTTPS of op http://localhost.",
+    "passkeyDomainError": "Uw browser heeft dit domein afgewezen voor passkeys. Open CashBuffer op het domein waarvoor het is geconfigureerd, via HTTPS.",
     "passkeyDomainMismatch": "Dit adres valt buiten het passkeydomein dat op de server is geconfigureerd (WEBAUTHN_RP_ID).",
     "passkeyDuplicate": "Dit apparaat heeft al een passkey voor uw account.",
     "passkeyWaiting": "Wachten op uw apparaat...",
@@ -1117,11 +1117,11 @@
     "amountErrors": {
       "notPositive": "Het bedrag moet groter dan nul zijn.",
       "tooSmall": "Het bedrag moet minstens 0,01 zijn.",
-      "tooLarge": "Het bedrag is groter dan Securo kan opslaan.",
+      "tooLarge": "Het bedrag is groter dan CashBuffer kan opslaan.",
       "convertedNegative": "Het omgerekende bedrag kan niet negatief zijn.",
-      "convertedTooLarge": "Het omgerekende bedrag is groter dan Securo kan opslaan.",
+      "convertedTooLarge": "Het omgerekende bedrag is groter dan CashBuffer kan opslaan.",
       "rateNotPositive": "De wisselkoers mag niet negatief zijn. Een koers van nul wordt alleen geaccepteerd als het omgerekende bedrag op nul afrondt.",
-      "rateTooLarge": "De wisselkoers is groter dan Securo kan opslaan.",
+      "rateTooLarge": "De wisselkoers is groter dan CashBuffer kan opslaan.",
       "required": "Voer een bedrag in."
     },
     "uncategorized": "Niet gecategoriseerd",
@@ -1435,7 +1435,7 @@
     "syncError": "Synchronisatie mislukt",
     "syncFailure": {
       "failedAt": "Laatste synchronisatie mislukt op {{when}}.",
-      "psu_present_required": "De bank deelt deze gegevens alleen terwijl je Securo gebruikt.",
+      "psu_present_required": "De bank deelt deze gegevens alleen terwijl je CashBuffer gebruikt.",
       "consent_expired": "De bank vraagt je de toegang opnieuw te autoriseren.",
       "reauthorize_at_provider": "Autoriseer deze bank opnieuw in je SimpleFIN Bridge-account en synchroniseer daarna opnieuw.",
       "provider_error": "De bank gaf een fout terug.",
@@ -1521,7 +1521,7 @@
       "openBridge": "Genereer een token bij SimpleFIN Bridge",
       "tokenLabel": "Instellingstoken",
       "tokenPlaceholder": "Plak de token die u heeft ontvangen hier...",
-      "tokenHelp": "Het installatietoken is voor eenmalig gebruik. Securo claimt er een privétoegangs-URL van en slaat deze gecodeerd op.",
+      "tokenHelp": "Het installatietoken is voor eenmalig gebruik. CashBuffer claimt er een privétoegangs-URL van en slaat deze gecodeerd op.",
       "connect": "Verbinden",
       "connecting": "Verbinden…",
       "simplefin": {
@@ -1595,7 +1595,7 @@
     "colBalance": "Restschuld",
     "adjustAction": "Saldo bijwerken",
     "adjustTitle": "Openstaande schuld bijwerken",
-    "adjustHint": "Vul het saldo in dat de geldverstrekker opgeeft. Securo boekt het verschil als één transactie op deze lening, zodat geïndexeerde of heronderhandelde contracten gelijk blijven aan de bank.",
+    "adjustHint": "Vul het saldo in dat de geldverstrekker opgeeft. CashBuffer boekt het verschil als één transactie op deze lening, zodat geïndexeerde of heronderhandelde contracten gelijk blijven aan de bank.",
     "adjustBalance": "Openstaande schuld",
     "adjustDate": "Datum afschrift",
     "adjustDescription": "Omschrijving",
@@ -1864,7 +1864,7 @@
     "priceChangeAmount": "{{old}} → {{new}}",
     "priceChangeDelta": "{{absolute}} ({{percent}})",
     "priceChangeGap": "Na een onderbreking van {{days}} dagen",
-    "priceChangeInsufficient": "Er zijn minstens 3 gekoppelde geboekte afschrijvingen nodig voordat Securo een stabiele prijswijziging meldt.",
+    "priceChangeInsufficient": "Er zijn minstens 3 gekoppelde geboekte afschrijvingen nodig voordat CashBuffer een stabiele prijswijziging meldt.",
     "summaryIncome": "Inkomsten",
     "summaryExpenses": "Uitgaven",
     "summaryNet": "Netto",
@@ -2273,11 +2273,11 @@
     "outflowColumn": "Uitstroom kolom",
     "selectColumn": "Kolom selecteren...",
     "columnMapping": "Kolomtoewijzing",
-    "columnMappingHint": "Wijs uw CSV-kolommen toe aan Securo-velden. Laat automatische detectie ingeschakeld om de gedetecteerde kolom te behouden.",
-    "columnMappingHintXlsx": "Wijs uw XLSX-kolommen toe aan Securo-velden. Laat automatische detectie ingeschakeld om de gedetecteerde kolom te behouden.",
+    "columnMappingHint": "Wijs uw CSV-kolommen toe aan CashBuffer-velden. Laat automatische detectie ingeschakeld om de gedetecteerde kolom te behouden.",
+    "columnMappingHintXlsx": "Wijs uw XLSX-kolommen toe aan CashBuffer-velden. Laat automatische detectie ingeschakeld om de gedetecteerde kolom te behouden.",
     "columnAutoDetect": "Automatische detectie",
-    "mappingNeeded": "We konden uw CSV-kolommen niet automatisch herkennen. Wijs ze toe aan onderstaande Securo-velden om door te gaan.",
-    "mappingNeededXlsx": "We konden uw XLSX-kolommen niet automatisch herkennen. Wijs ze toe aan onderstaande Securo-velden om door te gaan.",
+    "mappingNeeded": "We konden uw CSV-kolommen niet automatisch herkennen. Wijs ze toe aan onderstaande CashBuffer-velden om door te gaan.",
+    "mappingNeededXlsx": "We konden uw XLSX-kolommen niet automatisch herkennen. Wijs ze toe aan onderstaande CashBuffer-velden om door te gaan.",
     "mapDate": "Datumkolom",
     "mapDescription": "Beschrijving kolom",
     "mapAmount": "Kolom Bedrag",
@@ -3129,11 +3129,11 @@
     "you": "uzelf",
     "memberName": "Naam",
     "memberEmail": "E-mail",
-    "memberEmailHint": "Optioneel – handig als u ze later uitnodigt als Securo-gebruiker.",
-    "linkedUser": "Gekoppelde Securo-gebruiker",
+    "memberEmailHint": "Optioneel – handig als u ze later uitnodigt als CashBuffer-gebruiker.",
+    "linkedUser": "Gekoppelde CashBuffer-gebruiker",
     "linkedUserNone": "— Niet gekoppeld (niet-gebruiker) —",
-    "linkedUserHint": "Kies een bestaande Securo-gebruiker om het lid te koppelen, of laat de link los om een niet-gebruiker toe te voegen (bijvoorbeeld iemand die nog geen account heeft).",
-    "willLinkToUser": "Zal linken naar bestaande Securo-gebruiker {{email}}",
+    "linkedUserHint": "Kies een bestaande CashBuffer-gebruiker om het lid te koppelen, of laat de link los om een niet-gebruiker toe te voegen (bijvoorbeeld iemand die nog geen account heeft).",
+    "willLinkToUser": "Zal linken naar bestaande CashBuffer-gebruiker {{email}}",
     "sharedWithYou": "Met jou gedeeld",
     "sharedRowBadge": "Gedeeld · {{group}}",
     "sharedRowBadgeAuthor": "{{author}} · {{group}}",
@@ -3220,7 +3220,7 @@
     "show": "Toon waarden"
   },
   "setup": {
-    "title": "Welkom bij Securo",
+    "title": "Welkom bij CashBuffer",
     "description": "Maak uw beheerdersaccount aan om aan de slag te gaan.",
     "confirmPassword": "Bevestig wachtwoord",
     "createAdmin": "Maak een beheerdersaccount aan",
@@ -3258,11 +3258,11 @@
     "passwordLabel": "Wachtwoord (optioneel)",
     "passwordPlaceholder": "Laat leeg voor een niet-versleutelde back-up",
     "passwordTooShort": "Gebruik minimaal {{min}} tekens",
-    "encryptionNote": "Het archief is gecodeerd met AES-256 en kan in elk standaard archiveringsprogramma worden geopend. Securo slaat dit wachtwoord niet op en kan het bestand zonder dit wachtwoord niet herstellen.",
+    "encryptionNote": "Het archief is gecodeerd met AES-256 en kan in elk standaard archiveringsprogramma worden geopend. CashBuffer slaat dit wachtwoord niet op en kan het bestand zonder dit wachtwoord niet herstellen.",
     "successEncrypted": "Gecodeerde back-up succesvol gedownload",
     "restoreSuccess": "Back-up hersteld in {{name}}",
     "runSuccess": "Back-up aangemaakt",
-    "uploadDescription": "Upload een ZIP-bestand met een Securo-back-up, bekijk een voorbeeld en herstel de back-up vervolgens standaard naar een nieuwe workspace.",
+    "uploadDescription": "Upload een ZIP-bestand met een CashBuffer-back-up, bekijk een voorbeeld en herstel de back-up vervolgens standaard naar een nieuwe workspace.",
     "menu": "Back-ups",
     "storedDescription": "Back-ups die zijn aangemaakt met ‘Back-up uitvoeren’ of volgens het schema voor deze workspace.",
     "content": {
@@ -3343,7 +3343,7 @@
     "title": "Server-update",
     "runningLabel": "rennen",
     "newVersionAvailable": "Nieuwe versie beschikbaar:",
-    "description": "Er is een nieuwe versie van Securo beschikbaar. Overweeg een update uit te voeren als u:",
+    "description": "Er is een nieuwe versie van CashBuffer beschikbaar. Overweeg een update uit te voeren als u:",
     "reasonFeatures": "Toegang wilt tot de nieuwste functies en verbeteringen",
     "reasonBugs": "Ondervindt problemen die mogelijk in de nieuwe versie worden opgelost",
     "releaseNotesHintBefore": "Wij raden u aan de",
@@ -3422,9 +3422,9 @@
     },
     "settings": {
       "title": "Beheerdersinstellingen",
-      "managedTitle": "Deze instantie wordt beheerd door Securo",
+      "managedTitle": "Deze instantie wordt beheerd door CashBuffer",
       "managedDesc": "De instellingen van de instantie op deze pagina worden bepaald door wie de instantie beheert. Ze gelden voor iedereen en kunnen hier niet worden gewijzigd.",
-      "managedReadOnly": "Geconfigureerd door Securo",
+      "managedReadOnly": "Geconfigureerd door CashBuffer",
       "registrationTitle": "Registratie",
       "registration": "Sta gebruikersregistratie toe",
       "registrationDesc": "Indien uitgeschakeld, kunnen alleen beheerders nieuwe gebruikersaccounts maken.",
@@ -3486,7 +3486,7 @@
     "gettingStartedDesc": "Kom altijd terug naar deze lijst. Elke stap vinkt zichzelf af terwijl je verdergaat."
   },
   "onboardingChat": {
-    "hello": "Hoi! Ik ben Securo. Een paar snelle tikken en ik richt alles in rond wat u wilt.",
+    "hello": "Hoi! Ik ben CashBuffer. Een paar snelle tikken en ik richt alles in rond wat u wilt.",
     "askName": "Hoe mag ik u noemen?",
     "namePlaceholder": "Uw voornaam",
     "niceNamed": "Leuk u te ontmoeten, {{name}}.",
@@ -3500,9 +3500,9 @@
     "askBusinessName": "Hoe heet het bedrijf? Ik open er een eigen werkruimte voor, los van uw privégeld.",
     "businessNameLabel": "Bedrijfsnaam",
     "defaultBusinessName": "Mijn bedrijf",
-    "askIntents": "Hoe hoopt u dat Securo u helpt?",
-    "askIntentsCouple": "Hoe hopen jullie dat Securo helpt?",
-    "askIntentsBusiness": "Hoe kan Securo het bedrijf helpen?",
+    "askIntents": "Hoe hoopt u dat CashBuffer u helpt?",
+    "askIntentsCouple": "Hoe hopen jullie dat CashBuffer helpt?",
+    "askIntentsBusiness": "Hoe kan CashBuffer het bedrijf helpen?",
     "pickUpTo": "Kies er maximaal {{count}}",
     "intents": {
       "debt": "Van schulden en creditcardrente af",
@@ -3612,18 +3612,18 @@
       "import": "Een afschrift importeren",
       "dashboard": "Later"
     },
-    "settingUp": "Uw Securo wordt ingericht…",
+    "settingUp": "Uw CashBuffer wordt ingericht…",
     "skip": "Overslaan",
     "continue": "Doorgaan",
     "skipped": "Overslaan",
     "skipAll": "Instellen overslaan",
-    "helloNamed": "Hallo, {{name}}! Ik ben Securo. Een paar tikken en ik richt alles in rond wat u wilt.",
+    "helloNamed": "Hallo, {{name}}! Ik ben CashBuffer. Een paar tikken en ik richt alles in rond wat u wilt.",
     "pickUpToOrWrite": "Kies er maximaal {{count}}, of schrijf het hieronder in uw eigen woorden",
     "followUpPlaceholder": "Of antwoord in uw eigen woorden…",
     "thinking": "Even nadenken…",
     "signOff": "Wanneer u me nodig hebt, kunt u op me rekenen. U vindt me hier in de chat. Ik help u onderweg naar uw financiële doelen.",
     "chatTitle": "Aan de slag",
-    "typing": "Securo typt",
+    "typing": "CashBuffer typt",
     "introWelcome": "Welkom",
     "introWelcomeNamed": "Welkom, {{name}}",
     "introTagline": "Uw geld, op uw manier.",
@@ -3679,8 +3679,8 @@
       "topCategoryPast": "{{category}} kostte {{amount}} in {{month}}.",
       "topCategoryPastVs": "{{category}} kostte {{amount}} in {{month}}, {{ratio}}x wat naar {{next}} ging."
     },
-    "welcomeNamed": "Welkom, {{name}}! Laten we uw Securo inrichten",
-    "welcome": "Welkom! Laten we uw Securo inrichten",
+    "welcomeNamed": "Welkom, {{name}}! Laten we uw CashBuffer inrichten",
+    "welcome": "Welkom! Laten we uw CashBuffer inrichten",
     "startHere": "Begin met de gemarkeerde stap. Elke stap vinkt zichzelf af, en deze lijst blijft hier staan tot u klaar bent.",
     "nextStep": "Volgende stap",
     "start": "Beginnen",
@@ -3711,7 +3711,7 @@
       }
     },
     "title": "Agents",
-    "subtitle": "Bouw gespreksassistenten bovenop uw Securo-gegevens. Elke agent kan zijn eigen kennisbank, tools en provider hebben.",
+    "subtitle": "Bouw gespreksassistenten bovenop uw CashBuffer-gegevens. Elke agent kan zijn eigen kennisbank, tools en provider hebben.",
     "newAgent": "Nieuwe agent",
     "newConversation": "Nieuw gesprek",
     "conversationsCount": "Gesprekken",
@@ -3982,14 +3982,14 @@
     },
     "mcpExternal": {
       "title": "Externe MCP-toegang",
-      "subtitle": "Sluit een externe agent (Claude Desktop, ChatGPT, n8n, een aangepaste client) aan op de ingebouwde MCP-server van Securo. Het onderstaande token is bedoeld voor uw gebruiker en verloopt over {{days}} dagen.",
+      "subtitle": "Sluit een externe agent (Claude Desktop, ChatGPT, n8n, een aangepaste client) aan op de ingebouwde MCP-server van CashBuffer. Het onderstaande token is bedoeld voor uw gebruiker en verloopt over {{days}} dagen.",
       "copy": "Kopieer",
       "copied": "Gekopieerd",
       "copyFailed": "Kopiëren mislukt",
       "mint": "Token genereren",
       "minting": "Genereren…",
       "mintFailed": "Kan token niet verdienen",
-      "warning": "Kopieer nu — Securo slaat het token niet op, dus we kunnen het niet opnieuw tonen. Intrekken door AGENTS_MCP_JWT_SECRET te roteren.",
+      "warning": "Kopieer nu — CashBuffer slaat het token niet op, dus we kunnen het niet opnieuw tonen. Intrekken door AGENTS_MCP_JWT_SECRET te roteren.",
       "regenerate": "Genereer een andere",
       "snippets": {
         "token": "Token",
@@ -4004,7 +4004,7 @@
     },
     "connections": {
       "title": "AI-providers",
-      "subtitle": "De AI-diensten die Securo kan gebruiken: lokale Ollama, OpenAI, Anthropic of elke OpenAI-compatibele server. Voeg elk één keer toe; agents, documenten lezen en spraakinvoer kiezen er hun model uit.",
+      "subtitle": "De AI-diensten die CashBuffer kan gebruiken: lokale Ollama, OpenAI, Anthropic of elke OpenAI-compatibele server. Voeg elk één keer toe; agents, documenten lezen en spraakinvoer kiezen er hun model uit.",
       "manage": "AI-providers beheren",
       "add": "Provider toevoegen",
       "createTitle": "Nieuwe AI-provider",
@@ -4041,7 +4041,7 @@
       "optional": "optioneel",
       "empty": {
         "title": "Nog geen AI-providers",
-        "subtitle": "Voeg een provider toe om Securo te koppelen aan je lokale Ollama, OpenAI, Anthropic of een OpenAI-compatibele server."
+        "subtitle": "Voeg een provider toe om CashBuffer te koppelen aan je lokale Ollama, OpenAI, Anthropic of een OpenAI-compatibele server."
       },
       "capabilities": {
         "chat": "Chat",
@@ -4078,7 +4078,7 @@
         "noConnections": "Spraakinvoer heeft een OpenAI- of OpenAI-compatibele provider nodig. Voeg er een toe onder Agents → AI-providers.",
         "manageConnections": "AI-providers beheren",
         "current": "Uitschrijven met {{connection}} · {{model}}",
-        "privacy": "Securo bewaart opnames nooit. Ze gaan naar de server van deze provider, die ze volgens zijn eigen beleid wel of niet bewaart; met een server op je eigen netwerk verlaten ze dat niet.",
+        "privacy": "CashBuffer bewaart opnames nooit. Ze gaan naar de server van deze provider, die ze volgens zijn eigen beleid wel of niet bewaart; met een server op je eigen netwerk verlaten ze dat niet.",
         "saved": "Instellingen voor spraakinvoer opgeslagen",
         "saveError": "De instellingen konden niet worden opgeslagen",
         "cannotTranscribe": "Deze provider kan geen audio uitschrijven. Kies een OpenAI- of OpenAI-compatibele.",
@@ -4124,7 +4124,7 @@
     },
     "mcpServers": {
       "title": "MCP-servers",
-      "subtitle": "Tools die je agents naast die van Securo kunnen gebruiken. Voeg een server handmatig toe of installeer een plugin die er een meebrengt; kies daarna per agent welke tools hij mag gebruiken.",
+      "subtitle": "Tools die je agents naast die van CashBuffer kunnen gebruiken. Voeg een server handmatig toe of installeer een plugin die er een meebrengt; kies daarna per agent welke tools hij mag gebruiken.",
       "browsePlugins": "Plugins bekijken",
       "add": "Server toevoegen",
       "manage": "MCP-servers beheren",
@@ -4678,7 +4678,7 @@
     "viewSource": "Broncode bekijken",
     "revoked": "Ingetrokken",
     "unavailable": "Niet beschikbaar",
-    "needsVersion": "Vereist Securo {{version}}",
+    "needsVersion": "Vereist CashBuffer {{version}}",
     "updateAvailable": "Update beschikbaar",
     "installed": "Geïnstalleerd",
     "install": "Installeren",
@@ -4725,11 +4725,11 @@
       "defaults_other": "Maakt ook {{count}} standaardcategorieën die de regels nodig hebben",
       "themes": "Voegt thema's toe aan de bibliotheek: {{names}}",
       "themesRemove": "Haalt deze thema's uit de bibliotheek: {{names}}",
-      "themeInUse": "Je gebruikt {{name}}: je gaat terug naar het thema van Securo."
+      "themeInUse": "Je gebruikt {{name}}: je gaat terug naar het thema van CashBuffer."
     },
     "page": {
       "section": "Catalogus",
-      "notice": "Plugins worden niet door Securo beoordeeld. Voordat er iets wordt toegepast zie je precies wat er verandert, en niets verlaat je server.",
+      "notice": "Plugins worden niet door CashBuffer beoordeeld. Voordat er iets wordt toegepast zie je precies wat er verandert, en niets verlaat je server.",
       "search": "Plugins zoeken",
       "type": {
         "data": "Gegevens",
@@ -4802,7 +4802,7 @@
       "insideHint": "Alles wat deze plugin aan een workspace toevoegt. Bij installatie zie je wat je al hebt.",
       "noReadme": "De auteur heeft nog geen README voor deze plugin geschreven.",
       "loadFailed": "De plugindetails konden niet worden geladen.",
-      "contentsUnavailable": "Deze versie van Securo kan de inhoud van deze plugin niet tonen.",
+      "contentsUnavailable": "Deze versie van CashBuffer kan de inhoud van deze plugin niet tonen.",
       "version": "Versie",
       "license": "Licentie",
       "requires": "Vereist",
@@ -4818,7 +4818,7 @@
       "codeNote": "Installeren toont wat de plugin mag bereiken en wijzigen voordat er iets draait.",
       "workspaces": "Workspaces",
       "anyWorkspace": "Persoonlijk en zakelijk",
-      "newerNeedsSecuro": "Versie {{version}} vereist Securo {{securo}} of nieuwer."
+      "newerNeedsSecuro": "Versie {{version}} vereist CashBuffer {{securo}} of nieuwer."
     },
     "installedFailed": "De geïnstalleerde plugins konden niet worden geladen.",
     "planRecordOnly": {
@@ -4827,7 +4827,7 @@
       "remove": "Geen van de items staat hier nog; verwijderen haalt het alleen van de lijst."
     },
     "code": {
-      "runsCode": "Deze plugin voert code uit op je server, afgeschermd van Securo en je gegevens. Plugins worden niet door Securo gecontroleerd: installeer alleen code die je vertrouwt.",
+      "runsCode": "Deze plugin voert code uit op je server, afgeschermd van CashBuffer en je gegevens. Plugins worden niet door CashBuffer gecontroleerd: installeer alleen code die je vertrouwt.",
       "network": "Bereikt",
       "noNetwork": "Niets: er verlaten geen gegevens je server.",
       "access": "Gebruikt in deze werkruimte",
@@ -4864,7 +4864,7 @@
         "remove": "De code draait niet meer in deze werkruimte."
       },
       "provides": "Synchroniseert als een gekoppelde bank",
-      "providesHint": "Securo voegt deze gegevens aan deze werkruimte toe en houdt ze bij, zoals bij een gekoppelde bank. Elke koppeling staat onder Bankverbindingen.",
+      "providesHint": "CashBuffer voegt deze gegevens aan deze werkruimte toe en houdt ze bij, zoals bij een gekoppelde bank. Elke koppeling staat onder Bankverbindingen.",
       "kinds": {
         "accounts": "Rekeningen",
         "transactions": "transacties",
@@ -4947,7 +4947,7 @@
     },
     "oauth": {
       "title": "Inloggen afronden",
-      "wait": "Securo slaat de koppeling op. Dit duurt even.",
+      "wait": "CashBuffer slaat de koppeling op. Dit duurt even.",
       "connected": "{{name}} gekoppeld",
       "failed": "Het inloggen kon niet worden afgerond. Probeer het opnieuw.",
       "missing": "De dienst gaf het inloggen niet terug. Probeer het opnieuw.",
@@ -4958,7 +4958,7 @@
   },
   "library": {
     "title": "Bibliotheek",
-    "subtitle": "Kies wat het dashboard en de rapporten tonen, en hoe Securo eruitziet.",
+    "subtitle": "Kies wat het dashboard en de rapporten tonen, en hoe CashBuffer eruitziet.",
     "kind": {
       "widgets": "Widgets",
       "reports": "Rapporten",
@@ -4982,7 +4982,7 @@
     "remove": "Verwijderen",
     "add": "Toevoegen",
     "theme": {
-      "securo": "Securo",
+      "securo": "CashBuffer",
       "ocean": "Oceaan",
       "forest": "Bos",
       "sunset": "Zonsondergang",
@@ -5123,7 +5123,7 @@
   },
   "offline": {
     "title": "Server niet bereikbaar",
-    "description": "Je bent offline of Securo start opnieuw op. Je gegevens zijn veilig en er is niets gewijzigd. We maken automatisch opnieuw verbinding zodra de server antwoordt."
+    "description": "Je bent offline of CashBuffer start opnieuw op. Je gegevens zijn veilig en er is niets gewijzigd. We maken automatisch opnieuw verbinding zodra de server antwoordt."
   },
   "goalChart": {
     "region": "Voortgang voor {{name}}",
@@ -5205,7 +5205,7 @@
       "current": "Leest met {{connection}} · {{model}}",
       "vision_yes": "Leest afbeeldingen: foto's en gescande PDF's werken.",
       "vision_no": "Leest alleen tekst: foto's en gescande PDF's hebben een model nodig dat afbeeldingen leest.",
-      "vision_unknown": "Onbekend of dit model afbeeldingen leest. Securo probeert het en meldt het als het niet lukt.",
+      "vision_unknown": "Onbekend of dit model afbeeldingen leest. CashBuffer probeert het en meldt het als het niet lukt.",
       "visionSource_setting": "zoals ingesteld",
       "visionSource_provider": "gemeld door de aanbieder",
       "visionSource_catalog": "herkend aan de naam van het model",
@@ -5311,7 +5311,7 @@
     },
     "backup": {
       "title": "Geplande back-up mislukt",
-      "detail": "De laatste poging was op {{date}}. Securo probeert het opnieuw."
+      "detail": "De laatste poging was op {{date}}. CashBuffer probeert het opnieuw."
     },
     "seeAll": "Alle meldingen bekijken",
     "markRead": "Als gelezen markeren",
@@ -5330,7 +5330,7 @@
     },
     "match": {
       "title": "Koppelingen om te controleren: {{number}}",
-      "detail": "Securo vond mogelijke koppelingen en heeft je antwoord nodig."
+      "detail": "CashBuffer vond mogelijke koppelingen en heeft je antwoord nodig."
     },
     "categorySuggestion": {
       "title": "Categorieën te bekijken: {{number}}",
@@ -5365,7 +5365,7 @@
       },
       "reconciliation_pending": {
         "label": "Koppelingen om te controleren",
-        "hint": "Securo vond mogelijke koppelingen en heeft je antwoord nodig."
+        "hint": "CashBuffer vond mogelijke koppelingen en heeft je antwoord nodig."
       },
       "invoice_overdue": {
         "label": "Facturen",

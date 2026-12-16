@@ -1,4 +1,4 @@
-name: securo
+name: cashbuffer
 
 # podman-compose groups all services into a single pod by default, which
 # interferes with per-service port mapping and networking. Disabling it makes
@@ -166,7 +166,7 @@ x-backend-env: &backend-env
   FIRST_ACCESS_TOKEN_MINUTES: ${FIRST_ACCESS_TOKEN_MINUTES:-4320}
 
 x-backend-base: &backend-base
-  image: ghcr.io/securo-finance/securo-backend:latest
+  image: ghcr.io/naseeb-nex/cashbuffer-backend:latest
   # Some podman-compose setups start containers in / instead of the image's
   # WORKDIR, and migrate then can't find alembic.ini.
   working_dir: /app
@@ -265,7 +265,7 @@ services:
       - "${BACKEND_BIND_ADDRESS:-127.0.0.1}:${BACKEND_PORT:-8000}:8000"
 
   frontend:
-    image: ghcr.io/securo-finance/securo-frontend:latest
+    image: ghcr.io/naseeb-nex/cashbuffer-frontend:latest
     ports:
       - "${FRONTEND_PORT:-3000}:8080"
     environment:
@@ -295,17 +295,17 @@ services:
       # set TRAEFIK_NETWORK, or Traefik's choice among them is undefined.
       - traefik.enable=${TRAEFIK_ENABLE:-false}
       - traefik.docker.network=${TRAEFIK_NETWORK:-}
-      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-securo-frontend}-http.rule=Host(`${FRONTEND_DOMAIN:-localhost}`)
-      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-securo-frontend}-http.entrypoints=http
-      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-securo-frontend}-http.middlewares=${TRAEFIK_RESOURCE_NAME:-securo-frontend}-https-redirect
-      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-securo-frontend}-http.service=${TRAEFIK_RESOURCE_NAME:-securo-frontend}
-      - traefik.http.middlewares.${TRAEFIK_RESOURCE_NAME:-securo-frontend}-https-redirect.redirectscheme.scheme=https
-      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-securo-frontend}-https.rule=Host(`${FRONTEND_DOMAIN:-localhost}`)
-      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-securo-frontend}-https.entrypoints=https
-      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-securo-frontend}-https.tls=true
-      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-securo-frontend}-https.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
-      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-securo-frontend}-https.service=${TRAEFIK_RESOURCE_NAME:-securo-frontend}
-      - traefik.http.services.${TRAEFIK_RESOURCE_NAME:-securo-frontend}.loadbalancer.server.port=8080
+      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-cashbuffer-frontend}-http.rule=Host(`${FRONTEND_DOMAIN:-localhost}`)
+      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-cashbuffer-frontend}-http.entrypoints=http
+      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-cashbuffer-frontend}-http.middlewares=${TRAEFIK_RESOURCE_NAME:-cashbuffer-frontend}-https-redirect
+      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-cashbuffer-frontend}-http.service=${TRAEFIK_RESOURCE_NAME:-cashbuffer-frontend}
+      - traefik.http.middlewares.${TRAEFIK_RESOURCE_NAME:-cashbuffer-frontend}-https-redirect.redirectscheme.scheme=https
+      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-cashbuffer-frontend}-https.rule=Host(`${FRONTEND_DOMAIN:-localhost}`)
+      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-cashbuffer-frontend}-https.entrypoints=https
+      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-cashbuffer-frontend}-https.tls=true
+      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-cashbuffer-frontend}-https.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      - traefik.http.routers.${TRAEFIK_RESOURCE_NAME:-cashbuffer-frontend}-https.service=${TRAEFIK_RESOURCE_NAME:-cashbuffer-frontend}
+      - traefik.http.services.${TRAEFIK_RESOURCE_NAME:-cashbuffer-frontend}.loadbalancer.server.port=8080
 
   celery-worker:
     <<: *backend-base
@@ -341,7 +341,7 @@ services:
   # database, Redis or the internet; each plugin runs as its own user and
   # goes out only through plugins-egress, to the hosts it declared.
   plugins-runner:
-    image: ghcr.io/securo-finance/securo-backend:latest
+    image: ghcr.io/naseeb-nex/cashbuffer-backend:latest
     working_dir: /app
     profiles: [plugins]
     command: uvicorn --factory plugin_runner.main:create_app --host 0.0.0.0 --port 8090
@@ -370,7 +370,7 @@ services:
   # pass against the hosts it declared and refuses private addresses. TLS goes
   # through untouched (client certificates keep working).
   plugins-egress:
-    image: ghcr.io/securo-finance/securo-backend:latest
+    image: ghcr.io/naseeb-nex/cashbuffer-backend:latest
     working_dir: /app
     profiles: [plugins]
     command: python -m plugin_runner.egress

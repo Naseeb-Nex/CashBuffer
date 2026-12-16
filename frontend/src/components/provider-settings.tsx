@@ -21,10 +21,7 @@ const providers: Record<string, ProviderPresentation> = {
   openexchangerates: { name: 'Open Exchange Rates', category: 'exchangeRates', description: 'openExchangeRatesDescription', icon: ArrowRightLeft },
 }
 const categories: Category[] = ['connections', 'exchangeRates', 'other']
-const setupGuides: Partial<Record<Category, string>> = {
-  connections: 'https://docs.usesecuro.com/docs/getting-started/installation#optional-integrations',
-  exchangeRates: 'https://docs.usesecuro.com/docs/getting-started/installation#exchange-rates',
-}
+const setupGuides: Partial<Record<Category, string>> = {}
 
 function ProviderRow({ provider, readOnly }: { provider: ProviderSettingStatus; readOnly: boolean }) {
   const { t } = useTranslation()

@@ -104,7 +104,7 @@
     "invitationRevoked": "ההזמנה בוטלה"
   },
   "app": {
-    "name": "Securo",
+    "name": "CashBuffer",
     "versionAriaLabel": "גרסה פעילה {{version}}",
     "versionLabel": "גרסה {{version}}",
     "updateAvailable": "עדכון זמין",
@@ -291,7 +291,7 @@
       "presetTracking": "מעקב תשלומים",
       "presetDocument": "הפקת מסמכים",
       "presetTrackingHint": "את החשבוניות מפיקים במקום אחר. כאן עוקבים מי חייב לך והאם הכסף הגיע.",
-      "presetDocumentHint": "Securo מפיק את החשבונית שהלקוח מקבל. לשם כך נדרש פירוט של מה שאתם מחייבים.",
+      "presetDocumentHint": "CashBuffer מפיק את החשבונית שהלקוח מקבל. לשם כך נדרש פירוט של מה שאתם מחייבים.",
       "numberPrefix": "קידומת מספור",
       "paymentTerms": "תנאי תשלום (ימים)",
       "issuerName": "שם העסק שלך",
@@ -470,7 +470,7 @@
       "notOurs": "המסמך הופק במקום אחר",
       "notOursHint": "צרפו את הקובץ שקיבלתם והוא יוצג כאן, בדיוק כפי שהגיע.",
       "ourPage": "חשבונית",
-      "rendered": "הופק על ידי Securo · {{date}}",
+      "rendered": "הופק על ידי CashBuffer · {{date}}",
       "kindLabel": "סוג מסמך",
       "fromSystem": "מ-{{source}} · {{date}}",
       "fromUpload": "הועלה · {{date}}"
@@ -859,9 +859,9 @@
     "passkeysCleanupDescription": "ההתחברות המקומית מושבתת. ניתן להסיר Passkeys שמורים, אך לא להוסיף חדשים.",
     "passkeyLoadError": "לא ניתן לטעון את ה-Passkeys",
     "passkeyUnsupported": "דפדפן זה אינו תומך ב-Passkeys.",
-    "passkeyInsecureContext": "Passkeys דורשים חיבור מאובטח. פתחו את Securo דרך HTTPS, או ב-http://localhost.",
-    "passkeyIpAddress": "Passkeys לא עובדים עם כתובת IP. פתחו את Securo דרך שם דומיין ב-HTTPS, או ב-http://localhost.",
-    "passkeyDomainError": "הדפדפן דחה את הדומיין הזה עבור Passkeys. פתחו את Securo בדומיין שהוגדר עבורו, דרך HTTPS.",
+    "passkeyInsecureContext": "Passkeys דורשים חיבור מאובטח. פתחו את CashBuffer דרך HTTPS, או ב-http://localhost.",
+    "passkeyIpAddress": "Passkeys לא עובדים עם כתובת IP. פתחו את CashBuffer דרך שם דומיין ב-HTTPS, או ב-http://localhost.",
+    "passkeyDomainError": "הדפדפן דחה את הדומיין הזה עבור Passkeys. פתחו את CashBuffer בדומיין שהוגדר עבורו, דרך HTTPS.",
     "passkeyDomainMismatch": "כתובת זו מחוץ לדומיין ה-Passkey שהוגדר בשרת (WEBAUTHN_RP_ID).",
     "passkeyDuplicate": "למכשיר זה כבר יש Passkey לחשבון שלך.",
     "passkeyWaiting": "ממתין למכשיר שלך...",
@@ -1131,11 +1131,11 @@
     "amountErrors": {
       "notPositive": "הסכום חייב להיות גדול מאפס.",
       "tooSmall": "הסכום חייב להיות לפחות 0.01.",
-      "tooLarge": "הסכום גדול ממה ש-Securo יכול לשמור.",
+      "tooLarge": "הסכום גדול ממה ש-CashBuffer יכול לשמור.",
       "convertedNegative": "הסכום המומר לא יכול להיות שלילי.",
-      "convertedTooLarge": "הסכום המומר גדול ממה ש-Securo יכול לשמור.",
+      "convertedTooLarge": "הסכום המומר גדול ממה ש-CashBuffer יכול לשמור.",
       "rateNotPositive": "שער החליפין לא יכול להיות שלילי. שער של אפס מתקבל רק כאשר הסכום המומר מתעגל לאפס.",
-      "rateTooLarge": "שער החליפין גדול ממה ש-Securo יכול לשמור.",
+      "rateTooLarge": "שער החליפין גדול ממה ש-CashBuffer יכול לשמור.",
       "required": "הזינו סכום."
     },
     "uncategorized": "ללא קטגוריה",
@@ -1449,7 +1449,7 @@
     "syncError": "הסנכרון נכשל",
     "syncFailure": {
       "failedAt": "הסנכרון האחרון נכשל ב־{{when}}.",
-      "psu_present_required": "הבנק משתף את הנתונים האלה רק בזמן שאתם משתמשים ב־Securo.",
+      "psu_present_required": "הבנק משתף את הנתונים האלה רק בזמן שאתם משתמשים ב־CashBuffer.",
       "consent_expired": "הבנק מבקש שתאשרו שוב את הגישה.",
       "reauthorize_at_provider": "אשרו שוב את הבנק הזה בחשבון SimpleFIN Bridge שלכם ואז סנכרנו שוב.",
       "provider_error": "הבנק החזיר שגיאה.",
@@ -1535,7 +1535,7 @@
       "openBridge": "יצירת טוקן ב-SimpleFIN Bridge",
       "tokenLabel": "טוקן הגדרה",
       "tokenPlaceholder": "הדביקו את הטוקן שקיבלתם…",
-      "tokenHelp": "טוקן ההגדרה חד-פעמי. Securo מפיק ממנו כתובת גישה פרטית ושומר אותה מוצפנת.",
+      "tokenHelp": "טוקן ההגדרה חד-פעמי. CashBuffer מפיק ממנו כתובת גישה פרטית ושומר אותה מוצפנת.",
       "connect": "חיבור",
       "connecting": "מתחבר…",
       "simplefin": {
@@ -1608,7 +1608,7 @@
     "colBalance": "יתרה",
     "adjustAction": "עדכון יתרה",
     "adjustTitle": "עדכון יתרת החוב",
-    "adjustHint": "הזינו את מה שהמלווה אומר שאתם חייבים. Securo רושם את ההפרש כתנועה אחת בהלוואה, כך שחוזים צמודים או שעברו מחזור נשארים מתואמים עם המלווה.",
+    "adjustHint": "הזינו את מה שהמלווה אומר שאתם חייבים. CashBuffer רושם את ההפרש כתנועה אחת בהלוואה, כך שחוזים צמודים או שעברו מחזור נשארים מתואמים עם המלווה.",
     "adjustBalance": "יתרת החוב",
     "adjustDate": "תאריך הדוח",
     "adjustDescription": "תיאור",
@@ -1877,7 +1877,7 @@
     "priceChangeAmount": "{{old}} ← {{new}}",
     "priceChangeDelta": "{{absolute}} ({{percent}})",
     "priceChangeGap": "אחרי הפסקה של {{days}} ימים",
-    "priceChangeInsufficient": "נדרשים לפחות 3 חיובים תואמים שנרשמו לפני ש-Securo מדווח על שינוי מחיר יציב.",
+    "priceChangeInsufficient": "נדרשים לפחות 3 חיובים תואמים שנרשמו לפני ש-CashBuffer מדווח על שינוי מחיר יציב.",
     "summaryIncome": "הכנסות",
     "summaryExpenses": "הוצאות",
     "summaryNet": "נטו",
@@ -2291,11 +2291,11 @@
     "outflowColumn": "עמודת חובה",
     "selectColumn": "בחירת עמודה...",
     "columnMapping": "מיפוי עמודות",
-    "columnMappingHint": "מפו את עמודות ה-CSV לשדות של Securo. השאירו על זיהוי אוטומטי כדי לשמור על העמודה שזוהתה.",
-    "columnMappingHintXlsx": "מפו את עמודות ה-XLSX לשדות של Securo. השאירו על זיהוי אוטומטי כדי לשמור על העמודה שזוהתה.",
+    "columnMappingHint": "מפו את עמודות ה-CSV לשדות של CashBuffer. השאירו על זיהוי אוטומטי כדי לשמור על העמודה שזוהתה.",
+    "columnMappingHintXlsx": "מפו את עמודות ה-XLSX לשדות של CashBuffer. השאירו על זיהוי אוטומטי כדי לשמור על העמודה שזוהתה.",
     "columnAutoDetect": "זיהוי אוטומטי",
-    "mappingNeeded": "לא הצלחנו לזהות אוטומטית את עמודות ה-CSV. מפו אותן לשדות של Securo למטה כדי להמשיך.",
-    "mappingNeededXlsx": "לא הצלחנו לזהות אוטומטית את עמודות ה-XLSX. מפו אותן לשדות של Securo למטה כדי להמשיך.",
+    "mappingNeeded": "לא הצלחנו לזהות אוטומטית את עמודות ה-CSV. מפו אותן לשדות של CashBuffer למטה כדי להמשיך.",
+    "mappingNeededXlsx": "לא הצלחנו לזהות אוטומטית את עמודות ה-XLSX. מפו אותן לשדות של CashBuffer למטה כדי להמשיך.",
     "failedRowsWarning": "{{count}} שורות בקובץ לא נקראו ודולגו.",
     "viewDetails": "הצגת פרטים",
     "failedRowsTitle": "שורות CSV שלא נקראו",
@@ -3154,11 +3154,11 @@
     "you": "את/ה",
     "memberName": "שם",
     "memberEmail": "אימייל",
-    "memberEmailHint": "אופציונלי — שימושי אם תזמינו אותם בהמשך כמשתמשי Securo.",
-    "linkedUser": "משתמש Securo מקושר",
+    "memberEmailHint": "אופציונלי — שימושי אם תזמינו אותם בהמשך כמשתמשי CashBuffer.",
+    "linkedUser": "משתמש CashBuffer מקושר",
     "linkedUserNone": "— לא מקושר (לא משתמש) —",
-    "linkedUserHint": "בחרו משתמש Securo קיים כדי לקשר את החבר, או השאירו לא מקושר כדי להוסיף מי שאינו משתמש (למשל מישהו שעדיין אין לו חשבון).",
-    "willLinkToUser": "יקושר למשתמש Securo הקיים {{email}}",
+    "linkedUserHint": "בחרו משתמש CashBuffer קיים כדי לקשר את החבר, או השאירו לא מקושר כדי להוסיף מי שאינו משתמש (למשל מישהו שעדיין אין לו חשבון).",
+    "willLinkToUser": "יקושר למשתמש CashBuffer הקיים {{email}}",
     "sharedWithYou": "משותף איתך",
     "sharedRowBadge": "משותף · {{group}}",
     "sharedRowBadgeAuthor": "{{author}} · {{group}}",
@@ -3243,7 +3243,7 @@
     "show": "הצגת ערכים"
   },
   "setup": {
-    "title": "ברוכים הבאים ל-Securo",
+    "title": "ברוכים הבאים ל-CashBuffer",
     "description": "צרו חשבון מנהל כדי להתחיל.",
     "confirmPassword": "אימות סיסמה",
     "createAdmin": "יצירת חשבון מנהל",
@@ -3281,11 +3281,11 @@
     "passwordLabel": "סיסמה (אופציונלי)",
     "passwordPlaceholder": "השאירו ריק לגיבוי לא מוצפן",
     "passwordTooShort": "השתמשו בלפחות {{min}} תווים",
-    "encryptionNote": "הארכיון מוצפן ב-AES-256 ונפתח בכל תוכנת ארכיון סטנדרטית. Securo לא שומר את הסיסמה ואינו יכול לשחזר את הקובץ בלעדיה.",
+    "encryptionNote": "הארכיון מוצפן ב-AES-256 ונפתח בכל תוכנת ארכיון סטנדרטית. CashBuffer לא שומר את הסיסמה ואינו יכול לשחזר את הקובץ בלעדיה.",
     "successEncrypted": "הגיבוי המוצפן הורד בהצלחה",
     "restoreSuccess": "הגיבוי שוחזר אל {{name}}",
     "runSuccess": "הגיבוי נוצר",
-    "uploadDescription": "העלו קובץ ZIP של גיבוי Securo, צפו בתצוגה מקדימה ושחזרו אותו לסביבת עבודה חדשה כברירת מחדל.",
+    "uploadDescription": "העלו קובץ ZIP של גיבוי CashBuffer, צפו בתצוגה מקדימה ושחזרו אותו לסביבת עבודה חדשה כברירת מחדל.",
     "menu": "גיבויים",
     "storedDescription": "גיבויים שנוצרו באמצעות \"הפעלת גיבוי\" או לפי התזמון של סביבת עבודה זו.",
     "content": {
@@ -3372,7 +3372,7 @@
     "title": "עדכון שרת",
     "runningLabel": "פועלת",
     "newVersionAvailable": "גרסה חדשה זמינה:",
-    "description": "גרסה חדשה של Securo זמינה. כדאי לעדכן אם:",
+    "description": "גרסה חדשה של CashBuffer זמינה. כדאי לעדכן אם:",
     "reasonFeatures": "אתם רוצים את התכונות והשיפורים האחרונים",
     "reasonBugs": "אתם נתקלים בבעיות שאולי נפתרו בגרסה החדשה",
     "releaseNotesHintBefore": "מומלץ לעיין ב",
@@ -3451,9 +3451,9 @@
     },
     "settings": {
       "title": "הגדרות מנהל",
-      "managedTitle": "מופע זה מנוהל על ידי Securo",
+      "managedTitle": "מופע זה מנוהל על ידי CashBuffer",
       "managedDesc": "הגדרות המופע בעמוד זה נקבעות על ידי מפעיל המופע. הן חלות על כולם ואי אפשר לשנותן כאן.",
-      "managedReadOnly": "מוגדר על ידי Securo",
+      "managedReadOnly": "מוגדר על ידי CashBuffer",
       "registrationTitle": "הרשמה",
       "registration": "אפשור הרשמת משתמשים",
       "registrationDesc": "כשמושבת, רק מנהלים יכולים ליצור חשבונות משתמש חדשים.",
@@ -3515,7 +3515,7 @@
     "gettingStartedDesc": "חזרו לרשימה הזו מתי שתרצו. כל צעד מסומן מעצמו."
   },
   "onboardingChat": {
-    "hello": "היי! אני Securo. כמה הקשות מהירות ואגדיר הכול סביב מה שאתם רוצים.",
+    "hello": "היי! אני CashBuffer. כמה הקשות מהירות ואגדיר הכול סביב מה שאתם רוצים.",
     "askName": "איך לקרוא לכם?",
     "namePlaceholder": "השם הפרטי שלכם",
     "niceNamed": "נעים להכיר, {{name}}.",
@@ -3529,9 +3529,9 @@
     "askBusinessName": "איך קוראים לעסק? אפתח לו סביבת עבודה נפרדת, בנפרד מהכסף הפרטי שלכם.",
     "businessNameLabel": "שם העסק",
     "defaultBusinessName": "העסק שלי",
-    "askIntents": "איך אתם מקווים ש-Securo יעזור לכם?",
-    "askIntentsCouple": "איך אתם מקווים ש-Securo יעזור לשניכם?",
-    "askIntentsBusiness": "איך Securo יכול לעזור לעסק?",
+    "askIntents": "איך אתם מקווים ש-CashBuffer יעזור לכם?",
+    "askIntentsCouple": "איך אתם מקווים ש-CashBuffer יעזור לשניכם?",
+    "askIntentsBusiness": "איך CashBuffer יכול לעזור לעסק?",
     "pickUpTo": "בחרו עד {{count}}",
     "intents": {
       "debt": "לצאת מחובות ומריבית של כרטיס האשראי",
@@ -3641,18 +3641,18 @@
       "import": "ייבוא דף חשבון",
       "dashboard": "אחר כך"
     },
-    "settingUp": "מגדיר את ה-Securo שלכם…",
+    "settingUp": "מגדיר את ה-CashBuffer שלכם…",
     "skip": "דילוג",
     "continue": "המשך",
     "skipped": "דילוג",
     "skipAll": "דילוג על ההגדרה",
-    "helloNamed": "שלום, {{name}}! אני Securo. כמה נגיעות מהירות ואכין הכול סביב מה שאתם רוצים.",
+    "helloNamed": "שלום, {{name}}! אני CashBuffer. כמה נגיעות מהירות ואכין הכול סביב מה שאתם רוצים.",
     "pickUpToOrWrite": "בחרו עד {{count}}, או כתבו בדרך שלכם למטה",
     "followUpPlaceholder": "או ענו במילים שלכם…",
     "thinking": "חושב…",
     "signOff": "בכל פעם שתצטרכו, אפשר לסמוך עליי. תמצאו אותי כאן בצ'אט. אלווה אתכם לאורך כל הדרך אל היעדים הפיננסיים שלכם.",
     "chatTitle": "צעדים ראשונים",
-    "typing": "Securo מקליד",
+    "typing": "CashBuffer מקליד",
     "introWelcome": "ברוכים הבאים",
     "introWelcomeNamed": "ברוכים הבאים, {{name}}",
     "introTagline": "הכסף שלכם, בדרך שלכם.",
@@ -3708,8 +3708,8 @@
       "topCategoryPast": "{{category}}: {{amount}} ב{{month}}.",
       "topCategoryPastVs": "{{category}}: {{amount}} ב{{month}}, פי {{ratio}} ממה שהלך ל{{next}}."
     },
-    "welcomeNamed": "ברוכים הבאים, {{name}}! בואו נכין את ה-Securo שלכם",
-    "welcome": "ברוכים הבאים! בואו נכין את ה-Securo שלכם",
+    "welcomeNamed": "ברוכים הבאים, {{name}}! בואו נכין את ה-CashBuffer שלכם",
+    "welcome": "ברוכים הבאים! בואו נכין את ה-CashBuffer שלכם",
     "startHere": "התחילו מהצעד המודגש. כל צעד מסומן מעצמו, והרשימה הזו נשארת כאן עד שתסיימו.",
     "nextStep": "הצעד הבא",
     "start": "התחלה",
@@ -3740,7 +3740,7 @@
       }
     },
     "title": "סוכנים",
-    "subtitle": "בנו עוזרים שיחתיים על בסיס נתוני Securo שלך. לכל סוכן יכולים להיות מאגר ידע, כלים וספק משלו.",
+    "subtitle": "בנו עוזרים שיחתיים על בסיס נתוני CashBuffer שלך. לכל סוכן יכולים להיות מאגר ידע, כלים וספק משלו.",
     "newAgent": "סוכן חדש",
     "newConversation": "שיחה חדשה",
     "conversationsCount": "שיחות",
@@ -4011,14 +4011,14 @@
     },
     "mcpExternal": {
       "title": "גישת MCP חיצונית",
-      "subtitle": "חברו סוכן חיצוני (Claude Desktop, ChatGPT, n8n, לקוח מותאם) לשרת ה-MCP המובנה של Securo. הטוקן למטה מוגבל למשתמש שלך ותוקפו פג בעוד {{days}} ימים.",
+      "subtitle": "חברו סוכן חיצוני (Claude Desktop, ChatGPT, n8n, לקוח מותאם) לשרת ה-MCP המובנה של CashBuffer. הטוקן למטה מוגבל למשתמש שלך ותוקפו פג בעוד {{days}} ימים.",
       "copy": "העתקה",
       "copied": "הועתק",
       "copyFailed": "ההעתקה נכשלה",
       "mint": "יצירת טוקן",
       "minting": "יוצר…",
       "mintFailed": "לא ניתן ליצור טוקן",
-      "warning": "העתיקו עכשיו — Securo לא שומר את הטוקן, ולכן לא נוכל להציג אותו שוב. לביטול, החליפו את AGENTS_MCP_JWT_SECRET.",
+      "warning": "העתיקו עכשיו — CashBuffer לא שומר את הטוקן, ולכן לא נוכל להציג אותו שוב. לביטול, החליפו את AGENTS_MCP_JWT_SECRET.",
       "regenerate": "יצירת טוקן נוסף",
       "snippets": {
         "token": "טוקן",
@@ -4033,7 +4033,7 @@
     },
     "connections": {
       "title": "ספקי AI",
-      "subtitle": "שירותי ה-AI ש-Securo יכול להשתמש בהם: Ollama מקומי, OpenAI, Anthropic או כל שרת תואם OpenAI. הוסיפו כל אחד פעם אחת; סוכנים, קריאת מסמכים וקלט קולי בוחרים ממנו את המודל שלהם.",
+      "subtitle": "שירותי ה-AI ש-CashBuffer יכול להשתמש בהם: Ollama מקומי, OpenAI, Anthropic או כל שרת תואם OpenAI. הוסיפו כל אחד פעם אחת; סוכנים, קריאת מסמכים וקלט קולי בוחרים ממנו את המודל שלהם.",
       "manage": "ניהול ספקי AI",
       "add": "הוספת ספק",
       "createTitle": "ספק AI חדש",
@@ -4070,7 +4070,7 @@
       "optional": "אופציונלי",
       "empty": {
         "title": "עדיין אין ספקי AI",
-        "subtitle": "הוסיפו ספק כדי לחבר את Securo ל-Ollama המקומי, ל-OpenAI, ל-Anthropic או לכל שרת תואם OpenAI."
+        "subtitle": "הוסיפו ספק כדי לחבר את CashBuffer ל-Ollama המקומי, ל-OpenAI, ל-Anthropic או לכל שרת תואם OpenAI."
       },
       "capabilities": {
         "chat": "צ'אט",
@@ -4107,7 +4107,7 @@
         "noConnections": "קלט קולי דורש ספק OpenAI או תואם OpenAI. הוסיפו אחד תחת סוכנים ← ספקי AI.",
         "manageConnections": "ניהול ספקי AI",
         "current": "מתמלל עם {{connection}} · {{model}}",
-        "privacy": "Securo אף פעם לא שומר הקלטות. הן נשלחות לשרת של הספק הזה, ששומר אותן או לא לפי המדיניות שלו; עם שרת ברשת שלכם, הן לא יוצאות ממנה.",
+        "privacy": "CashBuffer אף פעם לא שומר הקלטות. הן נשלחות לשרת של הספק הזה, ששומר אותן או לא לפי המדיניות שלו; עם שרת ברשת שלכם, הן לא יוצאות ממנה.",
         "saved": "הגדרות הקלט הקולי נשמרו",
         "saveError": "לא ניתן היה לשמור את ההגדרות",
         "cannotTranscribe": "הספק הזה לא מתמלל שמע. בחרו ספק OpenAI או תואם OpenAI.",
@@ -4153,7 +4153,7 @@
     },
     "mcpServers": {
       "title": "שרתי MCP",
-      "subtitle": "כלים שהסוכנים שלכם יכולים להשתמש בהם מעבר לכלים של Securo. הוסיפו שרת ידנית או התקינו תוסף שמביא אחד; לאחר מכן בחרו בכל סוכן באילו כלים הוא רשאי להשתמש.",
+      "subtitle": "כלים שהסוכנים שלכם יכולים להשתמש בהם מעבר לכלים של CashBuffer. הוסיפו שרת ידנית או התקינו תוסף שמביא אחד; לאחר מכן בחרו בכל סוכן באילו כלים הוא רשאי להשתמש.",
       "browsePlugins": "עיון בתוספים",
       "add": "הוספת שרת",
       "manage": "ניהול שרתי MCP",
@@ -4709,7 +4709,7 @@
     "viewSource": "הצגת קוד המקור",
     "revoked": "בוטל",
     "unavailable": "לא זמין",
-    "needsVersion": "דורש Securo {{version}}",
+    "needsVersion": "דורש CashBuffer {{version}}",
     "updateAvailable": "עדכון זמין",
     "installed": "מותקן",
     "install": "התקנה",
@@ -4760,11 +4760,11 @@
       "defaults_two": "יוצר גם {{count}} קטגוריות ברירת מחדל שהכללים שלו צריכים",
       "themes": "מוסיף ערכות נושא לספרייה: {{names}}",
       "themesRemove": "מסיר את ערכות הנושא האלה מהספרייה: {{names}}",
-      "themeInUse": "ערכת הנושא {{name}} בשימוש אצלכם: תחזרו לערכת הנושא של Securo עצמה."
+      "themeInUse": "ערכת הנושא {{name}} בשימוש אצלכם: תחזרו לערכת הנושא של CashBuffer עצמה."
     },
     "page": {
       "section": "קטלוג",
-      "notice": "תוספים אינם נבדקים על ידי Securo. לפני שמשהו מוחל רואים בדיוק מה משתנה, ושום דבר לא יוצא מהשרת שלך.",
+      "notice": "תוספים אינם נבדקים על ידי CashBuffer. לפני שמשהו מוחל רואים בדיוק מה משתנה, ושום דבר לא יוצא מהשרת שלך.",
       "search": "חיפוש תוספים",
       "type": {
         "data": "נתונים",
@@ -4840,7 +4840,7 @@
       "insideHint": "כל מה שהתוסף מוסיף לסביבת עבודה. ההתקנה מראה מה מתוכם כבר יש לך.",
       "noReadme": "המחבר לא כתב README לתוסף זה.",
       "loadFailed": "לא ניתן לטעון את פרטי התוסף.",
-      "contentsUnavailable": "גרסה זו של Securo לא יכולה להציג את תוכן התוסף.",
+      "contentsUnavailable": "גרסה זו של CashBuffer לא יכולה להציג את תוכן התוסף.",
       "version": "גרסה",
       "license": "רישיון",
       "requires": "דורש",
@@ -4856,7 +4856,7 @@
       "codeNote": "ההתקנה מציגה למה הוא עשוי לגשת ומה לשנות לפני שמשהו רץ.",
       "workspaces": "סביבות עבודה",
       "anyWorkspace": "אישי ועסקי",
-      "newerNeedsSecuro": "גרסה {{version}} דורשת Securo {{securo}} ומעלה."
+      "newerNeedsSecuro": "גרסה {{version}} דורשת CashBuffer {{securo}} ומעלה."
     },
     "installedFailed": "לא ניתן לטעון את התוספים המותקנים.",
     "planRecordOnly": {
@@ -4865,7 +4865,7 @@
       "remove": "לא נשארו כאן פריטים שלו; ההסרה רק מוציאה אותו מהרשימה."
     },
     "code": {
-      "runsCode": "תוסף זה מריץ קוד בשרת שלך, מבודד מ-Securo ומהנתונים שלך. תוספים אינם נבדקים על ידי Securo: התקינו רק קוד שאתם סומכים עליו.",
+      "runsCode": "תוסף זה מריץ קוד בשרת שלך, מבודד מ-CashBuffer ומהנתונים שלך. תוספים אינם נבדקים על ידי CashBuffer: התקינו רק קוד שאתם סומכים עליו.",
       "network": "מתחבר אל",
       "noNetwork": "שום דבר: אף נתון לא יוצא מהשרת שלך.",
       "access": "משתמש בסביבת עבודה זו ב",
@@ -4902,7 +4902,7 @@
         "remove": "הקוד שלו מפסיק לרוץ בסביבת עבודה זו."
       },
       "provides": "מסתנכרן כבנק מחובר",
-      "providesHint": "Securo מוסיף רשומות אלה לסביבת עבודה זו ומעדכן אותן באופן שוטף, כמו עבור בנק מחובר. כל חיבור מופיע תחת חיבורי בנק.",
+      "providesHint": "CashBuffer מוסיף רשומות אלה לסביבת עבודה זו ומעדכן אותן באופן שוטף, כמו עבור בנק מחובר. כל חיבור מופיע תחת חיבורי בנק.",
       "kinds": {
         "accounts": "חשבונות",
         "transactions": "תנועות",
@@ -4985,7 +4985,7 @@
     },
     "oauth": {
       "title": "משלים את ההתחברות",
-      "wait": "Securo שומר את החיבור. זה לוקח רגע.",
+      "wait": "CashBuffer שומר את החיבור. זה לוקח רגע.",
       "connected": "{{name}} חובר",
       "failed": "לא ניתן היה להשלים את ההתחברות. נסו שוב.",
       "missing": "השירות לא החזיר את ההתחברות. נסו שוב.",
@@ -4996,7 +4996,7 @@
   },
   "library": {
     "title": "ספרייה",
-    "subtitle": "בחרו מה יוצג בלוח הבקרה ובדוחות, ואיך Securo נראה.",
+    "subtitle": "בחרו מה יוצג בלוח הבקרה ובדוחות, ואיך CashBuffer נראה.",
     "kind": {
       "widgets": "וידג'טים",
       "reports": "דוחות",
@@ -5020,7 +5020,7 @@
     "remove": "הסרה",
     "add": "הוספה",
     "theme": {
-      "securo": "Securo",
+      "securo": "CashBuffer",
       "ocean": "אוקיינוס",
       "forest": "יער",
       "sunset": "שקיעה",
@@ -5161,7 +5161,7 @@
   },
   "offline": {
     "title": "אין חיבור לשרת",
-    "description": "אתם במצב לא מקוון או ש-Securo מופעל מחדש. הנתונים שלכם בטוחים ושום דבר לא השתנה. נתחבר מחדש אוטומטית ברגע שהשרת יגיב."
+    "description": "אתם במצב לא מקוון או ש-CashBuffer מופעל מחדש. הנתונים שלכם בטוחים ושום דבר לא השתנה. נתחבר מחדש אוטומטית ברגע שהשרת יגיב."
   },
   "goalChart": {
     "region": "התקדמות עבור {{name}}",
@@ -5245,7 +5245,7 @@
       "current": "קורא עם {{connection}} · {{model}}",
       "vision_yes": "קורא תמונות: תמונות וקובצי PDF סרוקים עובדים.",
       "vision_no": "קורא טקסט בלבד: תמונות וקובצי PDF סרוקים דורשים מודל שקורא תמונות.",
-      "vision_unknown": "לא ידוע אם המודל הזה קורא תמונות. Securo ינסה, ויודיע אם לא.",
+      "vision_unknown": "לא ידוע אם המודל הזה קורא תמונות. CashBuffer ינסה, ויודיע אם לא.",
       "visionSource_setting": "לפי ההגדרה",
       "visionSource_provider": "לפי דיווח הספק",
       "visionSource_catalog": "זוהה לפי שם המודל",
@@ -5351,7 +5351,7 @@
     },
     "backup": {
       "title": "הגיבוי המתוזמן נכשל",
-      "detail": "הניסיון האחרון היה ב-{{date}}. Securo ינסה שוב."
+      "detail": "הניסיון האחרון היה ב-{{date}}. CashBuffer ינסה שוב."
     },
     "seeAll": "הצגת כל ההתראות",
     "markRead": "סימון כנקראה",
@@ -5370,7 +5370,7 @@
     },
     "match": {
       "title": "התאמות לבדיקה: {{number}}",
-      "detail": "Securo מצא התאמות אפשריות וזקוק לתשובה שלך."
+      "detail": "CashBuffer מצא התאמות אפשריות וזקוק לתשובה שלך."
     },
     "categorySuggestion": {
       "title": "קטגוריות לבדיקה: {{number}}",
@@ -5405,7 +5405,7 @@
       },
       "reconciliation_pending": {
         "label": "התאמות לבדיקה",
-        "hint": "Securo מצא התאמות אפשריות וזקוק לתשובה שלך."
+        "hint": "CashBuffer מצא התאמות אפשריות וזקוק לתשובה שלך."
       },
       "invoice_overdue": {
         "label": "חשבוניות",

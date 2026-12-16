@@ -104,7 +104,7 @@
     "invitationRevoked": "Pozvánka zrušena"
   },
   "app": {
-    "name": "Securo",
+    "name": "CashBuffer",
     "versionAriaLabel": "Spuštěná verze {{version}}",
     "versionLabel": "Verze {{version}}",
     "updateAvailable": "Dostupná aktualizace",
@@ -293,7 +293,7 @@
       "presetTracking": "Sledovat platby",
       "presetDocument": "Vystavovat doklady",
       "presetTrackingHint": "Fakturujete jinde. Tady sledujete, kdo vám dluží a zda peníze přišly.",
-      "presetDocumentHint": "Securo píše fakturu, kterou klient dostane. Potřebuje vědět, co účtujete.",
+      "presetDocumentHint": "CashBuffer píše fakturu, kterou klient dostane. Potřebuje vědět, co účtujete.",
       "numberPrefix": "Předpona čísla",
       "paymentTerms": "Splatnost (dny)",
       "issuerName": "Název vaší firmy",
@@ -871,9 +871,9 @@
     "passkeysCleanupDescription": "Lokální přihlášení je vypnuté. Uložené přístupové klíče můžete odstranit, ale nemůžete přidávat nové.",
     "passkeyLoadError": "Passkey se nepodařilo načíst",
     "passkeyUnsupported": "Tento prohlížeč nepodporuje passkey.",
-    "passkeyInsecureContext": "Passkey vyžadují zabezpečené připojení. Otevřete Securo přes HTTPS nebo na http://localhost.",
-    "passkeyIpAddress": "Passkey nefungují na IP adrese. Otevřete Securo na doménovém jménu přes HTTPS nebo na http://localhost.",
-    "passkeyDomainError": "Prohlížeč odmítl tuto doménu pro passkey. Otevřete Securo přes HTTPS na doméně, pro kterou je nakonfigurováno.",
+    "passkeyInsecureContext": "Passkey vyžadují zabezpečené připojení. Otevřete CashBuffer přes HTTPS nebo na http://localhost.",
+    "passkeyIpAddress": "Passkey nefungují na IP adrese. Otevřete CashBuffer na doménovém jménu přes HTTPS nebo na http://localhost.",
+    "passkeyDomainError": "Prohlížeč odmítl tuto doménu pro passkey. Otevřete CashBuffer přes HTTPS na doméně, pro kterou je nakonfigurováno.",
     "passkeyDomainMismatch": "Tato adresa je mimo doménu passkey nastavenou na serveru (WEBAUTHN_RP_ID).",
     "passkeyDuplicate": "Toto zařízení už má passkey pro váš účet.",
     "passkeyWaiting": "Čeká se na vaše zařízení...",
@@ -1153,11 +1153,11 @@
     "amountErrors": {
       "notPositive": "Částka musí být větší než nula.",
       "tooSmall": "Částka musí být alespoň 0,01.",
-      "tooLarge": "Částka je větší, než Securo dokáže uložit.",
+      "tooLarge": "Částka je větší, než CashBuffer dokáže uložit.",
       "convertedNegative": "Přepočtená částka nemůže být záporná.",
-      "convertedTooLarge": "Přepočtená částka je větší, než Securo dokáže uložit.",
+      "convertedTooLarge": "Přepočtená částka je větší, než CashBuffer dokáže uložit.",
       "rateNotPositive": "Směnný kurz nesmí být záporný. Nulový kurz je přijat pouze tehdy, když se přepočtená částka zaokrouhlí na nulu.",
-      "rateTooLarge": "Směnný kurz je větší, než Securo dokáže uložit.",
+      "rateTooLarge": "Směnný kurz je větší, než CashBuffer dokáže uložit.",
       "required": "Zadejte částku."
     },
     "uncategorized": "Bez kategorie",
@@ -1516,7 +1516,7 @@
     "syncError": "Synchronizace selhala",
     "syncFailure": {
       "failedAt": "Poslední synchronizace selhala {{when}}.",
-      "psu_present_required": "Banka tato data sdílí jen ve chvíli, kdy Securo používáte.",
+      "psu_present_required": "Banka tato data sdílí jen ve chvíli, kdy CashBuffer používáte.",
       "consent_expired": "Banka potřebuje, abyste přístup znovu autorizovali.",
       "reauthorize_at_provider": "Znovu autorizujte tuto banku ve svém účtu SimpleFIN Bridge a pak synchronizujte.",
       "provider_error": "Banka vrátila chybu.",
@@ -1606,7 +1606,7 @@
       "openBridge": "Vygenerovat token v SimpleFIN Bridge",
       "tokenLabel": "Setup token",
       "tokenPlaceholder": "Vložit přijatý token…",
-      "tokenHelp": "Setup token je na jedno použití. Securo si z něj vyžádá soukromou přístupovou URL a uloží ji zašifrovanou.",
+      "tokenHelp": "Setup token je na jedno použití. CashBuffer si z něj vyžádá soukromou přístupovou URL a uloží ji zašifrovanou.",
       "connect": "Propojit",
       "connecting": "Propojuje se…",
       "simplefin": {
@@ -1679,7 +1679,7 @@
     "colBalance": "Zůstatek",
     "adjustAction": "Aktualizovat zůstatek",
     "adjustTitle": "Aktualizovat zbývající dluh",
-    "adjustHint": "Zadejte zůstatek, který uvádí věřitel. Securo zapíše rozdíl jako jednu transakci na tomto úvěru, aby indexované nebo přejednané smlouvy odpovídaly bance.",
+    "adjustHint": "Zadejte zůstatek, který uvádí věřitel. CashBuffer zapíše rozdíl jako jednu transakci na tomto úvěru, aby indexované nebo přejednané smlouvy odpovídaly bance.",
     "adjustBalance": "Zbývající dluh",
     "adjustDate": "Datum výpisu",
     "adjustDescription": "Popis",
@@ -1960,7 +1960,7 @@
     "priceChangeAmount": "{{old}} → {{new}}",
     "priceChangeDelta": "{{absolute}} ({{percent}})",
     "priceChangeGap": "After a {{days}}-day gap",
-    "priceChangeInsufficient": "At least 3 matched posted charges are needed before Securo reports a stable price change.",
+    "priceChangeInsufficient": "At least 3 matched posted charges are needed before CashBuffer reports a stable price change.",
     "summaryIncome": "Příjmy",
     "summaryExpenses": "Výdaje",
     "summaryNet": "Čistý zůstatek",
@@ -2391,11 +2391,11 @@
     "outflowColumn": "Sloupec výdajů",
     "selectColumn": "Vybrat sloupec...",
     "columnMapping": "Přiřazení sloupců",
-    "columnMappingHint": "Přiřaďte sloupce svého CSV k polím Securo. Ponechte automatické rozpoznání, pokud chcete zachovat rozpoznaný sloupec.",
-    "columnMappingHintXlsx": "Přiřaďte sloupce svého XLSX k polím Securo. Ponechte automatické rozpoznání, pokud chcete zachovat rozpoznaný sloupec.",
+    "columnMappingHint": "Přiřaďte sloupce svého CSV k polím CashBuffer. Ponechte automatické rozpoznání, pokud chcete zachovat rozpoznaný sloupec.",
+    "columnMappingHintXlsx": "Přiřaďte sloupce svého XLSX k polím CashBuffer. Ponechte automatické rozpoznání, pokud chcete zachovat rozpoznaný sloupec.",
     "columnAutoDetect": "Rozpoznat automaticky",
-    "mappingNeeded": "Sloupce vašeho CSV se nepodařilo rozpoznat automaticky. Pokračujte tak, že je níže přiřadíte k polím Securo.",
-    "mappingNeededXlsx": "Sloupce vašeho XLSX se nepodařilo rozpoznat automaticky. Pokračujte tak, že je níže přiřadíte k polím Securo.",
+    "mappingNeeded": "Sloupce vašeho CSV se nepodařilo rozpoznat automaticky. Pokračujte tak, že je níže přiřadíte k polím CashBuffer.",
+    "mappingNeededXlsx": "Sloupce vašeho XLSX se nepodařilo rozpoznat automaticky. Pokračujte tak, že je níže přiřadíte k polím CashBuffer.",
     "failedRowsWarning": "{{count}} řádek(ů) v tomto souboru se nepodařilo zpracovat a byly přeskočeny.",
     "viewDetails": "Zobrazit podrobnosti",
     "failedRowsTitle": "Nezpracované řádky CSV",
@@ -3295,11 +3295,11 @@
     "you": "vy",
     "memberName": "Jméno",
     "memberEmail": "E-mail",
-    "memberEmailHint": "Volitelné — hodí se, pokud je později pozvete jako uživatele Securo.",
-    "linkedUser": "Propojený uživatel Securo",
+    "memberEmailHint": "Volitelné — hodí se, pokud je později pozvete jako uživatele CashBuffer.",
+    "linkedUser": "Propojený uživatel CashBuffer",
     "linkedUserNone": "— Nepropojeno (není uživatel) —",
-    "linkedUserHint": "Vyberte existujícího uživatele Securo pro propojení člena, nebo ponechte nepropojené a přidejte neuživatele (např. někoho, kdo ještě nemá účet).",
-    "willLinkToUser": "Propojí se s existujícím uživatelem Securo {{email}}",
+    "linkedUserHint": "Vyberte existujícího uživatele CashBuffer pro propojení člena, nebo ponechte nepropojené a přidejte neuživatele (např. někoho, kdo ještě nemá účet).",
+    "willLinkToUser": "Propojí se s existujícím uživatelem CashBuffer {{email}}",
     "sharedWithYou": "Sdíleno s vámi",
     "sharedRowBadge": "Sdíleno · {{group}}",
     "sharedRowBadgeAuthor": "{{author}} · {{group}}",
@@ -3392,7 +3392,7 @@
     "show": "Zobrazit hodnoty"
   },
   "setup": {
-    "title": "Vítejte v Securo",
+    "title": "Vítejte v CashBuffer",
     "description": "Začněte vytvořením účtu administrátora.",
     "confirmPassword": "Potvrdit heslo",
     "createAdmin": "Vytvořit účet administrátora",
@@ -3430,11 +3430,11 @@
     "passwordLabel": "Heslo (volitelné)",
     "passwordPlaceholder": "Ponechat prázdné pro nešifrovanou zálohu",
     "passwordTooShort": "Použijte alespoň {{min}} znaků",
-    "encryptionNote": "Archiv je šifrován pomocí AES-256 a otevře se v jakémkoli běžném archivátoru. Securo toto heslo neukládá a bez něj soubor nedokáže obnovit.",
+    "encryptionNote": "Archiv je šifrován pomocí AES-256 a otevře se v jakémkoli běžném archivátoru. CashBuffer toto heslo neukládá a bez něj soubor nedokáže obnovit.",
     "successEncrypted": "Šifrovaná záloha úspěšně stažena",
     "restoreSuccess": "Záloha obnovena do pracovního prostoru {{name}}",
     "runSuccess": "Záloha vytvořena",
-    "uploadDescription": "Nahrajte zálohu Securo ve formátu ZIP, zobrazte její náhled a poté ji ve výchozím nastavení obnovte do nového pracovního prostoru.",
+    "uploadDescription": "Nahrajte zálohu CashBuffer ve formátu ZIP, zobrazte její náhled a poté ji ve výchozím nastavení obnovte do nového pracovního prostoru.",
     "menu": "Zálohy",
     "storedDescription": "Zálohy vytvořené pomocí „Spustit zálohu“ nebo plánu pro tento pracovní prostor.",
     "content": {
@@ -3527,7 +3527,7 @@
     "title": "Aktualizace serveru",
     "runningLabel": "běží",
     "newVersionAvailable": "Dostupná nová verze:",
-    "description": "Je dostupná nová verze Securo. Zvažte aktualizaci, pokud:",
+    "description": "Je dostupná nová verze CashBuffer. Zvažte aktualizaci, pokud:",
     "reasonFeatures": "chcete mít přístup k nejnovějším funkcím a vylepšením",
     "reasonBugs": "máte problémy, které mohou být v nové verzi vyřešeny",
     "releaseNotesHintBefore": "Před aktualizací doporučujeme projít",
@@ -3606,9 +3606,9 @@
     },
     "settings": {
       "title": "Nastavení administrátora",
-      "managedTitle": "Tuto instanci spravuje Securo",
+      "managedTitle": "Tuto instanci spravuje CashBuffer",
       "managedDesc": "Nastavení instance na této stránce určuje provozovatel instance. Platí pro všechny a zde je nelze měnit.",
-      "managedReadOnly": "Nastaveno Securo",
+      "managedReadOnly": "Nastaveno CashBuffer",
       "registrationTitle": "Registrace",
       "registration": "Povolit registraci uživatelů",
       "registrationDesc": "Když je vypnuto, nové uživatelské účty mohou vytvářet jen administrátoři.",
@@ -3670,7 +3670,7 @@
     "gettingStartedDesc": "K tomuto seznamu se můžete kdykoli vrátit. Každý krok se odškrtne sám."
   },
   "onboardingChat": {
-    "hello": "Dobrý den! Jsem Securo. Pár rychlých klepnutí a vše nastavím podle toho, co chcete.",
+    "hello": "Dobrý den! Jsem CashBuffer. Pár rychlých klepnutí a vše nastavím podle toho, co chcete.",
     "askName": "Jak vám mám říkat?",
     "namePlaceholder": "Vaše křestní jméno",
     "niceNamed": "Rád vás poznávám, {{name}}.",
@@ -3684,9 +3684,9 @@
     "askBusinessName": "Jak se firma jmenuje? Otevřu pro ni samostatný pracovní prostor, oddělený od vašich osobních peněz.",
     "businessNameLabel": "Název firmy",
     "defaultBusinessName": "Moje firma",
-    "askIntents": "S čím by vám Securo mělo pomoci?",
-    "askIntentsCouple": "S čím by vám oběma mělo Securo pomoci?",
-    "askIntentsBusiness": "S čím má Securo pomoci firmě?",
+    "askIntents": "S čím by vám CashBuffer mělo pomoci?",
+    "askIntentsCouple": "S čím by vám oběma mělo CashBuffer pomoci?",
+    "askIntentsBusiness": "S čím má CashBuffer pomoci firmě?",
     "pickUpTo": "Vyberte až {{count}}",
     "intents": {
       "debt": "Zbavit se dluhů a úroků z karty",
@@ -3796,18 +3796,18 @@
       "import": "Importovat výpis",
       "dashboard": "Později"
     },
-    "settingUp": "Nastavuji vaše Securo…",
+    "settingUp": "Nastavuji vaše CashBuffer…",
     "skip": "Přeskočit",
     "continue": "Pokračovat",
     "skipped": "Přeskočit",
     "skipAll": "Přeskočit nastavení",
-    "helloNamed": "Dobrý den, {{name}}! Jsem Securo. Pár rychlých klepnutí a vše připravím podle toho, co chcete.",
+    "helloNamed": "Dobrý den, {{name}}! Jsem CashBuffer. Pár rychlých klepnutí a vše připravím podle toho, co chcete.",
     "pickUpToOrWrite": "Vyberte až {{count}}, nebo to napište po svém níže",
     "followUpPlaceholder": "Nebo odpovězte vlastními slovy…",
     "thinking": "Přemýšlím…",
     "signOff": "Kdykoli budete potřebovat, můžete se na mě spolehnout. Najdete mě tady v chatu. Budu vás provázet celou cestou k vašim finančním cílům.",
     "chatTitle": "První kroky",
-    "typing": "Securo píše",
+    "typing": "CashBuffer píše",
     "introWelcome": "Vítejte",
     "introWelcomeNamed": "Vítejte, {{name}}",
     "introTagline": "Vaše peníze, po vašem.",
@@ -3863,8 +3863,8 @@
       "topCategoryPast": "{{category}}: {{amount}} v měsíci {{month}}.",
       "topCategoryPastVs": "{{category}}: {{amount}} v měsíci {{month}}, {{ratio}}x víc než {{next}}."
     },
-    "welcomeNamed": "Vítejte, {{name}}! Pojďme připravit vaše Securo",
-    "welcome": "Vítejte! Pojďme připravit vaše Securo",
+    "welcomeNamed": "Vítejte, {{name}}! Pojďme připravit vaše CashBuffer",
+    "welcome": "Vítejte! Pojďme připravit vaše CashBuffer",
     "startHere": "Začněte zvýrazněným krokem. Každý se odškrtne sám a tento seznam tu zůstane, dokud neskončíte.",
     "nextStep": "Další krok",
     "start": "Začít",
@@ -3895,7 +3895,7 @@
       }
     },
     "title": "Agenti",
-    "subtitle": "Vytvářet konverzační asistenty nad vlastními daty v Securo. Každý agent může mít vlastní znalostní bázi, nástroje a poskytovatele.",
+    "subtitle": "Vytvářet konverzační asistenty nad vlastními daty v CashBuffer. Každý agent může mít vlastní znalostní bázi, nástroje a poskytovatele.",
     "newAgent": "Nový agent",
     "newConversation": "Nová konverzace",
     "conversationsCount": "Konverzace",
@@ -4174,14 +4174,14 @@
     },
     "mcpExternal": {
       "title": "Externí MCP přístup",
-      "subtitle": "Připojit externího agenta (Claude Desktop, ChatGPT, n8n, vlastní klient) k vestavěnému MCP serveru Securo. Token níže je vázaný na vašeho uživatele a jeho platnost vyprší za {{days}} dní.",
+      "subtitle": "Připojit externího agenta (Claude Desktop, ChatGPT, n8n, vlastní klient) k vestavěnému MCP serveru CashBuffer. Token níže je vázaný na vašeho uživatele a jeho platnost vyprší za {{days}} dní.",
       "copy": "Kopírovat",
       "copied": "Zkopírováno",
       "copyFailed": "Kopírování se nezdařilo",
       "mint": "Vygenerovat token",
       "minting": "Generování…",
       "mintFailed": "Token se nepodařilo vygenerovat",
-      "warning": "Zkopírujte si ho teď — Securo token neukládá, takže ho už znovu nezobrazíme. Zneplatníte ho rotací AGENTS_MCP_JWT_SECRET.",
+      "warning": "Zkopírujte si ho teď — CashBuffer token neukládá, takže ho už znovu nezobrazíme. Zneplatníte ho rotací AGENTS_MCP_JWT_SECRET.",
       "regenerate": "Vygenerovat další",
       "snippets": {
         "token": "Token",
@@ -4196,7 +4196,7 @@
     },
     "connections": {
       "title": "Poskytovatelé AI",
-      "subtitle": "Služby AI, které Securo může používat: lokální Ollama, OpenAI, Anthropic nebo jakýkoli server kompatibilní s OpenAI. Přidejte každého jednou; agenti, čtení dokumentů a hlasový vstup si z něj vybírají model.",
+      "subtitle": "Služby AI, které CashBuffer může používat: lokální Ollama, OpenAI, Anthropic nebo jakýkoli server kompatibilní s OpenAI. Přidejte každého jednou; agenti, čtení dokumentů a hlasový vstup si z něj vybírají model.",
       "manage": "Spravovat poskytovatele AI",
       "add": "Přidat poskytovatele",
       "createTitle": "Nový poskytovatel AI",
@@ -4233,7 +4233,7 @@
       "optional": "volitelné",
       "empty": {
         "title": "Zatím žádní poskytovatelé AI",
-        "subtitle": "Přidejte poskytovatele a propojte Securo s lokální Ollamou, OpenAI, Anthropic nebo serverem kompatibilním s OpenAI."
+        "subtitle": "Přidejte poskytovatele a propojte CashBuffer s lokální Ollamou, OpenAI, Anthropic nebo serverem kompatibilním s OpenAI."
       },
       "capabilities": {
         "chat": "Chat",
@@ -4270,7 +4270,7 @@
         "noConnections": "Hlasový vstup potřebuje poskytovatele OpenAI nebo kompatibilního s OpenAI. Přidejte ho v Agenti → Poskytovatelé AI.",
         "manageConnections": "Spravovat poskytovatele AI",
         "current": "Přepis přes {{connection}} · {{model}}",
-        "privacy": "Securo nahrávky nikdy neukládá. Jdou na server tohoto poskytovatele, který je podle svých pravidel uchová, nebo ne; se serverem ve vlastní síti ji neopustí.",
+        "privacy": "CashBuffer nahrávky nikdy neukládá. Jdou na server tohoto poskytovatele, který je podle svých pravidel uchová, nebo ne; se serverem ve vlastní síti ji neopustí.",
         "saved": "Nastavení hlasového vstupu uloženo",
         "saveError": "Nastavení se nepodařilo uložit",
         "cannotTranscribe": "Tento poskytovatel neumí přepisovat zvuk. Vyberte OpenAI nebo kompatibilního s OpenAI.",
@@ -4316,7 +4316,7 @@
     },
     "mcpServers": {
       "title": "Servery MCP",
-      "subtitle": "Nástroje, které vaši agenti mohou používat kromě nástrojů Securo. Přidejte server ručně nebo nainstalujte plugin, který ho přinese; pak u každého agenta vyberte, které nástroje smí volat.",
+      "subtitle": "Nástroje, které vaši agenti mohou používat kromě nástrojů CashBuffer. Přidejte server ručně nebo nainstalujte plugin, který ho přinese; pak u každého agenta vyberte, které nástroje smí volat.",
       "browsePlugins": "Procházet pluginy",
       "add": "Přidat server",
       "manage": "Spravovat servery MCP",
@@ -4874,7 +4874,7 @@
     "viewSource": "Zobrazit zdrojový kód",
     "revoked": "Odvoláno",
     "unavailable": "Nedostupné",
-    "needsVersion": "Vyžaduje Securo {{version}}",
+    "needsVersion": "Vyžaduje CashBuffer {{version}}",
     "updateAvailable": "Dostupná aktualizace",
     "installed": "Nainstalováno",
     "install": "Nainstalovat",
@@ -4929,11 +4929,11 @@
       "defaults_other": "Vytvoří také {{count}} výchozích kategorií pro pravidla",
       "themes": "Přidá do knihovny motivy: {{names}}",
       "themesRemove": "Odebere z knihovny tyto motivy: {{names}}",
-      "themeInUse": "Používáte motiv {{name}}: vrátíte se k motivu Securo."
+      "themeInUse": "Používáte motiv {{name}}: vrátíte se k motivu CashBuffer."
     },
     "page": {
       "section": "Katalog",
-      "notice": "Pluginy Securo nekontroluje. Než se cokoli použije, uvidíte přesně, co se změní, a nic neopustí váš server.",
+      "notice": "Pluginy CashBuffer nekontroluje. Než se cokoli použije, uvidíte přesně, co se změní, a nic neopustí váš server.",
       "search": "Hledat pluginy",
       "type": {
         "data": "Data",
@@ -5012,7 +5012,7 @@
       "insideHint": "Vše, co tento plugin přidá do prostoru. Při instalaci uvidíte, co už máte.",
       "noReadme": "Autor zatím pro tento plugin nenapsal README.",
       "loadFailed": "Podrobnosti pluginu se nepodařilo načíst.",
-      "contentsUnavailable": "Tato verze Securo neumí vypsat obsah tohoto pluginu.",
+      "contentsUnavailable": "Tato verze CashBuffer neumí vypsat obsah tohoto pluginu.",
       "version": "Verze",
       "license": "Licence",
       "requires": "Vyžaduje",
@@ -5028,7 +5028,7 @@
       "codeNote": "Instalace ukáže, k čemu se může připojit a co může měnit, ještě než se cokoli spustí.",
       "workspaces": "Pracovní prostory",
       "anyWorkspace": "Osobní i firemní",
-      "newerNeedsSecuro": "Verze {{version}} vyžaduje Securo {{securo}} nebo novější."
+      "newerNeedsSecuro": "Verze {{version}} vyžaduje CashBuffer {{securo}} nebo novější."
     },
     "installedFailed": "Nainstalované pluginy se nepodařilo načíst.",
     "planRecordOnly": {
@@ -5037,7 +5037,7 @@
       "remove": "Žádná jeho položka tu nezůstala; odebrání ho jen vyřadí ze seznamu."
     },
     "code": {
-      "runsCode": "Tento plugin spouští kód na vašem serveru, oddělený od Securo a vašich dat. Securo pluginy nekontroluje: instalujte jen kód, kterému důvěřujete.",
+      "runsCode": "Tento plugin spouští kód na vašem serveru, oddělený od CashBuffer a vašich dat. CashBuffer pluginy nekontroluje: instalujte jen kód, kterému důvěřujete.",
       "network": "Připojuje se k",
       "noNetwork": "Ničemu: žádná data neopouštějí váš server.",
       "access": "Používá v tomto pracovním prostoru",
@@ -5074,7 +5074,7 @@
         "remove": "Jeho kód v tomto pracovním prostoru přestane běžet."
       },
       "provides": "Synchronizuje se jako připojená banka",
-      "providesHint": "Securo přidá tyto záznamy do tohoto pracovního prostoru a udržuje je aktuální, jako u připojené banky. Každé připojení se zobrazí v sekci „Propojení bank“.",
+      "providesHint": "CashBuffer přidá tyto záznamy do tohoto pracovního prostoru a udržuje je aktuální, jako u připojené banky. Každé připojení se zobrazí v sekci „Propojení bank“.",
       "kinds": {
         "accounts": "Účty",
         "transactions": "transakce",
@@ -5157,7 +5157,7 @@
     },
     "oauth": {
       "title": "Dokončování přihlášení",
-      "wait": "Securo ukládá připojení. Chvíli to potrvá.",
+      "wait": "CashBuffer ukládá připojení. Chvíli to potrvá.",
       "connected": "{{name}}: připojeno",
       "failed": "Přihlášení se nepodařilo dokončit. Zkuste to znovu.",
       "missing": "Služba přihlášení nevrátila. Zkuste to znovu.",
@@ -5168,7 +5168,7 @@
   },
   "library": {
     "title": "Knihovna",
-    "subtitle": "Vyberte, co ukazuje přehled a reporty a jak Securo vypadá.",
+    "subtitle": "Vyberte, co ukazuje přehled a reporty a jak CashBuffer vypadá.",
     "kind": {
       "widgets": "Widgety",
       "reports": "Reporty",
@@ -5192,7 +5192,7 @@
     "remove": "Odebrat",
     "add": "Přidat",
     "theme": {
-      "securo": "Securo",
+      "securo": "CashBuffer",
       "ocean": "Oceán",
       "forest": "Les",
       "sunset": "Západ slunce",
@@ -5333,7 +5333,7 @@
   },
   "offline": {
     "title": "Server je nedostupný",
-    "description": "Jste offline nebo se Securo restartuje. Vaše data jsou v bezpečí a nic se nezměnilo. Jakmile server odpoví, automaticky se znovu připojíme."
+    "description": "Jste offline nebo se CashBuffer restartuje. Vaše data jsou v bezpečí a nic se nezměnilo. Jakmile server odpoví, automaticky se znovu připojíme."
   },
   "goalChart": {
     "region": "Pokrok cíle {{name}}",
@@ -5419,7 +5419,7 @@
       "current": "Čte pomocí {{connection}} · {{model}}",
       "vision_yes": "Čte obrázky: fotografie a naskenovaná PDF fungují.",
       "vision_no": "Čte jen text: fotografie a naskenovaná PDF potřebují model, který čte obrázky.",
-      "vision_unknown": "Není známo, zda tento model čte obrázky. Securo to zkusí a dá vědět, pokud ne.",
+      "vision_unknown": "Není známo, zda tento model čte obrázky. CashBuffer to zkusí a dá vědět, pokud ne.",
       "visionSource_setting": "podle nastavení",
       "visionSource_provider": "podle poskytovatele",
       "visionSource_catalog": "rozpoznáno podle názvu modelu",
@@ -5525,7 +5525,7 @@
     },
     "backup": {
       "title": "Plánovaná záloha selhala",
-      "detail": "Poslední pokus byl {{date}}. Securo to zkusí znovu."
+      "detail": "Poslední pokus byl {{date}}. CashBuffer to zkusí znovu."
     },
     "seeAll": "Zobrazit všechna oznámení",
     "markRead": "Označit jako přečtené",
@@ -5544,7 +5544,7 @@
     },
     "match": {
       "title": "Shody ke kontrole: {{number}}",
-      "detail": "Securo našlo možné shody a potřebuje vaši odpověď."
+      "detail": "CashBuffer našlo možné shody a potřebuje vaši odpověď."
     },
     "categorySuggestion": {
       "title": "Kategorie ke kontrole: {{number}}",
@@ -5579,7 +5579,7 @@
       },
       "reconciliation_pending": {
         "label": "Shody ke kontrole",
-        "hint": "Securo našlo možné shody a potřebuje vaši odpověď."
+        "hint": "CashBuffer našlo možné shody a potřebuje vaši odpověď."
       },
       "invoice_overdue": {
         "label": "Faktury",
