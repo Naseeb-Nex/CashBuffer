@@ -1027,9 +1027,9 @@ export default function ReportsPage() {
       />
 
       {/* Tab Bar */}
-      {/* Every report shows: tabs wrap on wider screens, and scroll by swipe on a phone. */}
+      {/* Every report shows: tabs wrap cleanly across narrow and wide screens. */}
       <div className="flex items-start gap-1 mb-5 border-b border-border">
-        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
         <ReportTabList
           tabs={shownTabs}
           activeTab={activeTab}

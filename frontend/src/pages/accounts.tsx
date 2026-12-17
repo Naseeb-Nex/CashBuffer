@@ -1271,12 +1271,13 @@ export function AccountDialog({
   // property (it changed type) would otherwise be resent and rejected.
   const securedAssetIsListed = !!securedAssetId && (!assetsList || properties.some((asset) => asset.id === securedAssetId))
   const [formSource, setFormSource] = useState<{
+    open: boolean
     account: typeof account
     balanceDate: string
   } | null>(null)
-  if (!formSource || formSource.account !== account) {
+  if (!formSource || (open && !formSource.open) || formSource.account !== account) {
     const date = initialBalanceDate()
-    setFormSource({ account, balanceDate: date })
+    setFormSource({ open, account, balanceDate: date })
     setName(account?.name ?? '')
     setDisplayName(account?.display_name ?? '')
     setType(account?.type ?? 'checking')
@@ -1291,6 +1292,8 @@ export function AccountDialog({
     setLoanTerms(loanTermsFrom(account, account?.currency ?? userCurrency))
     setReadjustmentError(null)
     setTermsOpen(account?.loan_original_amount != null)
+  } else if (formSource.open !== open) {
+    setFormSource({ ...formSource, open })
   }
   // A changed balance defaults to today in the workspace, once its timezone is known.
   const autoBalanceDate = !!account && !balanceDatePicked && !!timeZone

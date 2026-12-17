@@ -448,14 +448,12 @@ export default function LoginPage() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="password" className="text-sm">{t('auth.password')}</Label>
-                  {oidcConfig?.password_reset_enabled && (
-                    <Link
-                      to="/forgot-password"
-                      className="text-xs text-primary font-medium hover:underline"
-                    >
-                      {t('auth.forgotPassword')}
-                    </Link>
-                  )}
+                  <Link
+                    to="/forgot-password"
+                    className="text-xs text-primary font-medium hover:underline"
+                  >
+                    {t('auth.forgotPassword')}
+                  </Link>
                 </div>
                 <Input
                   id="password"
