@@ -688,10 +688,11 @@ export function AppLayout() {
               )
             })}
           </nav>
+          </div>
 
           {/* Account list in sidebar */}
           {allAccounts.length > 0 && (
-            <div className={cn('px-3 pb-2 mt-2', desktopSidebarCollapsed && 'lg:hidden')}>
+            <div className={cn('shrink-0 border-t border-sidebar-border/60 px-3 pb-2 pt-1.5', desktopSidebarCollapsed && 'lg:hidden')}>
               <button
                 onClick={() => setAccountsExpanded(!accountsExpanded)}
                 className="flex items-center justify-between w-full px-3 py-2 hover:text-sidebar-foreground transition-colors"
@@ -724,7 +725,8 @@ export function AppLayout() {
                 </p>
               )}
               {accountsExpanded && (
-                <div className="mt-1 space-y-0.5">
+                <div className="mt-1">
+                  <div className="max-h-40 overflow-y-auto space-y-0.5">
                   {sortAccountsByAbsoluteBalance(visibleAccounts, (a) => sidebarAccountBalance(a).amount).slice(0, accountsShowAll ? visibleAccounts.length : 3).map((acc) => {
                     const { amount: balance, isPrimary: balanceIsPrimary } = sidebarAccountBalance(acc)
                     const balanceCurrency = balanceIsPrimary ? userCurrency : acc.currency
@@ -752,6 +754,7 @@ export function AppLayout() {
                       </Link>
                     )
                   })}
+                  </div>
                   {visibleAccounts.length > 3 && (
                     <button
                       onClick={() => setAccountsShowAll(!accountsShowAll)}
@@ -769,7 +772,6 @@ export function AppLayout() {
               )}
             </div>
           )}
-          </div>
 
           <div className={cn(desktopSidebarCollapsed && 'lg:hidden')}>
             <QuotaExcessBanner />
