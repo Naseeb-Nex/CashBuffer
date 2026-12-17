@@ -3,7 +3,7 @@ import { useTheme } from 'next-themes'
 
 // Keep in sync with --sidebar in index.css: the mobile header is the surface
 // the browser/OS chrome sits against.
-const THEME_COLORS = { light: '#FFFFFF', dark: '#16171F' } as const
+const THEME_COLORS = { light: '#FFFFFF', dark: '#101115' } as const
 
 // The static <meta name="theme-color"> in index.html is only a first-paint
 // default; this makes it follow the resolved light/dark theme.

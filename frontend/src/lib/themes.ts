@@ -294,22 +294,22 @@ export const BUILT_IN_THEMES: Theme[] = [
  */
 export const SECURO_COLORS: Record<ThemeMode, ThemeColors> = {
   light: {
-    background: '#F8F9FB',
+    background: '#F7F8FA',
     foreground: '#0F172A',
     card: '#FFFFFF',
-    primary: '#6366F1',
-    'muted-foreground': '#64748B',
-    border: '#E8ECF1',
-    'chart-1': '#6366F1',
+    primary: '#3B6FD8',
+    'muted-foreground': '#5B6475',
+    border: '#E5E8EF',
+    'chart-1': '#3B6FD8',
   },
   dark: {
-    background: '#0C0D12',
-    foreground: '#F0F0F5',
-    card: '#16171F',
-    primary: '#818CF8',
-    'muted-foreground': '#8A8F9E',
-    border: '#2A2D3A',
-    'chart-1': '#6366F1',
+    background: '#0A0B0E',
+    foreground: '#F4F6FA',
+    card: '#141519',
+    primary: '#7AA7E6',
+    'muted-foreground': '#9499A6',
+    border: '#252730',
+    'chart-1': '#7AA7E6',
   },
 }
 

@@ -6,32 +6,32 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #F8F9FB;
+  --background: #F7F8FA;
   --foreground: #0F172A;
   --card: #FFFFFF;
   --card-foreground: #0F172A;
   --popover: #FFFFFF;
   --popover-foreground: #0F172A;
-  --primary: #6366F1;
+  --primary: #3B6FD8;
   --primary-foreground: #FFFFFF;
-  --secondary: #F1F5F9;
+  --secondary: #F1F4F9;
   --secondary-foreground: #0F172A;
-  --muted: #F1F5F9;
-  --muted-foreground: #64748B;
-  --accent: #EEF2FF;
-  --accent-foreground: #4F46E5;
+  --muted: #F1F4F9;
+  --muted-foreground: #5B6475;
+  --accent: #EEF4FF;
+  --accent-foreground: #2952A3;
   --destructive: #F43F5E;
   --destructive-foreground: #FFFFFF;
-  --border: #E8ECF1;
-  --input: #E8ECF1;
-  --ring: #6366F1;
-  --radius: 0.625rem;
+  --border: #E5E8EF;
+  --input: #E5E8EF;
+  --ring: #3B6FD8;
+  --radius: 0.75rem;
   /* Series in charts, in order; a theme can replace them. */
-  --chart-1: #6366F1;
-  --chart-2: #F59E0B;
+  --chart-1: #3B6FD8;
+  --chart-2: #0EA5E9;
   --chart-3: #10B981;
   --chart-4: #EC4899;
-  --chart-5: #0EA5E9;
+  --chart-5: #F59E0B;
   --chart-6: #8B5CF6;
   --chart-7: #F97316;
   --chart-8: #14B8A6;
@@ -46,44 +46,59 @@
   --chart-expense: #F43F5E;
   --sidebar: #FFFFFF;
   --sidebar-foreground: #0F172A;
-  --sidebar-primary: #6366F1;
+  --sidebar-primary: #3B6FD8;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F1F5F9;
-  --sidebar-accent-foreground: #4F46E5;
-  --sidebar-border: #E8ECF1;
-  --sidebar-ring: #6366F1;
-  --sidebar-muted: #64748B;
+  --sidebar-accent: #EEF4FF;
+  --sidebar-accent-foreground: #2952A3;
+  --sidebar-border: #E5E8EF;
+  --sidebar-ring: #3B6FD8;
+  --sidebar-muted: #5B6475;
 }
 
 .dark {
-  --background: #0C0D12;
-  --foreground: #F0F0F5;
-  --card: #16171F;
-  --card-foreground: #F0F0F5;
-  --popover: #16171F;
-  --popover-foreground: #F0F0F5;
-  --primary: #818CF8;
-  --primary-foreground: #FFFFFF;
-  --secondary: #252836;
-  --secondary-foreground: #F0F0F5;
-  --muted: #252836;
-  --muted-foreground: #8A8F9E;
-  --accent: #1E1B4B;
-  --accent-foreground: #A5B4FC;
+  --background: #0A0B0E;
+  --foreground: #F4F6FA;
+  --card: #141519;
+  --card-foreground: #F4F6FA;
+  --popover: #16181E;
+  --popover-foreground: #F4F6FA;
+  --primary: #7AA7E6;
+  --primary-foreground: #071224;
+  --secondary: #1B1D24;
+  --secondary-foreground: #F4F6FA;
+  --muted: #1B1D24;
+  --muted-foreground: #9499A6;
+  --accent: #1B2436;
+  --accent-foreground: #A8CCFF;
   --destructive: #FB7185;
-  --destructive-foreground: #0C0D12;
-  --border: #2A2D3A;
-  --input: #2A2D3A;
-  --ring: #818CF8;
-  --sidebar: #16171F;
-  --sidebar-foreground: #F0F0F5;
-  --sidebar-primary: #818CF8;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #252836;
-  --sidebar-accent-foreground: #A5B4FC;
-  --sidebar-border: #2A2D3A;
-  --sidebar-ring: #818CF8;
-  --sidebar-muted: #8A8F9E;
+  --destructive-foreground: #0A0B0E;
+  --border: #252730;
+  --input: #252730;
+  --ring: #7AA7E6;
+  --chart-1: #7AA7E6;
+  --chart-2: #5EEAD4;
+  --chart-3: #F472B6;
+  --chart-4: #A5B4FC;
+  --chart-5: #94A3B8;
+  --chart-6: #38BDF8;
+  --chart-7: #C084FC;
+  --chart-8: #34D399;
+  --chart-9: #A3E635;
+  --chart-10: #E879F9;
+  --chart-11: #FB7185;
+  --chart-12: #22D3EE;
+  --chart-muted: #525866;
+  --chart-income: #34D399;
+  --chart-expense: #FB7185;
+  --sidebar: #101115;
+  --sidebar-foreground: #F4F6FA;
+  --sidebar-primary: #7AA7E6;
+  --sidebar-primary-foreground: #071224;
+  --sidebar-accent: #1B1F2A;
+  --sidebar-accent-foreground: #A8CCFF;
+  --sidebar-border: #22242C;
+  --sidebar-ring: #7AA7E6;
+  --sidebar-muted: #9499A6;
 }
 
 @theme inline {
@@ -258,8 +273,8 @@
   left: -8%;
   width: 62%;
   height: 62%;
-  opacity: 0.55;
-  background: radial-gradient(circle at center, #818cf8 0%, transparent 70%);
+  opacity: 0.5;
+  background: radial-gradient(circle at center, #7aa7e6 0%, transparent 70%);
   animation: securo-aurora-1 24s ease-in-out infinite;
 }
 .securo-aurora-2 {
@@ -267,8 +282,8 @@
   bottom: -18%;
   width: 68%;
   height: 68%;
-  opacity: 0.5;
-  background: radial-gradient(circle at center, #a78bfa 0%, transparent 70%);
+  opacity: 0.45;
+  background: radial-gradient(circle at center, #3b5f9e 0%, transparent 70%);
   animation: securo-aurora-2 29s ease-in-out infinite;
 }
 .securo-aurora-3 {
@@ -276,9 +291,33 @@
   left: 22%;
   width: 46%;
   height: 46%;
-  opacity: 0.4;
-  background: radial-gradient(circle at center, #c4b5fd 0%, transparent 70%);
+  opacity: 0.35;
+  background: radial-gradient(circle at center, #cfe6ff 0%, transparent 70%);
   animation: securo-aurora-3 33s ease-in-out infinite;
+}
+
+/* Novamint dark-glass surfaces: translucent depth, subtle top highlight, frosted overlays. */
+.dark body {
+  background-image: radial-gradient(ellipse 80% 50% at 50% -15%, rgba(122, 167, 230, 0.08), transparent 70%);
+  background-attachment: fixed;
+}
+
+.dark [data-slot="card"] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.008) 100%), var(--card);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.055);
+}
+
+.dark [data-slot="dialog-content"],
+.dark [data-slot="popover-content"],
+.dark [data-slot="select-content"],
+.dark [data-slot="dropdown-menu-content"],
+.dark [data-slot="tooltip-content"] {
+  background-color: color-mix(in srgb, var(--popover) 88%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 16px 48px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 @media (prefers-reduced-motion: reduce) {
