@@ -478,7 +478,14 @@ def _next_run(last_run_at: datetime | None, schedule: str) -> datetime | None:
 
 def _backup_storage_dir() -> Path:
     dest = BACKUP_STORAGE_PATH
-    dest.mkdir(parents=True, exist_ok=True)
+    try:
+        dest.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        if dest == Path("/app/data/backups"):
+            dest = Path(__file__).resolve().parents[2] / "data" / "backups"
+            dest.mkdir(parents=True, exist_ok=True)
+        else:
+            raise
     return dest.resolve()
 
 
