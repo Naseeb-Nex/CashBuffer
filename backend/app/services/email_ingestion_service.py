@@ -511,7 +511,7 @@ async def _process_single_message(
                 reason = "parser error"
 
     if parsed is not None:
-        await transaction_service.create_transaction(
+        tx = await transaction_service.create_transaction(
             session=session,
             workspace_id=workspace_id,
             user_id=user_id,
@@ -526,7 +526,13 @@ async def _process_single_message(
                 notes=parsed.notes,
                 is_paid=True,
             ),
+            source="email",
         )
+        if tx.category_id is None:
+            from app.services.categorization_service import assign_review_reason
+
+            await assign_review_reason(session, workspace_id, tx)
+            await session.flush()
         return ("inserted", f"{raw_id}: {parsed.tx_type} {parsed.currency} {parsed.amount}")
 
     session.add(

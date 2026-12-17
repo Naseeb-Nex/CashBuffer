@@ -207,10 +207,14 @@ def _match_condition(
         return matched if op == "equals" else not matched
 
     tx_val = getattr(tx, field, None)
+    if field == "vendor_key" and not tx_val:
+        from app.services.vendor_key import normalize_vendor
+
+        tx_val = normalize_vendor(getattr(tx, "description", None)).key
 
     # A row the provider never labelled cannot satisfy a condition on its
     # label, and negated ops would otherwise match every such row.
-    if field == "provider_category" and not tx_val:
+    if field in ("provider_category", "vendor_key") and not tx_val:
         return False
 
     # String operators

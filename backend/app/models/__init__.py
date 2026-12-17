@@ -70,6 +70,7 @@ from app.models.email_ingestion import (
     EmailIngestionConfig,
     EmailIngestionRun,
     QuarantinedEmail,
+    ReviewBatchEvent,
 )
 
 # Side-effect import: register the before_insert listener that auto-stamps
@@ -162,4 +163,5 @@ __all__ = [
     "EmailIngestionConfig",
     "EmailIngestionRun",
     "QuarantinedEmail",
+    "ReviewBatchEvent",
 ]

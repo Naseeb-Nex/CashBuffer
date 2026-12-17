@@ -140,6 +140,9 @@ class Transaction(Base):
     status: Mapped[str] = mapped_column(String(10), default="posted")  # posted, pending
     payee: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     payee_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("payees.id", ondelete="SET NULL"), nullable=True)
+    vendor_key: Mapped[Optional[str]] = mapped_column(String(255), nullable=True, index=True)
+    review_reason: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    category_source: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
     notes: Mapped[Optional[str]] = mapped_column(String(1000), nullable=True)
     raw_data: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
     import_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("import_logs.id"), nullable=True)

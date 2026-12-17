@@ -128,3 +128,93 @@ class ResolveQuarantineRequest(BaseModel):
     currency: Optional[str] = Field(default=None, max_length=10)
     remember_sender: bool = False
     parser_key: Optional[str] = None
+
+
+class Apply19CategoriesResponse(BaseModel):
+    groups_created: int
+    categories_created: int
+    total_categories: int
+
+
+class BackfillRequest(BaseModel):
+    apply: bool = False
+
+
+class TopUnknownVendor(BaseModel):
+    vendor_key: str
+    count: int
+    amount: float
+
+
+class BackfillResponse(BaseModel):
+    dry_run: bool
+    total_transactions: int
+    already_categorized: int
+    pending: int
+    would_auto_categorize: int
+    still_unknown: int
+    person_transfers_pending: int
+    conflict_transactions: int
+    conflict_vendors: int
+    distinct_vendors: int
+    rules_existing: int
+    rules_to_create: int
+    rules_created: int
+    auto_categorized: int
+    top_unknown_by_count: list[TopUnknownVendor]
+    batch_id: Optional[str] = None
+
+
+class ReviewInboxItem(BaseModel):
+    kind: Literal["tx", "email"]
+    id: str
+    date: Optional[str] = None
+    description: str
+    vendor_key: Optional[str] = None
+    vendor_display: Optional[str] = None
+    is_person: bool = False
+    amount: Optional[float] = None
+    currency: Optional[str] = None
+    type: Optional[str] = None
+    source: str
+    account_id: Optional[str] = None
+    account_name: Optional[str] = None
+    reason: str
+    suggested_category_id: Optional[str] = None
+    sender: Optional[str] = None
+    subject: Optional[str] = None
+    email_url: Optional[str] = None
+
+
+class ReviewInboxResponse(BaseModel):
+    items: list[ReviewInboxItem]
+    total: int
+    tx_count: int
+    email_count: int
+
+
+class ReviewInboxCountResponse(BaseModel):
+    count: int
+    tx_count: int
+    email_count: int
+
+
+class ResolveReviewTxRequest(BaseModel):
+    category_id: Optional[uuid.UUID] = None
+    remember_vendor: Optional[bool] = None
+    not_spending: bool = False
+
+
+class ResolveReviewTxResponse(BaseModel):
+    transaction_id: str
+    rule_id: Optional[str] = None
+    updated_pending_count: int
+    batch_id: str
+
+
+class ReviewUndoRequest(BaseModel):
+    batch_id: uuid.UUID
+
+
+class ReviewUndoResponse(BaseModel):
+    reverted_count: int

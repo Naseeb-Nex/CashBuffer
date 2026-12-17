@@ -15,6 +15,9 @@ from app.schemas.email_ingestion import (
     AllowedSenderCreate,
     AllowedSenderRead,
     AllowedSenderUpdate,
+    Apply19CategoriesResponse,
+    BackfillRequest,
+    BackfillResponse,
     EmailIngestionConfigRead,
     EmailIngestionConfigUpdate,
     EmailIngestionRunRead,
@@ -23,9 +26,20 @@ from app.schemas.email_ingestion import (
     ParserInfoRead,
     QuarantinedEmailRead,
     ResolveQuarantineRequest,
+    ResolveReviewTxRequest,
+    ResolveReviewTxResponse,
+    ReviewInboxCountResponse,
+    ReviewInboxResponse,
+    ReviewUndoRequest,
+    ReviewUndoResponse,
     TriggerResponse,
 )
-from app.services import email_ingestion_service, email_oauth_service
+from app.services import (
+    categorization_service,
+    category_seed_19,
+    email_ingestion_service,
+    email_oauth_service,
+)
 from app.services.email_parsers import list_available_parsers
 from app.services.module_service import ModuleId
 
@@ -178,3 +192,89 @@ async def resolve_quarantine(
         quarantine_id=quarantine_id,
         data=data,
     )
+
+
+@router.post("/categories/apply-19", response_model=Apply19CategoriesResponse)
+async def apply_19_categories(
+    ctx: WorkspaceContext = Depends(require_module_write(ModuleId.EMAIL_INGESTION)),
+    session: AsyncSession = Depends(get_async_session),
+):
+    return await category_seed_19.apply_19_category_set(
+        session=session,
+        workspace_id=ctx.id,
+        user_id=ctx.user.id,
+    )
+
+
+@router.post("/categorization/backfill", response_model=BackfillResponse)
+async def run_categorization_backfill(
+    data: BackfillRequest,
+    ctx: WorkspaceContext = Depends(require_module_write(ModuleId.EMAIL_INGESTION)),
+    session: AsyncSession = Depends(get_async_session),
+):
+    return await categorization_service.backfill_categorization(
+        session=session,
+        workspace_id=ctx.id,
+        user_id=ctx.user.id,
+        apply=data.apply,
+    )
+
+
+@router.get("/review-inbox", response_model=ReviewInboxResponse)
+async def get_review_inbox(
+    kind: str = Query(default="all", pattern="^(all|tx|email)$"),
+    reason: Optional[str] = Query(default=None),
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    ctx: WorkspaceContext = Depends(require_module(ModuleId.EMAIL_INGESTION)),
+    session: AsyncSession = Depends(get_async_session),
+):
+    return await categorization_service.get_review_inbox(
+        session=session,
+        workspace_id=ctx.id,
+        kind=kind,
+        reason=reason,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get("/review-inbox/count", response_model=ReviewInboxCountResponse)
+async def get_review_inbox_count(
+    ctx: WorkspaceContext = Depends(require_module(ModuleId.EMAIL_INGESTION)),
+    session: AsyncSession = Depends(get_async_session),
+):
+    return await categorization_service.get_review_inbox_counts(session, ctx.id)
+
+
+@router.post("/review-inbox/{tx_id}/resolve", response_model=ResolveReviewTxResponse)
+async def resolve_review_transaction(
+    tx_id: uuid.UUID,
+    data: ResolveReviewTxRequest,
+    ctx: WorkspaceContext = Depends(require_module_write(ModuleId.EMAIL_INGESTION)),
+    session: AsyncSession = Depends(get_async_session),
+):
+    return await categorization_service.resolve_review_transaction(
+        session=session,
+        workspace_id=ctx.id,
+        user_id=ctx.user.id,
+        tx_id=tx_id,
+        category_id=data.category_id,
+        remember_vendor=data.remember_vendor,
+        not_spending=data.not_spending,
+    )
+
+
+@router.post("/review-inbox/undo", response_model=ReviewUndoResponse)
+async def undo_review_batch(
+    data: ReviewUndoRequest,
+    ctx: WorkspaceContext = Depends(require_module_write(ModuleId.EMAIL_INGESTION)),
+    session: AsyncSession = Depends(get_async_session),
+):
+    reverted = await categorization_service.undo_review_batch(
+        session=session,
+        workspace_id=ctx.id,
+        user_id=ctx.user.id,
+        batch_id=data.batch_id,
+    )
+    return ReviewUndoResponse(reverted_count=reverted)

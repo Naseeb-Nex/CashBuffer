@@ -49,6 +49,7 @@ class DuplicateRuleError(Exception):
 _ALLOWED_CONDITION_FIELDS = {
     "description", "payee", "notes", "amount", "type", "account_id", "payee_id",
     "category_id", "category_group_id", "date", "status", "provider_category",
+    "vendor_key",
 }
 _CATEGORY_CONDITION_FIELDS = {"category_id", "category_group_id"}
 _CATEGORY_CONDITION_OPS = {"equals", "not_equals"}
@@ -1046,7 +1047,11 @@ async def apply_rules_to_settled_transaction(
             and transaction.payee_id != synced_payee_id
         ),
     )
+    prev_category_id = transaction.category_id
     transaction.category_id = preview.category_id
+    if prev_category_id is None and preview.category_id is not None:
+        transaction.category_source = "rule"
+        transaction.review_reason = None
     transaction.payee_id = preview.payee_id
     transaction.description = preview.description
     transaction.original_description = preview.original_description

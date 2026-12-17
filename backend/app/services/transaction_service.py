@@ -86,6 +86,7 @@ from app.services.credit_card_service import (
 )
 from app.services.reimbursement_netting import excess_rows, tag_reimbursed_parts
 from app.services.rule_service import apply_rules_to_transaction
+from app.services.vendor_key import normalize_vendor
 from app.services.transfer_detection_service import detect_transfer_pairs
 from app.services.fx_rate_service import (
     ACCOUNT_AMOUNT_FROM_BANK,
@@ -1999,6 +2000,8 @@ async def create_transaction(
     workspace_id: uuid.UUID,
     user_id: uuid.UUID,
     data: TransactionCreate,
+    *,
+    source: str = "manual",
 ) -> Transaction:
     # Verify account belongs to the workspace
     account_result = await session.execute(
@@ -2037,11 +2040,12 @@ async def create_transaction(
         payee_id=data.payee_id,
         external_id=data.external_id,
         description=data.description,
+        vendor_key=normalize_vendor(data.description).key,
         amount=data.amount,
         currency=currency,
         date=data.date,
         type=data.type,
-        source="manual",
+        source=source,
         # Manually-entered transactions default to "posted" (settled),
         # matching the model default. Callers may still create them as
         # "pending" (not yet settled) via TransactionCreate.status.

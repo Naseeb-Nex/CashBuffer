@@ -368,6 +368,9 @@ class TransactionRead(TransactionBase):
     provider_category: Optional[str] = None
     payee_id: Optional[uuid.UUID] = None
     payee_name: Optional[str] = None
+    vendor_key: Optional[str] = None
+    review_reason: Optional[str] = None
+    category_source: Optional[str] = None
     notes: Optional[str] = None
     transfer_pair_id: Optional[uuid.UUID] = None
     # Other leg of the transfer this row belongs to, when it is one.

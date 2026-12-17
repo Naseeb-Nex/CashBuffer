@@ -52,6 +52,7 @@ from app.services.rule_service import (
     preview_rules_for_transaction,
 )
 from app.services.fx_rate_service import stamp_account_amount, stamp_primary_amount
+from app.services.vendor_key import normalize_vendor
 from app.services.payee_service import get_or_create_payee
 from app.services.transaction_match_service import find_unique_transaction_match
 from app.services.transfer_detection_service import detect_transfer_pairs
@@ -2470,6 +2471,7 @@ async def import_transactions(
             account_id=account_id,
             description=txn_data.description,
             original_description=txn_data.description,
+            vendor_key=normalize_vendor(txn_data.description).key,
             amount=txn_data.amount,
             date=txn_data.date,
             type=txn_data.type,
