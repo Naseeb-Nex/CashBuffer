@@ -26,6 +26,7 @@ PERSONAL_MODULES = [
     "assets",
     "budgets",
     "categories",
+    "email_ingestion",
     "goals",
     "import",
     "payees",
