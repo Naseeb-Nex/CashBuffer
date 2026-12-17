@@ -40,6 +40,7 @@ _ROUTE_RESOURCES: dict[str, tuple[str, ...]] = {
     "assets": ("/api/assets", "/api/asset-groups", "/api/price-history"),
     "reports": ("/api/reports", "/api/dashboard"),
     "invoices": ("/api/invoices", "/api/invoice-schedules"),
+    "email_ingestion": ("/api/email-ingestion",),
 }
 
 # Resources whose routes only ever read: a `:write` scope is meaningless.

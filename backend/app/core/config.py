@@ -452,6 +452,14 @@ class Settings(BaseSettings):
     document_ai_max_pages: int = 20
     document_ai_max_file_size_mb: int = 10
 
+    # Email ingestion (Gmail OAuth + transaction email parsing). Off by default
+    # (ADR 0004, ADR 0016): while off, no Google OAuth routes or background
+    # email sync jobs are mounted or scheduled.
+    email_ingestion_enabled: bool = False
+    google_client_id: str = ""
+    google_client_secret: SecretStr = SecretStr("")
+    google_oauth_redirect_uri: str = "http://localhost:8200/api/email-ingestion/gmail/callback"
+
     @property
     def oidc_login_available(self) -> bool:
         return bool(self.oidc_enabled and self.oidc_client_id and self.oidc_discovery_url)

@@ -64,6 +64,13 @@ from app.models.reconciliation import (
     ReconciliationRule,
     ReconciliationSuggestion,
 )
+from app.models.email_ingestion import (
+    EmailAllowedSender,
+    EmailConnection,
+    EmailIngestionConfig,
+    EmailIngestionRun,
+    QuarantinedEmail,
+)
 
 # Side-effect import: register the before_insert listener that auto-stamps
 # workspace_id from user_id on financial entities. Imported last so all
@@ -150,4 +157,9 @@ __all__ = [
     "ReconciliationSuggestion",
     "collection_accounts",
     "collection_asset_groups",
+    "EmailConnection",
+    "EmailAllowedSender",
+    "EmailIngestionConfig",
+    "EmailIngestionRun",
+    "QuarantinedEmail",
 ]
