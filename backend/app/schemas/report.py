@@ -137,3 +137,24 @@ class PluginReportResponse(BaseModel):
     rows: list[PluginReportRow] = []
     total: float = 0
     view: dict[str, Any] | None = None
+
+
+class MerchantReportItem(BaseModel):
+    key: str
+    merchant: str
+    payee_id: str | None = None
+    vendor_key: str | None = None
+    count: int
+    total: float
+    share: float
+    avg: float
+    last_date: str
+
+
+class MerchantReportResponse(BaseModel):
+    currency: str
+    direction: str
+    start_date: str
+    end_date: str
+    total: float
+    items: list[MerchantReportItem] = []

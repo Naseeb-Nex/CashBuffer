@@ -15,9 +15,11 @@ from app.core.config import get_settings
 from app.core.shared_scope import in_bound_workspace, invited_group_member_ids
 from app.models.account import Account
 from app.models.asset import ASSET_PRICE_DECIMALS, Asset
+from app.models.payee import Payee
 from app.models.transaction import Transaction
 from app.models.category import Category
 from app.models.user import User
+from app.services.vendor_key import normalize_vendor
 from app.services.viewer_currency import ViewerCurrency, viewer_currency
 from app.services._query_filters import (
     is_money_back,
@@ -56,6 +58,8 @@ from app.services.asset_service import (
 from app.services.fx_rate_service import DatedRateBook
 from app.schemas.report import (
     CategoryTrendItem,
+    MerchantReportItem,
+    MerchantReportResponse,
     ReportBreakdown,
     ReportCompositionItem,
     ReportDataPoint,
@@ -2270,4 +2274,148 @@ async def get_cash_flow_report(
     return ReportResponse(
         summary=summary, trend=trend, meta=meta,
         composition=composition, category_trend=[],
+    )
+
+
+@dataclasses.dataclass
+class _MerchantAgg:
+    key: str
+    merchant: str
+    payee_id: str | None
+    vendor_key: str | None
+    count: int = 0
+    total: Decimal = Decimal("0.00")
+    last_date: date | None = None
+
+
+async def get_merchants_report(
+    session: AsyncSession,
+    workspace_id: uuid.UUID,
+    user_id: uuid.UUID,
+    primary_currency: str,
+    *,
+    months: int = 3,
+    direction: str = "out",
+    limit: int = 10,
+    account_ids: Optional[list[uuid.UUID]] = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+) -> MerchantReportResponse:
+    """Aggregate top merchants by payee_id or normalized vendor_key."""
+    today = app_today()
+    if start_date is not None and end_date is not None:
+        window_start, window_end = start_date, end_date
+    else:
+        window_end = today
+        window_start = _add_months(today.replace(day=1), -(months - 1))
+
+    accounting_mode = await get_credit_card_accounting_mode(session)
+    report_date = reporting_date_col(accounting_mode)
+    viewer = await viewer_currency(session, primary_currency)
+    tx_type = "credit" if direction == "in" else "debit"
+
+    acct_filter = [Transaction.account_id.in_(account_ids)] if account_ids is not None else []
+    amount_expr = func.coalesce(viewer.amount(), Transaction.amount)
+
+    stmt = (
+        select(
+            Transaction.payee_id,
+            Payee.name,
+            Transaction.vendor_key,
+            Transaction.description,
+            amount_expr,
+            report_date.label("eff_date"),
+        )
+        .outerjoin(Payee, Transaction.payee_id == Payee.id)
+        .where(
+            Transaction.workspace_id == workspace_id,
+            Transaction.type == tx_type,
+            Transaction.status == "posted",
+            Transaction.source != "opening_balance",
+            Transaction.is_ignored.is_(False),
+            counts_as_user_pnl(Transaction.category_id),
+            report_date >= window_start,
+            report_date <= window_end,
+            *acct_filter,
+        )
+        .order_by(report_date.asc(), Transaction.id.asc())
+    )
+    rows = (await session.execute(stmt)).all()
+
+    groups: dict[str, _MerchantAgg] = {}
+    for payee_id, payee_name, vendor_key, description, raw_amt, eff_date in rows:
+        amt = abs(Decimal(str(raw_amt or 0)))
+        if amt <= 0:
+            continue
+        if payee_id is not None and payee_name:
+            key = f"payee:{payee_id}"
+            display = payee_name
+            vk_val = vendor_key
+        elif vendor_key:
+            key = f"vendor:{vendor_key}"
+            display = normalize_vendor(description).display or vendor_key
+            vk_val = vendor_key
+        else:
+            vk = normalize_vendor(description)
+            if vk.key:
+                key = f"vendor:{vk.key}"
+                display = vk.display or vk.key
+                vk_val = vk.key
+            else:
+                fallback = " ".join((description or "").upper().split()) or "Unknown"
+                key = f"raw:{fallback.casefold()}"
+                display = fallback
+                vk_val = None
+
+        entry = groups.get(key)
+        if entry is None:
+            entry = _MerchantAgg(
+                key=key,
+                merchant=display,
+                payee_id=str(payee_id) if payee_id else None,
+                vendor_key=vk_val,
+                last_date=eff_date,
+            )
+            groups[key] = entry
+        entry.count += 1
+        entry.total += amt
+        if eff_date and (entry.last_date is None or eff_date > entry.last_date):
+            entry.last_date = eff_date
+
+    grand_total = sum((g.total for g in groups.values()), Decimal("0.00"))
+    sorted_groups = sorted(
+        groups.values(),
+        key=lambda g: (-g.total.quantize(Decimal("0.01")), g.merchant.casefold(), g.key),
+    )[:limit]
+
+    items = []
+    for g in sorted_groups:
+        tot = g.total.quantize(Decimal("0.01"))
+        avg = (g.total / g.count).quantize(Decimal("0.01"))
+        share = (
+            float((tot / grand_total * Decimal("100")).quantize(Decimal("0.1")))
+            if grand_total > 0
+            else 0.0
+        )
+        items.append(
+            MerchantReportItem(
+                key=g.key,
+                merchant=g.merchant,
+                payee_id=g.payee_id,
+                vendor_key=g.vendor_key,
+                count=g.count,
+                total=float(tot),
+                share=share,
+                avg=float(avg),
+                last_date=g.last_date.isoformat() if g.last_date else window_end.isoformat(),
+            )
+        )
+
+    return MerchantReportResponse(
+        currency=primary_currency,
+        direction=direction,
+        start_date=window_start.isoformat(),
+        end_date=window_end.isoformat(),
+        total=float(grand_total.quantize(Decimal("0.01"))),
+        items=items,
     )

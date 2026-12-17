@@ -11,6 +11,7 @@ from app.core.workspace_context import WorkspaceContext, current_workspace
 from app.core.feature_flags import feature_flag
 from app.schemas.report import (
     CategoryStatementResponse,
+    MerchantReportResponse,
     PluginReportResponse,
     PluginReportRow,
     ReportDataRange,
@@ -209,6 +210,33 @@ async def get_category_statement(
     return await category_statement_service.get_category_statement(
         session, ctx.workspace.id, ctx.user_id, selected, months,
         primary_currency=ctx.user.primary_currency, account_ids=account_ids,
+    )
+
+
+@router.get("/merchants", response_model=MerchantReportResponse)
+async def get_merchants(
+    months: int = Query(3, ge=1, le=24),
+    direction: Literal["out", "in"] = Query("out"),
+    limit: int = Query(10, ge=1, le=50),
+    account_ids: Optional[list[uuid.UUID]] = Query(None),
+    start_date: date | None = Query(None),
+    end_date: date | None = Query(None),
+    ctx: WorkspaceContext = Depends(current_workspace),
+    session: AsyncSession = Depends(get_async_session),
+):
+    """Top merchants grouped by payee or normalized vendor key."""
+    custom_start, custom_end = _resolve_custom_range(start_date, end_date)
+    return await report_service.get_merchants_report(
+        session,
+        ctx.workspace.id,
+        ctx.user_id,
+        ctx.user.primary_currency,
+        months=months,
+        direction=direction,
+        limit=limit,
+        account_ids=account_ids,
+        start_date=custom_start,
+        end_date=custom_end,
     )
 
 
