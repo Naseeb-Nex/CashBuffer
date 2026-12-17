@@ -78,12 +78,12 @@ Follow Securo invariants for every package: `workspace_id` boundary (ADR 0002), 
 - **Frontend:**
   - [x] Review Inbox UI in `pages/email-ingestion.tsx` (`All | Transactions | Emails` filter, reason chips, category picker, `Remember for this vendor` toggle, `Not spending`, `Undo` toast, `Apply 19-category set` & `Run backfill` actions) + sidebar counter badge in `components/app-layout.tsx`.
 
-### WP6 — Analytics Gaps (Size: S, Order: 6)
+### WP6 — Analytics Gaps (Size: S, Order: 6) — [x] Done (CP5)
 - **Backend:**
-  - Securo already covers `overview` (`dashboard/summary`), `timeseries` (`dashboard/monthly-trend`, `reports/income-expenses`), `categories` (`dashboard/spending-by-category`), and `recurring` (`forecast/recurring`).
-  - Add `GET /api/reports/merchants` (top merchants grouped by `payee_id` or `normalize_vendor(description)` with count, total, share) and optional `compare=prev` delta fields on `dashboard/summary` if needed by UI.
+  - [x] Securo already covers `overview` (`dashboard/summary`), `timeseries` (`dashboard/monthly-trend`, `reports/income-expenses`), `categories` (`dashboard/spending-by-category`), and `recurring` (`forecast/recurring`).
+  - [x] Add `GET /api/reports/merchants` (top merchants grouped by `payee_id` or `normalize_vendor(description)` with count, total, share) and optional `compare=prev` delta fields on `dashboard/summary` if needed by UI.
 - **Frontend:**
-  - Add Top Merchants card/tab in `pages/reports.tsx` (or dashboard widget) and surface `CalendarHeatmap` using existing `GET /api/transactions/calendar` data.
+  - [x] Add Top Merchants card/tab in `pages/reports.tsx` (or dashboard widget) and surface `CalendarHeatmap` using existing `GET /api/transactions/calendar` data.
 
 ### WP7 — Chat & Notification Gaps (Size: S, Order: 7)
 - Securo's `app/agents/` + `mcp_server/` + `GlobalChatPanel` already cover streaming LLM chat, BYO-LLM `AgentConnection` (Fernet-encrypted), RAG knowledge, memory, routines, and `propose_*` transaction/category/rule mutations.
@@ -91,12 +91,12 @@ Follow Securo invariants for every package: `workspace_id` boundary (ADR 0002), 
   - Add deterministic fast-path tool or prompt instruction for quick categorize/rule actions if low-latency non-LLM shortcuts are desired.
   - Add Telegram `Channel` to `backend/app/services/notification_channels.py` + `app/api/telegram.py` webhook only if Telegram bot support is required.
 
-### WP8 — Cash Buffer Module Placement (Size: S, Order: 8)
+### WP8 — Cash Buffer Module Placement (Size: S, Order: 8) — [x] Done (CP5)
 - Securo already has the three building blocks for Cash Buffer:
   1. **Reserved / protected balances:** `AccountReservedBalance` (`models/account_reserved_balance.py`, synced by bank providers, excluded from spendable cash in `cashflow_forecast_service.py`).
   2. **Liquidity runway:** `cashflow_forecast_service.py` (`runway_days` via `GET /api/forecast/cashflow`) and `report_service.py` (`runway_date` via `GET /api/reports/cash-flow`).
   3. **Target buffer:** `Goal` (`api/goals.py`, `pages/goals.tsx`) tracking `account` or `net_worth` targets.
-- **Placement:** Do **not** build a separate Cash Buffer backend table. Add a **Cash Buffer** dashboard widget (`components/dashboard-widgets.tsx`) and `/reports` summary card combining spendable liquid balance (`accounts` minus `AccountReservedBalance`), `runway_days`, and progress toward an emergency-fund `Goal`.
+- **Placement:** Do **not** build a separate Cash Buffer backend table. Add a **Cash Buffer** dashboard widget (`components/dashboard-widgets.tsx`) and `/reports` summary card combining spendable liquid balance (`accounts` minus `AccountReservedBalance`), `runway_days`, and progress toward an emergency-fund `Goal`. — [x] Done (CP5)
 
 ---
 
