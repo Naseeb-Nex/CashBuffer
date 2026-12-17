@@ -73,6 +73,7 @@ import { WidgetGrid } from '@/components/widget-grid'
 import {
   AgingWidget,
   AssistantWidget,
+  CashBufferWidget,
   CreditCardsWidget,
   InvoicesDueWidget,
   PluginWidget,
@@ -945,6 +946,7 @@ export default function DashboardPage() {
 
   // What each widget shows; the grid places them as this person arranged them.
   const widgetContent: Record<string, ReactNode> = {
+    'cash-buffer': <CashBufferWidget scope={widgetScope} />,
     'spending-pace': <SpendingPaceWidget scope={widgetScope} />,
     'spending-distribution': <SpendingDistributionWidget scope={widgetScope} />,
     'month-result': <MonthResultWidget scope={widgetScope} />,

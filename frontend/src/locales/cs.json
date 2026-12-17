@@ -3077,7 +3077,15 @@
     "intervalHintDaily": "Denně",
     "intervalHintWeekly": "Týdně",
     "intervalHintMonthly": "Měsíčně",
-    "intervalHintYearly": "Ročně"
+    "intervalHintYearly": "Ročně",
+    "topMerchants": "Top Merchants",
+    "noMerchants": "No merchant spending in this period",
+    "merchantCount": "{{count}} tx",
+    "spendingHeatmap": "Spending Heatmap",
+    "noHeatmapData": "No calendar data for this month",
+    "heatmapLess": "Less",
+    "heatmapMore": "More",
+    "loadFailed": "Couldn't load this report."
   },
   "payees": {
     "noPayeeFound": "Příjemce nebyl nalezen.",
@@ -5913,5 +5921,24 @@
     "resolveTxSuccess": "Transaction categorized.",
     "resolveTxAndSimilarSuccess": "Categorized and applied to {{count}} similar transaction(s).",
     "resolveError": "Could not resolve transaction."
+  },
+  "cashBuffer": {
+    "title": "Cash Buffer",
+    "libraryHint": "Spendable liquid balance, runway days, and buffer goal progress",
+    "viewReports": "Reports",
+    "manageGoals": "Goals",
+    "spendableLiquid": "Spendable liquid balance",
+    "reservedExcluded": "{{amount}} reserved excluded",
+    "runway": "Liquidity runway",
+    "runwaySafe": "{{days}}+ days",
+    "runwayDays": "{{days}} days",
+    "targetLabel": "Buffer target",
+    "setGoal": "Set goal",
+    "goalProgress": "Buffer goal progress",
+    "health": {
+      "ok": "Healthy",
+      "warn": "Watch",
+      "low": "Low"
+    }
   }
 }

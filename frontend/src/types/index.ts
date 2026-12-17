@@ -3483,3 +3483,48 @@ export interface ResolveReviewTxResponse {
   updated_pending_count: number
   batch_id: string
 }
+
+export interface MerchantReportItem {
+  key: string
+  merchant: string
+  payee_id: string | null
+  vendor_key: string | null
+  count: number
+  total: number
+  share: number
+  avg: number
+  last_date: string
+}
+
+export interface MerchantReportResponse {
+  currency: string
+  direction: 'out' | 'in'
+  start_date: string
+  end_date: string
+  total: number
+  items: MerchantReportItem[]
+}
+
+export interface CashflowForecastSummary {
+  horizon_days: number
+  start_date: string
+  end_date: string
+  starting_liquid_balance: number
+  credit_card_balance: number
+  projected_ending_balance: number
+  lowest_projected_balance: number
+  lowest_balance_date: string
+  total_projected_inflow: number
+  total_projected_outflow: number
+  total_projected_discretionary: number
+  net_cashflow: number
+  runway_days: number | null
+  has_shortfall_risk: boolean
+  first_shortfall_date: string | null
+  unconverted_currencies: string[]
+}
+
+export interface CashflowForecastResponse {
+  workspace_id: string
+  summary: CashflowForecastSummary
+}

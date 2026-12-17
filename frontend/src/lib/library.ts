@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { CalendarClock, CalendarRange, ChartArea, ChartBarDecreasing, ChartColumnBig, ChartSpline, Sigma, CreditCard, FileClock, Flag, Gauge, HandCoins, Hourglass, LayoutList, Network, PiggyBank, Receipt, Repeat, Scale, Sparkles, Table2, Tags, Target, TrendingUp, Wallet } from 'lucide-react'
+import { CalendarClock, CalendarRange, ChartArea, ChartBarDecreasing, ChartColumnBig, ChartSpline, Sigma, CreditCard, FileClock, Flag, Gauge, HandCoins, Hourglass, LayoutList, Network, PiggyBank, Receipt, Repeat, Scale, ShieldCheck, Sparkles, Table2, Tags, Target, TrendingUp, Wallet } from 'lucide-react'
 
 import type { ModuleId } from '@/lib/modules'
 import type { InstalledPlugin, LocalizedText, PluginReportDefinition, PluginWidgetDefinition } from '@/types'
@@ -121,6 +121,7 @@ export function pluginWidgetEntries(plugins: InstalledPlugin[]): PluginWidgetEnt
 
 export const DASHBOARD_WIDGETS: WidgetEntry[] = [
   { id: 'overview', titleKey: 'library.widget.overview', descriptionKey: 'library.widget.overviewHint', icon: Wallet, span: 12, minSpan: 6 },
+  { id: 'cash-buffer', titleKey: 'cashBuffer.title', descriptionKey: 'cashBuffer.libraryHint', icon: ShieldCheck, span: 6, minSpan: 4 },
   { id: 'uncategorized', titleKey: 'library.widget.uncategorized', descriptionKey: 'library.widget.uncategorizedHint', icon: Tags, span: 12, minSpan: 6 },
   { id: 'spending-by-category', titleKey: 'dashboard.spendingByCategory', descriptionKey: 'library.widget.spendingByCategoryHint', icon: ChartColumnBig, span: 6, minSpan: 4, tall: true },
   { id: 'balance-flow', titleKey: 'dashboard.balanceFlow', descriptionKey: 'library.widget.balanceFlowHint', icon: ChartSpline, span: 6, minSpan: 6, tall: true },

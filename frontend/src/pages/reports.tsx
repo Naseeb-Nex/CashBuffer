@@ -37,6 +37,9 @@ import { Hint } from '@/components/ui/tooltip'
 import { PageHeader } from '@/components/page-header'
 import { CashflowSankey } from '@/components/reports/CashflowSankey'
 import { IncomeExpenseStatement, StatementControls } from '@/components/reports/IncomeExpenseStatement'
+import { TopMerchantsCard } from '@/components/reports/TopMerchantsCard'
+import { CalendarHeatmap } from '@/components/reports/CalendarHeatmap'
+import { CashBufferSummaryCard } from '@/components/cash-buffer-card'
 import { loadStatementSettings, saveStatementSettings, type StatementSettings } from '@/lib/category-statement'
 import { currentMonth } from '@/lib/month-utils'
 import { usePrivacyMode } from '@/hooks/use-privacy-mode'
@@ -1190,6 +1193,10 @@ export default function ReportsPage() {
         </div>
       </div>
 
+      {!isMoneyMap && (
+        <CashBufferSummaryCard currency={userCurrency} accountIds={activeAccountIds} />
+      )}
+
       {/* Flow (Sankey) */}
       {isMoneyMap && (
         <div className="bg-card rounded-xl border border-border shadow-sm mb-5">
@@ -2071,6 +2078,21 @@ export default function ReportsPage() {
           )}
         </div>
       </div>
+      {!isCashFlow && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-5">
+          <TopMerchantsCard
+            accountIds={acctIds}
+            startDate={isCustomRange && hasCustomRange ? customFrom : undefined}
+            endDate={isCustomRange && hasCustomRange ? customTo : undefined}
+            months={months}
+            currency={userCurrency}
+          />
+          <CalendarHeatmap
+            accountIds={acctIds}
+            currency={userCurrency}
+          />
+        </div>
+      )}
       </>
       )}
       </>

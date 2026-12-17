@@ -138,7 +138,9 @@ import type {
   PaginatedTransactions,
   ReportResponse,
   PluginReportResponse,
+  CashflowForecastResponse,
   CategoryStatementResponse,
+  MerchantReportResponse,
   Group,
   GroupKind,
   GroupMember,
@@ -2184,6 +2186,15 @@ export const collections = {
   },
 }
 
+export const forecast = {
+  cashflow: async (horizonDays = 90, includeDiscretionary = true): Promise<CashflowForecastResponse> => {
+    const { data } = await api.get('/forecast/cashflow', {
+      params: { horizon_days: horizonDays, include_discretionary: includeDiscretionary },
+    })
+    return data
+  },
+}
+
 // Reports
 export const reports = {
   netWorth: async (
@@ -2245,6 +2256,27 @@ export const reports = {
   categoryStatement: async (month: string, months: number, accountIds?: string[]): Promise<CategoryStatementResponse> => {
     const extra = acctIdsParam(accountIds)
     const { data } = await api.get('/reports/category-statement', { params: { month, months, ...(extra.params ?? {}) }, ...(extra.paramsSerializer ? { paramsSerializer: extra.paramsSerializer } : {}) })
+    return data
+  },
+  merchants: async (params?: {
+    months?: number
+    direction?: 'out' | 'in'
+    limit?: number
+    accountIds?: string[]
+    startDate?: string
+    endDate?: string
+  }): Promise<MerchantReportResponse> => {
+    const extra = acctIdsParam(params?.accountIds)
+    const { data } = await api.get('/reports/merchants', {
+      params: {
+        months: params?.months ?? 3,
+        direction: params?.direction ?? 'out',
+        limit: params?.limit ?? 10,
+        ...(params?.startDate && params?.endDate ? { start_date: params.startDate, end_date: params.endDate } : {}),
+        ...(extra.params ?? {}),
+      },
+      ...(extra.paramsSerializer ? { paramsSerializer: extra.paramsSerializer } : {}),
+    })
     return data
   },
   // Oldest and newest transaction dates in the workspace (opening

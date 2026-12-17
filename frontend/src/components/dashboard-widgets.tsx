@@ -22,6 +22,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { ReportView } from '@/components/reports/ReportView'
+import { CashBufferContent } from '@/components/cash-buffer-card'
 import { usePluginView } from '@/hooks/use-plugin-view'
 import { extractApiError } from '@/lib/api-errors'
 import type { PluginWidgetEntry } from '@/lib/library'
@@ -907,6 +908,22 @@ export function PluginWidget({ entry, scope }: { entry: PluginWidgetEntry; scope
       <p className="mt-3 truncate text-[11px] text-muted-foreground">
         {t('library.fromPlugin', { name: localized(entry.plugin.name, i18n.language) })}
       </p>
+    </WidgetCard>
+  )
+}
+
+export function CashBufferWidget({ scope }: { scope: DashboardScope }) {
+  const { t } = useTranslation()
+  return (
+    <WidgetCard
+      title={t('cashBuffer.title')}
+      action={<CardLink to="/reports" label={t('cashBuffer.viewReports')} />}
+    >
+      {scope.noAccounts ? (
+        <Empty>{t('dashboard.noData')}</Empty>
+      ) : (
+        <CashBufferContent currency={scope.currency} accountIds={scope.activeAccountIds} />
+      )}
     </WidgetCard>
   )
 }
