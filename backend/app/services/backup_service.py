@@ -37,6 +37,13 @@ from app.models.category_group import CategoryGroup
 from app.models.collection import Collection, collection_accounts, collection_asset_groups
 from app.models.credit_card_bill import CreditCardBill
 from app.models.custom_benchmark import CustomBenchmark, CustomBenchmarkComponent
+from app.models.email_ingestion import (
+    EmailAllowedSender,
+    EmailIngestionConfig,
+    EmailIngestionRun,
+    QuarantinedEmail,
+    ReviewBatchEvent,
+)
 from app.models.goal import Goal
 from app.models.group import Group, GroupMember
 from app.models.group_settlement import GroupSettlement
@@ -191,6 +198,11 @@ RESTORE_ORDER: list[str] = [
     "custom_benchmarks",
     "custom_benchmark_components",
     "goals",
+    "email_allowed_senders",
+    "email_ingestion_configs",
+    "email_ingestion_runs",
+    "quarantined_emails",
+    "review_batch_events",
 ]
 
 MODEL_SPECS: dict[str, EntitySpec] = {
@@ -254,6 +266,11 @@ MODEL_SPECS: dict[str, EntitySpec] = {
         "custom_benchmark_components", CustomBenchmarkComponent
     ),
     "goals": EntitySpec("goals", Goal),
+    "email_allowed_senders": EntitySpec("email_allowed_senders", EmailAllowedSender),
+    "email_ingestion_configs": EntitySpec("email_ingestion_configs", EmailIngestionConfig),
+    "email_ingestion_runs": EntitySpec("email_ingestion_runs", EmailIngestionRun),
+    "quarantined_emails": EntitySpec("quarantined_emails", QuarantinedEmail),
+    "review_batch_events": EntitySpec("review_batch_events", ReviewBatchEvent),
 }
 
 
@@ -274,6 +291,7 @@ WORKSPACE_MODELS_BY_TABLE = _workspace_models_by_table()
 GROUPING_FIELDS_BY_ENTITY = {
     "transactions": ("transfer_pair_id",),
     "reconciliation_suggestions": ("group_id",),
+    "review_batch_events": ("batch_id",),
 }
 ATTACHMENT_ENTITY_NAMES = {"transaction_attachments", "invoice_attachments"}
 # Tables whose rows may carry the same id on purpose: a payee's self-mapping
@@ -310,6 +328,8 @@ CONFIG_NAMES = [
     "custom_benchmarks",
     "custom_benchmark_components",
     "goals",
+    "email_allowed_senders",
+    "email_ingestion_configs",
 ]
 DATA_NAMES = [
     "workspace_tax_ids",
@@ -358,6 +378,9 @@ DATA_NAMES = [
     "custom_benchmarks",
     "custom_benchmark_components",
     "goals",
+    "email_ingestion_runs",
+    "quarantined_emails",
+    "review_batch_events",
 ]
 BOTH_NAMES = list(dict.fromkeys([*DATA_NAMES, *CONFIG_NAMES]))
 
@@ -391,6 +414,7 @@ EXCLUDED_WORKSPACE_TABLES: dict[str, str] = {
     "notification_deliveries": "messages already sent, or about to be, about this instance's state",
     "recurring_detection_states": "when the recurring detection last ran; the next run starts it again",
     "recurring_dismissals": "detected recurring patterns a person deleted; at worst one is detected again and deleted once more",
+    "email_connections": "Gmail OAuth tokens and secrets",
 }
 
 
