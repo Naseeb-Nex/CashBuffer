@@ -31,6 +31,8 @@ export function useFeatureFlags() {
     categoryFallbackConfigurable: !!data?.features?.category_fallback_settings,
     /** A hosted instance (ADR 0045): the shell hides what only a self-hoster acts on. */
     managedInstance: !!data?.features?.managed,
+    /** Gmail OAuth + email transaction ingestion (ADR 0004). */
+    emailIngestionEnabled: !!data?.features?.email_ingestion,
     /** The operator's page for the account holder's subscription; null when there is none. */
     accountManagementUrl: data?.account_management_url || null,
   }

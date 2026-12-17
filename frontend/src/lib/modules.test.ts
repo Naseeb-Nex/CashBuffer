@@ -17,6 +17,7 @@ describe('MODULE_IDS', () => {
         'assets',
         'budgets',
         'categories',
+        'email_ingestion',
         'goals',
         'import',
         'invoices',

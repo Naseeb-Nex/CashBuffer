@@ -34,6 +34,7 @@ const TransactionsPage = lazy(() => import('@/pages/transactions'))
 const AccountsPage = lazy(() => import('@/pages/accounts'))
 const AccountDetailPage = lazy(() => import('@/pages/account-detail'))
 const ImportPage = lazy(() => import('@/pages/import'))
+const EmailIngestionPage = lazy(() => import('@/pages/email-ingestion'))
 const NotificationsPage = lazy(() => import('@/pages/notifications'))
 const BackupPage = lazy(() => import('@/pages/backups'))
 const RulesPage = lazy(() => import('@/pages/rules'))
@@ -139,6 +140,7 @@ function App() {
                   <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
                   <Route path="/enable-banking" element={<OAuthCallbackPage />} />
                   <Route path="/import" element={<ModuleRoute module="import"><ImportPage /></ModuleRoute>} />
+                  <Route path="/email-ingestion" element={<ModuleRoute module="email_ingestion"><EmailIngestionPage /></ModuleRoute>} />
                   <Route path="/backup" element={<Navigate to="/backups" replace />} />
                   <Route path="/notifications" element={<NotificationsPage />} />
                   <Route path="/backups" element={<BackupPage />} />

@@ -2753,7 +2753,7 @@ export const search = {
 
 // App-level feature flags (whether optional modules like agents are mounted)
 export interface AppInfo {
-  features: { agents: boolean; tesouro_direto?: boolean; performance_benchmarks?: boolean; plugins?: boolean; document_ai?: boolean; voice_input?: boolean; category_fallback?: boolean; category_fallback_settings?: boolean; managed?: boolean }
+  features: { agents: boolean; tesouro_direto?: boolean; performance_benchmarks?: boolean; plugins?: boolean; document_ai?: boolean; voice_input?: boolean; category_fallback?: boolean; category_fallback_settings?: boolean; managed?: boolean; email_ingestion?: boolean }
   /** The operator's page for the account holder's subscription; only a hosted instance sends one. */
   account_management_url?: string | null
 }
@@ -3811,4 +3811,79 @@ export const publicInvoices = {
     return data
   },
   pdfUrl: (token: string): string => `/api/public/invoices/${token}/pdf`,
+}
+
+export const emailIngestion = {
+  gmailStatus: async (): Promise<import('@/types').GmailStatus> => {
+    const { data } = await api.get('/email-ingestion/gmail/status')
+    return data
+  },
+  gmailAuthorizeUrl: async (): Promise<{ authorize_url: string }> => {
+    const { data } = await api.get('/email-ingestion/gmail/authorize')
+    return data
+  },
+  gmailDisconnect: async (): Promise<void> => {
+    await api.post('/email-ingestion/gmail/disconnect')
+  },
+  listParsers: async (): Promise<import('@/types').EmailParserInfo[]> => {
+    const { data } = await api.get('/email-ingestion/parsers')
+    return data
+  },
+  listAllowedSenders: async (): Promise<import('@/types').EmailAllowedSender[]> => {
+    const { data } = await api.get('/email-ingestion/allowed-senders')
+    return data
+  },
+  createAllowedSender: async (payload: {
+    sender_address: string
+    parser_key: string
+    label?: string | null
+    is_active?: boolean
+  }): Promise<import('@/types').EmailAllowedSender> => {
+    const { data } = await api.post('/email-ingestion/allowed-senders', payload)
+    return data
+  },
+  updateAllowedSender: async (
+    id: string,
+    payload: { parser_key?: string; label?: string | null; is_active?: boolean },
+  ): Promise<import('@/types').EmailAllowedSender> => {
+    const { data } = await api.patch(`/email-ingestion/allowed-senders/${id}`, payload)
+    return data
+  },
+  deleteAllowedSender: async (id: string): Promise<void> => {
+    await api.delete(`/email-ingestion/allowed-senders/${id}`)
+  },
+  getConfig: async (): Promise<import('@/types').EmailIngestionConfig> => {
+    const { data } = await api.get('/email-ingestion/config')
+    return data
+  },
+  updateConfig: async (payload: {
+    default_account_id?: string | null
+    is_enabled?: boolean
+    interval_minutes?: number
+    backfill_window_days?: number
+  }): Promise<import('@/types').EmailIngestionConfig> => {
+    const { data } = await api.patch('/email-ingestion/config', payload)
+    return data
+  },
+  trigger: async (): Promise<{ queued: boolean; run: import('@/types').EmailIngestionRun | null }> => {
+    const { data } = await api.post('/email-ingestion/trigger')
+    return data
+  },
+  listRuns: async (limit = 50): Promise<import('@/types').EmailIngestionRun[]> => {
+    const { data } = await api.get('/email-ingestion/runs', { params: { limit } })
+    return data
+  },
+  listQuarantine: async (includeResolved = false): Promise<import('@/types').QuarantinedEmail[]> => {
+    const { data } = await api.get('/email-ingestion/quarantine', {
+      params: { include_resolved: includeResolved },
+    })
+    return data
+  },
+  resolveQuarantine: async (
+    id: string,
+    payload: import('@/types').ResolveQuarantinePayload,
+  ): Promise<import('@/types').QuarantinedEmail> => {
+    const { data } = await api.post(`/email-ingestion/quarantine/${id}/resolve`, payload)
+    return data
+  },
 }

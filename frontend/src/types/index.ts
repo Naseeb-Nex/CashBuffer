@@ -3325,3 +3325,89 @@ export interface AppNotificationList {
   total: number
   unread_count: number
 }
+
+export type GmailConnectionStatus = 'connected' | 'needs_reconnect' | 'not_connected'
+
+export interface GmailStatus {
+  connected: boolean
+  status: GmailConnectionStatus
+  account_email: string | null
+  last_synced_at: string | null
+  last_run_status: string | null
+  interval_minutes: number
+  is_enabled: boolean
+  last_error: string | null
+}
+
+export interface EmailParserInfo {
+  key: string
+  label: string
+  default_senders: string[]
+}
+
+export interface EmailAllowedSender {
+  id: string
+  workspace_id: string
+  sender_address: string
+  parser_key: string
+  label: string | null
+  is_active: boolean
+  created_at: string
+}
+
+export interface EmailIngestionConfig {
+  workspace_id: string
+  default_account_id: string | null
+  is_enabled: boolean
+  interval_minutes: number
+  backfill_window_days: number
+  next_run_at: string | null
+  last_run_at: string | null
+  manual_requested_at: string | null
+  last_error: string | null
+}
+
+export interface EmailIngestionRun {
+  id: string
+  workspace_id: string
+  trigger: string
+  started_at: string
+  finished_at: string | null
+  status: string
+  emails_checked: number
+  transactions_added: number
+  unparsed_count: number
+  skipped_count: number
+  error_kind: string | null
+  error_message: string | null
+  logs: string[] | null
+}
+
+export interface QuarantinedEmail {
+  id: string
+  workspace_id: string
+  external_message_id: string
+  sender: string | null
+  subject: string | null
+  received_at: string | null
+  email_url: string | null
+  error_reason: string
+  email_text: string | null
+  resolved: boolean
+  resolved_transaction_id: string | null
+  resolved_at: string | null
+  created_at: string
+}
+
+export interface ResolveQuarantinePayload {
+  action: 'create_transaction' | 'ignore'
+  account_id?: string | null
+  category_id?: string | null
+  description?: string | null
+  amount?: number | string | null
+  type?: 'debit' | 'credit'
+  date?: string | null
+  currency?: string | null
+  remember_sender?: boolean
+  parser_key?: string | null
+}
