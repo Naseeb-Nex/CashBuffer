@@ -519,17 +519,19 @@ export default function EmailIngestionPage() {
         onValueChange={(val) => setSearchParams(val === 'senders' ? {} : { tab: val }, { replace: true })}
         className="space-y-4"
       >
-        <TabsList>
-          <TabsTrigger value="senders">
-            {t('emailIngestion.tabSenders')} ({senders.length})
-          </TabsTrigger>
-          <TabsTrigger value="runs">
-            {t('emailIngestion.tabRuns')} ({runs.length})
-          </TabsTrigger>
-          <TabsTrigger value="quarantine">
-            {t('emailIngestion.tabQuarantine')} ({reviewInbox?.total ?? quarantine.length})
-          </TabsTrigger>
-        </TabsList>
+        <div className="w-full overflow-x-auto pb-1">
+          <TabsList className="w-max">
+            <TabsTrigger value="senders">
+              {t('emailIngestion.tabSenders')} ({senders.length})
+            </TabsTrigger>
+            <TabsTrigger value="runs">
+              {t('emailIngestion.tabRuns')} ({runs.length})
+            </TabsTrigger>
+            <TabsTrigger value="quarantine">
+              {t('emailIngestion.tabQuarantine')} ({reviewInbox?.total ?? quarantine.length})
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
         {/* Allowed Senders */}
         <TabsContent value="senders" className="space-y-4 min-w-0">

@@ -1324,6 +1324,9 @@ async def apply_rules_to_transaction(
                 )
                 if not was_set and category_set:
                     rule_assigned_category = True
+        if rule_assigned_category and transaction.category_id is not None:
+            transaction.category_source = "rule"
+            transaction.review_reason = None
     finally:
         if used_seed and not rule_assigned_category:
             transaction.category_id = None
