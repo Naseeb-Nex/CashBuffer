@@ -1431,7 +1431,17 @@ async def _cash_flows(
                 if value <= 0:
                     continue
                 if start_date < point_date <= end_date:
-                    record(point_date, value)
+                    if (
+                        asset.source == "manual"
+                        and asset.purchase_price is not None
+                        and asset.purchase_price > 0
+                    ):
+                        cost = await in_primary(
+                            Decimal(str(asset.purchase_price)), asset.currency, point_date
+                        )
+                        record(point_date, cost)
+                    else:
+                        record(point_date, value)
                 break
 
         if asset.sell_date is None:
