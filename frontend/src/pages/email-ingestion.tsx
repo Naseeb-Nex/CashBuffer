@@ -64,7 +64,7 @@ const INTERVAL_OPTIONS = [15, 30, 60, 120, 360, 720, 1440]
 
 function runStatusVariant(status: string): 'default' | 'secondary' | 'destructive' {
   if (status === 'success') return 'default'
-  if (status === 'error') return 'destructive'
+  if (status === 'error' || status === 'failed') return 'destructive'
   return 'secondary'
 }
 
@@ -89,14 +89,27 @@ export default function EmailIngestionPage() {
   const [resDate, setResDate] = useState('')
   const [resRemember, setResRemember] = useState(false)
 
+  const { data: runs = [], isLoading: runsLoading } = useQuery({
+    queryKey: ['email-ingestion', 'runs'],
+    queryFn: () => emailIngestionApi.listRuns(50),
+    refetchInterval: (query) => {
+      const list = query.state.data ?? []
+      return list.some((r) => r.status === 'queued' || r.status === 'running') ? 2000 : false
+    },
+  })
+
+  const hasActiveRun = runs.some((r) => r.status === 'queued' || r.status === 'running')
+
   const { data: gmailStatus } = useQuery({
     queryKey: ['email-ingestion', 'gmail-status'],
     queryFn: () => emailIngestionApi.gmailStatus(),
+    refetchInterval: hasActiveRun ? 2000 : false,
   })
 
   const { data: config, isLoading: configLoading } = useQuery({
     queryKey: ['email-ingestion', 'config'],
     queryFn: () => emailIngestionApi.getConfig(),
+    refetchInterval: hasActiveRun ? 2000 : false,
   })
 
   const { data: parsers = [] } = useQuery({
@@ -107,11 +120,6 @@ export default function EmailIngestionPage() {
   const { data: senders = [], isLoading: sendersLoading } = useQuery({
     queryKey: ['email-ingestion', 'allowed-senders'],
     queryFn: () => emailIngestionApi.listAllowedSenders(),
-  })
-
-  const { data: runs = [], isLoading: runsLoading } = useQuery({
-    queryKey: ['email-ingestion', 'runs'],
-    queryFn: () => emailIngestionApi.listRuns(50),
   })
 
   const { data: quarantine = [], isLoading: quarantineLoading } = useQuery({
@@ -167,11 +175,15 @@ export default function EmailIngestionPage() {
         label: newLabel.trim() || null,
         is_active: true,
       }),
-    onSuccess: () => {
+    onSuccess: (created) => {
       setNewSender('')
       setNewLabel('')
-      toast.success(t('emailIngestion.senderAdded'))
+      queryClient.setQueryData<EmailAllowedSender[]>(
+        ['email-ingestion', 'allowed-senders'],
+        (prev) => (prev ? [created, ...prev] : [created]),
+      )
       queryClient.invalidateQueries({ queryKey: ['email-ingestion', 'allowed-senders'] })
+      toast.success(t('emailIngestion.senderAdded'))
     },
     onError: (err) => {
       toast.error(extractApiError(err, t('emailIngestion.senderAddError')))
@@ -202,10 +214,14 @@ export default function EmailIngestionPage() {
 
   const deleteSenderMutation = useMutation({
     mutationFn: (id: string) => emailIngestionApi.deleteAllowedSender(id),
-    onSuccess: () => {
+    onSuccess: (_res, id) => {
       setDeleteTarget(null)
-      toast.success(t('emailIngestion.senderDeleted'))
+      queryClient.setQueryData<EmailAllowedSender[]>(
+        ['email-ingestion', 'allowed-senders'],
+        (prev) => (prev ? prev.filter((s) => s.id !== id) : []),
+      )
       queryClient.invalidateQueries({ queryKey: ['email-ingestion', 'allowed-senders'] })
+      toast.success(t('emailIngestion.senderDeleted'))
     },
     onError: (err) => {
       toast.error(extractApiError(err, t('emailIngestion.senderDeleteError')))
@@ -378,6 +394,11 @@ export default function EmailIngestionPage() {
                     : t('emailIngestion.neverSynced')}
                 </p>
               </div>
+              {(config.last_error || gmailStatus?.last_error) && (
+                <div className="sm:col-span-2 lg:col-span-4 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+                  {config.last_error || gmailStatus?.last_error}
+                </div>
+              )}
             </div>
           ) : null}
         </CardContent>
@@ -397,13 +418,13 @@ export default function EmailIngestionPage() {
         </TabsList>
 
         {/* Allowed Senders */}
-        <TabsContent value="senders" className="space-y-4">
-          <Card>
+        <TabsContent value="senders" className="space-y-4 min-w-0">
+          <Card className="min-w-0">
             <CardHeader>
               <CardTitle className="text-base">{t('emailIngestion.sendersTitle')}</CardTitle>
               <CardDescription>{t('emailIngestion.sendersDescription')}</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 min-w-0">
               {canWrite && (
                 <form
                   onSubmit={(e) => {
@@ -456,7 +477,8 @@ export default function EmailIngestionPage() {
                   {t('emailIngestion.noSenders')}
                 </p>
               ) : (
-                <Table>
+                <div className="w-full overflow-x-auto">
+                <Table className="min-w-[540px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t('emailIngestion.senderAddressLabel')}</TableHead>
@@ -517,19 +539,20 @@ export default function EmailIngestionPage() {
                     ))}
                   </TableBody>
                 </Table>
+                </div>
               )}
             </CardContent>
           </Card>
         </TabsContent>
 
         {/* Run History */}
-        <TabsContent value="runs">
-          <Card>
+        <TabsContent value="runs" className="min-w-0">
+          <Card className="min-w-0">
             <CardHeader>
               <CardTitle className="text-base">{t('emailIngestion.runsTitle')}</CardTitle>
               <CardDescription>{t('emailIngestion.runsDescription')}</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="min-w-0">
               {runsLoading ? (
                 <Skeleton className="h-32 w-full" />
               ) : runs.length === 0 ? (
@@ -537,7 +560,8 @@ export default function EmailIngestionPage() {
                   {t('emailIngestion.noRuns')}
                 </p>
               ) : (
-                <Table>
+                <div className="w-full overflow-x-auto">
+                <Table className="min-w-[640px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t('emailIngestion.startedAt')}</TableHead>
@@ -579,6 +603,7 @@ export default function EmailIngestionPage() {
                     ))}
                   </TableBody>
                 </Table>
+                </div>
               )}
             </CardContent>
           </Card>
@@ -599,7 +624,8 @@ export default function EmailIngestionPage() {
                   {t('emailIngestion.noQuarantine')}
                 </p>
               ) : (
-                <Table>
+                <div className="w-full overflow-x-auto">
+                <Table className="min-w-[540px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t('emailIngestion.senderAddressLabel')}</TableHead>
@@ -650,6 +676,7 @@ export default function EmailIngestionPage() {
                     ))}
                   </TableBody>
                 </Table>
+                </div>
               )}
             </CardContent>
           </Card>

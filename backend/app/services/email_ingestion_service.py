@@ -1,6 +1,7 @@
 """Email ingestion service: allowlist, config, runs, quarantine, and Gmail sync."""
 from __future__ import annotations
 
+import asyncio
 import base64
 import logging
 import re
@@ -437,19 +438,23 @@ async def _process_single_message(
 
     ext_tx_id = f"gmail:{raw_id}"
     existing_tx = await session.execute(
-        select(Transaction.id).where(
+        select(Transaction.id)
+        .where(
             Transaction.workspace_id == workspace_id,
             Transaction.external_id == ext_tx_id,
         )
+        .limit(1)
     )
     if existing_tx.scalar_one_or_none():
         return ("skipped", f"{raw_id}: duplicate transaction")
 
     existing_q = await session.execute(
-        select(QuarantinedEmail.id).where(
+        select(QuarantinedEmail.id)
+        .where(
             QuarantinedEmail.workspace_id == workspace_id,
             QuarantinedEmail.external_message_id == raw_id,
         )
+        .limit(1)
     )
     if existing_q.scalar_one_or_none():
         return ("skipped", f"{raw_id}: already quarantined")
@@ -581,13 +586,15 @@ async def sync_workspace_emails(
     try:
         conn = await email_oauth_service.get_connection(session, workspace_id, "gmail")
         if not conn or not conn.encrypted_refresh_token or not conn.is_valid:
-            run.status = "skipped"
+            run.status = "failed"
             run.finished_at = _utcnow()
             run.error_kind = "not_connected"
             err_msg = "Gmail is not connected or needs reconnection."
             run.error_message = err_msg
             logs.append(err_msg)
             run.logs = logs
+            config.last_run_at = run.finished_at
+            config.last_error = err_msg
             config.manual_requested_at = None
             await _prune_runs(session, workspace_id)
             await session.commit()
@@ -599,7 +606,7 @@ async def sync_workspace_emails(
         }
         gmail_query = build_allowed_senders_query(list(sender_parser_map.keys()))
         if not gmail_query:
-            run.status = "skipped"
+            run.status = "failed"
             run.finished_at = _utcnow()
             run.error_kind = "no_allowed_senders"
             err_msg = "No active allowed senders configured."
@@ -609,7 +616,7 @@ async def sync_workspace_emails(
             config.last_run_at = _utcnow()
             config.next_run_at = _utcnow() + timedelta(minutes=config.interval_minutes) if config.is_enabled else None
             config.manual_requested_at = None
-            config.last_error = None
+            config.last_error = err_msg
             await _prune_runs(session, workspace_id)
             await session.commit()
             return run
@@ -617,13 +624,14 @@ async def sync_workspace_emails(
         account_id = await _resolve_target_account_id(session, workspace_id, config.default_account_id)
         user_id = await _resolve_workspace_owner_id(session, workspace_id, conn.user_id)
         if not account_id or not user_id:
-            run.status = "error"
+            run.status = "failed"
             run.finished_at = _utcnow()
             run.error_kind = "no_account"
             err_msg = "No active account found in workspace."
             run.error_message = err_msg
             logs.append(err_msg)
             run.logs = logs
+            config.last_run_at = run.finished_at
             config.last_error = run.error_message
             config.manual_requested_at = None
             await _prune_runs(session, workspace_id)
@@ -649,19 +657,24 @@ async def sync_workspace_emails(
                 raise RuntimeError("Gmail API returned 401 Unauthorized")
             list_resp.raise_for_status()
             refs = list_resp.json().get("messages") or []
-            detailed: list[dict[str, Any]] = []
-            for ref in refs:
+            sem = asyncio.Semaphore(10)
+
+            async def _fetch_one(ref: dict[str, Any]) -> Optional[dict[str, Any]]:
                 msg_id = ref.get("id")
                 if not msg_id:
-                    continue
-                msg_resp = await client.get(
-                    f"{GMAIL_MESSAGES_URL}/{msg_id}",
-                    headers=headers,
-                    params={"format": "full"},
-                )
-                if msg_resp.status_code == 200:
-                    detailed.append(msg_resp.json())
-            return detailed
+                    return None
+                async with sem:
+                    msg_resp = await client.get(
+                        f"{GMAIL_MESSAGES_URL}/{msg_id}",
+                        headers=headers,
+                        params={"format": "full"},
+                    )
+                    if msg_resp.status_code == 200:
+                        return msg_resp.json()
+                return None
+
+            fetched = await asyncio.gather(*(_fetch_one(r) for r in refs))
+            return [m for m in fetched if m is not None]
 
         if http_client is not None:
             messages = await _list_and_fetch(http_client)
@@ -725,7 +738,7 @@ async def sync_workspace_emails(
     except Exception as exc:
         logger.exception("Email ingestion sync failed for workspace %s", workspace_id)
         finished = _utcnow()
-        run.status = "error"
+        run.status = "failed"
         run.finished_at = finished
         run.error_kind = type(exc).__name__
         run.error_message = str(exc)[:500]

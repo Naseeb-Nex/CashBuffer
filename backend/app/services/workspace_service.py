@@ -73,7 +73,7 @@ async def create_personal_workspace_for_user(
         select(User.suspended_at).where(User.id == user.id).with_for_update(read=True)
     )
     prefs = user.preferences or {}
-    lang = prefs.get("language")
+    lang = prefs.get("language") or "en"
     workspace = Workspace(
         name=_resolve_personal_name(lang),
         kind="personal",

@@ -37,31 +37,31 @@
 
 Follow Securo invariants for every package: `workspace_id` boundary (ADR 0002), `current_writable_workspace` / `require_module_write` (ADR 0003, 0005), `Numeric(15, 2)` / `Decimal` (ADR 0008), `app_today()` (ADR 0009), numbered Alembic migrations (ADR 0010), `access_token_scopes.py` mapping (ADR 0012), `docs/DESIGN.md` (ADR 0075), and full i18n keys in `frontend/src/locales/*.json`.
 
-### WP1 — Gmail Connect in Settings (Size: M, Order: 1)
+### WP1 — Gmail Connect in Settings (Size: M, Order: 1) — [x] Done (CP3)
 - **Backend:**
-  - Add Alembic migration for `email_connections` (`id`, `workspace_id`, `user_id`, `provider='gmail'`, `account_email`, `encrypted_access_token`, `encrypted_refresh_token`, `expires_at`, `is_valid`, `last_error`, `created_at`, `updated_at`) using Fernet encryption (ADR 0019/vault pattern) and `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `EMAIL_INGESTION_ENABLED` settings in `backend/app/core/config.py` (ADR 0004: off by default).
-  - Add `app/api/email_ingestion.py` + `app/services/email_oauth_service.py`: `GET /api/email-ingestion/gmail/status`, `GET /api/email-ingestion/gmail/authorize` (HMAC-signed state), `GET /api/email-ingestion/gmail/callback`, `POST /api/email-ingestion/gmail/disconnect`, plus `POST /api/email-ingestion/trigger` ("Pull now").
-  - Add Celery periodic task in `app/tasks/email_ingestion_tasks.py` to refresh tokens expiring within 15 min (replaces `oauth_daemon.py`).
+  - [x] Add Alembic migration for `email_connections` (`id`, `workspace_id`, `user_id`, `provider='gmail'`, `account_email`, `encrypted_access_token`, `encrypted_refresh_token`, `expires_at`, `is_valid`, `last_error`, `created_at`, `updated_at`) using Fernet encryption (ADR 0019/vault pattern) and `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `EMAIL_INGESTION_ENABLED` settings in `backend/app/core/config.py` (ADR 0004: off by default).
+  - [x] Add `app/api/email_ingestion.py` + `app/services/email_oauth_service.py`: `GET /api/email-ingestion/gmail/status`, `GET /api/email-ingestion/gmail/authorize` (HMAC-signed state), `GET /api/email-ingestion/gmail/callback`, `POST /api/email-ingestion/gmail/disconnect`, plus `POST /api/email-ingestion/trigger` ("Pull now").
+  - [x] Add Celery periodic task in `app/tasks/email_ingestion_tasks.py` to refresh tokens expiring within 15 min (replaces `oauth_daemon.py`).
 - **Frontend:**
-  - Add `'Email transactions'` section in `frontend/src/pages/workspace-settings.tsx` (guarded by `canWrite` and feature flag): connect/disconnect Gmail button, connected email status badge (`connected` / `needs_reconnect` / `not_connected`), last run timestamp/status, and "Pull now" button.
+  - [x] Add `'Email transactions'` section in `frontend/src/pages/workspace-settings.tsx` (guarded by `canWrite` and feature flag): connect/disconnect Gmail button, connected email status badge (`connected` / `needs_reconnect` / `not_connected`), last run timestamp/status, and "Pull now" button.
 
-### WP2 — Sender Allowlist & Per-Bank Parser Interface (Size: M, Order: 2)
+### WP2 — Sender Allowlist & Per-Bank Parser Interface (Size: M, Order: 2) — [x] Done (CP3)
 - **Backend:**
-  - Add `email_allowed_senders` table (`workspace_id`, `sender_address` lowercase unique per workspace, `parser_key`, `is_active`) and CRUD endpoints under `/api/email-ingestion/allowed-senders`.
-  - Create `backend/app/services/email_parsers/`:
+  - [x] Add `email_allowed_senders` table (`workspace_id`, `sender_address` lowercase unique per workspace, `parser_key`, `is_active`) and CRUD endpoints under `/api/email-ingestion/allowed-senders`.
+  - [x] Create `backend/app/services/email_parsers/`:
     - `base.py`: `EmailParser` protocol (`parser_key`, `display_name`, `default_senders`, `parse(raw_email) -> ParsedTransaction | None`).
     - `registry.py`: sender address/domain lookup (`parseaddr`) + `PARSERS_BY_KEY`.
     - Port `axis_bank.py` (`alerts@axis.bank.in`, `axis.bank.in`, `axisbank.com`) and `federal_bank.py` (`fedmail@cx.federal.bank.in`, `cx.federal.bank.in`) + `_utils.py`.
     - Port `Authentication-Results` (`mx.google.com;` DKIM/SPF/DMARC alignment) verification before parsing.
 
-### WP3 — New `'Email ingestion'` Page & Sync Worker (Size: M, Order: 3)
+### WP3 — New `'Email ingestion'` Page & Sync Worker (Size: M, Order: 3) — [x] Done (CP3)
 - **Backend:**
-  - Add `email_ingestion_configs` (`workspace_id`, `interval_minutes`, `is_enabled`, `next_run_at`, `last_run_at`, `manual_requested_at`, `last_error`), `email_ingestion_runs` (`workspace_id`, `trigger`, `started_at`, `finished_at`, `status`, `emails_checked`, `transactions_added`, `unparsed_count`, `error_kind`, `error_message` — prune >200 rows per workspace), and `quarantined_emails` (`workspace_id`, `external_message_id` unique per workspace for dedupe, `sender`, `received_at`, `error_reason`, `email_text`, `resolved`).
-  - Add Celery sync task in `app/tasks/email_ingestion_tasks.py` (`SyncEmailIngestionService`): queries Gmail `label:INBOX (from:...)`, verifies auth headers, dedupes by `external_message_id`, creates Securo `Transaction` via `transaction_service` (running `rule_service`, `fx_rate_service`, `recurring_detection_service`) or inserts `quarantined_emails`.
-  - Endpoints: `GET/PATCH /api/email-ingestion/config`, `GET /api/email-ingestion/runs`, `GET /api/email-ingestion/quarantine`, `POST /api/email-ingestion/quarantine/{id}/resolve`.
+  - [x] Add `email_ingestion_configs` (`workspace_id`, `interval_minutes`, `is_enabled`, `next_run_at`, `last_run_at`, `manual_requested_at`, `last_error`), `email_ingestion_runs` (`workspace_id`, `trigger`, `started_at`, `finished_at`, `status`, `emails_checked`, `transactions_added`, `unparsed_count`, `error_kind`, `error_message` — prune >200 rows per workspace), and `quarantined_emails` (`workspace_id`, `external_message_id` unique per workspace for dedupe, `sender`, `received_at`, `error_reason`, `email_text`, `resolved`).
+  - [x] Add Celery sync task in `app/tasks/email_ingestion_tasks.py` (`SyncEmailIngestionService`): queries Gmail `label:INBOX (from:...)`, verifies auth headers, dedupes by `external_message_id`, creates Securo `Transaction` via `transaction_service` (running `rule_service`, `fx_rate_service`, `recurring_detection_service`) or inserts `quarantined_emails`.
+  - [x] Endpoints: `GET/PATCH /api/email-ingestion/config`, `GET /api/email-ingestion/runs`, `GET /api/email-ingestion/quarantine`, `POST /api/email-ingestion/quarantine/{id}/resolve`.
 - **Frontend:**
-  - Register `email_ingestion` module in `frontend/src/lib/modules.ts` and `frontend/src/lib/nav-items.ts` (under Accounts group).
-  - Create `frontend/src/pages/email-ingestion.tsx` (route `/email-ingestion` in `App.tsx`): schedule controls (enable/pause, interval), allowed senders manager, run history/logs table, and quarantine/review list.
+  - [x] Register `email_ingestion` module in `frontend/src/lib/modules.ts` and `frontend/src/lib/nav-items.ts` (under Accounts group).
+  - [x] Create `frontend/src/pages/email-ingestion.tsx` (route `/email-ingestion` in `App.tsx`): schedule controls (enable/pause, interval), allowed senders manager, run history/logs table, and quarantine/review list.
 
 ### WP4 — 19-Category Mapping, Vendor Key Normalization & Backfill (Size: M, Order: 4)
 - **Category mapping:**

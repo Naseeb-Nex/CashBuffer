@@ -10,7 +10,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core.config import get_settings
-from app.models.email_ingestion import EmailIngestionConfig
+from app.models.email_ingestion import EmailIngestionConfig, EmailIngestionRun
 from app.services import email_ingestion_service, email_oauth_service
 from app.worker import celery_app
 
@@ -82,6 +82,15 @@ def sync_due_email_ingestion() -> dict[str, int]:
 
             dispatched = 0
             for ws_id in workspace_ids:
+                async with maker() as session:
+                    active_res = await session.execute(
+                        select(EmailIngestionRun.id).where(
+                            EmailIngestionRun.workspace_id == ws_id,
+                            EmailIngestionRun.status.in_(("queued", "running")),
+                        ).limit(1)
+                    )
+                    if active_res.scalar_one_or_none() is not None:
+                        continue
                 run_workspace_email_sync.delay(str(ws_id), None, "scheduled")
                 dispatched += 1
             return dispatched
