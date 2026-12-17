@@ -3411,3 +3411,75 @@ export interface ResolveQuarantinePayload {
   remember_sender?: boolean
   parser_key?: string | null
 }
+
+export interface Apply19CategoriesResponse {
+  groups_created: number
+  categories_created: number
+  total_categories: number
+}
+
+export interface BackfillResponse {
+  dry_run: boolean
+  total_transactions: number
+  already_categorized: number
+  pending: number
+  would_auto_categorize: number
+  still_unknown: number
+  person_transfers_pending: number
+  conflict_transactions: number
+  conflict_vendors: number
+  distinct_vendors: number
+  rules_existing: number
+  rules_to_create: number
+  rules_created: number
+  auto_categorized: number
+  top_unknown_by_count: { vendor_key: string; count: number; amount: number }[]
+  batch_id: string | null
+}
+
+export interface ReviewInboxItem {
+  kind: 'tx' | 'email'
+  id: string
+  date: string | null
+  description: string
+  vendor_key: string | null
+  vendor_display: string | null
+  is_person: boolean
+  amount: number | null
+  currency: string | null
+  type: 'debit' | 'credit' | null
+  source: string
+  account_id: string | null
+  account_name: string | null
+  reason: string
+  suggested_category_id: string | null
+  sender: string | null
+  subject: string | null
+  email_url: string | null
+}
+
+export interface ReviewInboxResponse {
+  items: ReviewInboxItem[]
+  total: number
+  tx_count: number
+  email_count: number
+}
+
+export interface ReviewInboxCountResponse {
+  count: number
+  tx_count: number
+  email_count: number
+}
+
+export interface ResolveReviewTxPayload {
+  category_id?: string | null
+  remember_vendor?: boolean | null
+  not_spending?: boolean
+}
+
+export interface ResolveReviewTxResponse {
+  transaction_id: string
+  rule_id: string | null
+  updated_pending_count: number
+  batch_id: string
+}

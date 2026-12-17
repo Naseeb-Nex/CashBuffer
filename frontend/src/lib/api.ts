@@ -3886,4 +3886,36 @@ export const emailIngestion = {
     const { data } = await api.post(`/email-ingestion/quarantine/${id}/resolve`, payload)
     return data
   },
+  apply19Categories: async (): Promise<import('@/types').Apply19CategoriesResponse> => {
+    const { data } = await api.post('/email-ingestion/categories/apply-19')
+    return data
+  },
+  backfillCategorization: async (apply = false): Promise<import('@/types').BackfillResponse> => {
+    const { data } = await api.post('/email-ingestion/categorization/backfill', { apply })
+    return data
+  },
+  getReviewInbox: async (params?: {
+    kind?: 'all' | 'tx' | 'email'
+    reason?: string
+    limit?: number
+    offset?: number
+  }): Promise<import('@/types').ReviewInboxResponse> => {
+    const { data } = await api.get('/email-ingestion/review-inbox', { params })
+    return data
+  },
+  getReviewInboxCount: async (): Promise<import('@/types').ReviewInboxCountResponse> => {
+    const { data } = await api.get('/email-ingestion/review-inbox/count')
+    return data
+  },
+  resolveReviewTx: async (
+    txId: string,
+    payload: import('@/types').ResolveReviewTxPayload,
+  ): Promise<import('@/types').ResolveReviewTxResponse> => {
+    const { data } = await api.post(`/email-ingestion/review-inbox/${txId}/resolve`, payload)
+    return data
+  },
+  undoReviewBatch: async (batchId: string): Promise<{ reverted_count: number }> => {
+    const { data } = await api.post('/email-ingestion/review-inbox/undo', { batch_id: batchId })
+    return data
+  },
 }

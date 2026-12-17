@@ -24,7 +24,7 @@ import { useChooseLanguage } from '@/hooks/use-choose-language'
 import { OnboardingTour } from '@/components/onboarding-tour'
 import { markOnboardingDoneHere, onboardingDoneHere } from '@/lib/onboarding-done'
 import { OnboardingConversation, type OnboardingResult } from '@/components/onboarding-conversation'
-import { accounts as accountsApi, transactions as transactionsApi } from '@/lib/api'
+import { accounts as accountsApi, emailIngestion as emailIngestionApi, transactions as transactionsApi } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
@@ -340,6 +340,17 @@ export function AppLayout() {
   })
   const overdueFlags = flaggedSummary?.overdue ?? 0
 
+  const { data: reviewInboxCounts } = useQuery({
+    queryKey: ['email-ingestion', 'review-inbox-count'],
+    queryFn: () => emailIngestionApi.getReviewInboxCount(),
+    enabled:
+      hasModule('email_ingestion') &&
+      !workspaceLoadFailed &&
+      typeof emailIngestionApi?.getReviewInboxCount === 'function',
+    staleTime: 60_000,
+  })
+  const reviewInboxCount = reviewInboxCounts?.count ?? 0
+
   const allAccounts = sidebarAccounts(accountsList ?? [])
   // When a collection is active, the sidebar list + total reflect only its
   // accounts (issue #105). null = all accounts.
@@ -629,12 +640,28 @@ export function AppLayout() {
                   {overdueFlags > 99 ? '99+' : overdueFlags}
                 </Link>
               ) : null
-              if (!showQuickAdd && !overdueBadge) return link
+              const reviewBadge = item.key === 'emailIngestion' && reviewInboxCount > 0 ? (
+                <Link
+                  to="/email-ingestion?tab=quarantine"
+                  onClick={() => setSidebarOpen(false)}
+                  title={t('emailIngestion.reviewInboxCount', { count: reviewInboxCount })}
+                  aria-label={t('emailIngestion.reviewInboxCount', { count: reviewInboxCount })}
+                  data-testid="nav-review-inbox-count"
+                  className={cn(
+                    'absolute end-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500/15 px-1.5 text-[10px] font-semibold text-amber-700 transition-colors hover:bg-amber-500/25 dark:text-amber-400',
+                    desktopSidebarCollapsed && 'lg:end-0.5 lg:top-0.5 lg:h-4 lg:min-w-4 lg:px-1 lg:text-[9px]',
+                  )}
+                >
+                  {reviewInboxCount > 99 ? '99+' : reviewInboxCount}
+                </Link>
+              ) : null
+              if (!showQuickAdd && !overdueBadge && !reviewBadge) return link
               if (!showQuickAdd) {
                 return (
                   <div key={item.key} className="relative flex items-center">
                     <div className="min-w-0 flex-1">{link}</div>
                     {overdueBadge}
+                    {reviewBadge}
                   </div>
                 )
               }

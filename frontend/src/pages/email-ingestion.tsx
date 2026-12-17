@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -7,10 +7,12 @@ import {
   CheckCircle2,
   ExternalLink,
   FileText,
+  Layers,
   Mail,
   Plus,
   RefreshCw,
   Settings,
+  Sparkles,
   Trash2,
 } from 'lucide-react'
 
@@ -58,7 +60,7 @@ import {
 } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Hint } from '@/components/ui/tooltip'
-import type { EmailAllowedSender, EmailIngestionRun, QuarantinedEmail } from '@/types'
+import type { EmailAllowedSender, EmailIngestionRun, QuarantinedEmail, ReviewInboxItem } from '@/types'
 
 const INTERVAL_OPTIONS = [15, 30, 60, 120, 360, 720, 1440]
 
@@ -73,6 +75,8 @@ export default function EmailIngestionPage() {
   const locale = useDateLocale()
   const queryClient = useQueryClient()
   const { canWrite } = useWorkspace()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = searchParams.get('tab') || 'senders'
 
   const [newSender, setNewSender] = useState('')
   const [newParser, setNewParser] = useState('generic')
@@ -80,6 +84,10 @@ export default function EmailIngestionPage() {
   const [deleteTarget, setDeleteTarget] = useState<EmailAllowedSender | null>(null)
   const [logsRun, setLogsRun] = useState<EmailIngestionRun | null>(null)
   const [resolveTarget, setResolveTarget] = useState<QuarantinedEmail | null>(null)
+  const [txResolveTarget, setTxResolveTarget] = useState<ReviewInboxItem | null>(null)
+  const [txCategoryId, setTxCategoryId] = useState('')
+  const [txRememberVendor, setTxRememberVendor] = useState(true)
+  const [reviewKind, setReviewKind] = useState<'all' | 'tx' | 'email'>('all')
 
   const [resDesc, setResDesc] = useState('')
   const [resAmount, setResAmount] = useState('')
@@ -127,6 +135,11 @@ export default function EmailIngestionPage() {
     queryFn: () => emailIngestionApi.listQuarantine(false),
   })
 
+  const { data: reviewInbox, isLoading: reviewLoading } = useQuery({
+    queryKey: ['email-ingestion', 'review-inbox', reviewKind],
+    queryFn: () => emailIngestionApi.getReviewInbox({ kind: reviewKind, limit: 100 }),
+  })
+
   const { data: accounts = [] } = useQuery({
     queryKey: ['accounts'],
     queryFn: () => accountsApi.list(),
@@ -143,6 +156,103 @@ export default function EmailIngestionPage() {
   })
 
   const activeAccounts = accounts.filter((a) => !a.closed_at)
+
+  const invalidateReviewAll = () => {
+    queryClient.invalidateQueries({ queryKey: ['email-ingestion'] })
+    queryClient.invalidateQueries({ queryKey: ['transactions'] })
+    queryClient.invalidateQueries({ queryKey: ['categories'] })
+    queryClient.invalidateQueries({ queryKey: ['category-groups'] })
+    queryClient.invalidateQueries({ queryKey: ['rules'] })
+  }
+
+  const undoMutation = useMutation({
+    mutationFn: (batchId: string) => emailIngestionApi.undoReviewBatch(batchId),
+    onSuccess: (res) => {
+      toast.success(t('emailIngestion.undoSuccess', { count: res.reverted_count }))
+      invalidateReviewAll()
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, t('emailIngestion.undoError')))
+    },
+  })
+
+  const apply19Mutation = useMutation({
+    mutationFn: () => emailIngestionApi.apply19Categories(),
+    onSuccess: (res) => {
+      toast.success(
+        t('emailIngestion.apply19Success', {
+          count: res.categories_created,
+          total: res.total_categories,
+        }),
+      )
+      invalidateReviewAll()
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, t('emailIngestion.apply19Error')))
+    },
+  })
+
+  const backfillMutation = useMutation({
+    mutationFn: () => emailIngestionApi.backfillCategorization(true),
+    onSuccess: (res) => {
+      const msg = t('emailIngestion.backfillSuccess', {
+        categorized: res.auto_categorized,
+        rules: res.rules_created,
+      })
+      if (res.batch_id) {
+        const bid = res.batch_id
+        toast.success(msg, {
+          action: {
+            label: t('emailIngestion.undo'),
+            onClick: () => undoMutation.mutate(bid),
+          },
+        })
+      } else {
+        toast.success(msg)
+      }
+      invalidateReviewAll()
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, t('emailIngestion.backfillError')))
+    },
+  })
+
+  const resolveTxMutation = useMutation({
+    mutationFn: (vars: {
+      txId: string
+      category_id?: string | null
+      remember_vendor?: boolean
+      not_spending?: boolean
+    }) =>
+      emailIngestionApi.resolveReviewTx(vars.txId, {
+        category_id: vars.category_id ?? null,
+        remember_vendor: vars.remember_vendor,
+        not_spending: vars.not_spending,
+      }),
+    onSuccess: (res) => {
+      setTxResolveTarget(null)
+      const msg =
+        res.updated_pending_count > 0
+          ? t('emailIngestion.resolveTxAndSimilarSuccess', { count: res.updated_pending_count })
+          : t('emailIngestion.resolveTxSuccess')
+      toast.success(msg, {
+        action: {
+          label: t('emailIngestion.undo'),
+          onClick: () => undoMutation.mutate(res.batch_id),
+        },
+      })
+      invalidateReviewAll()
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, t('emailIngestion.resolveError')))
+    },
+  })
+
+  const openTxResolveDialog = (item: ReviewInboxItem) => {
+    setTxResolveTarget(item)
+    setTxCategoryId(item.suggested_category_id ?? '')
+    setTxRememberVendor(Boolean(item.vendor_key && !item.is_person))
+  }
 
   const updateConfigMutation = useMutation({
     mutationFn: (payload: Parameters<typeof emailIngestionApi.updateConfig>[0]) =>
@@ -404,7 +514,11 @@ export default function EmailIngestionPage() {
         </CardContent>
       </Card>
 
-      <Tabs defaultValue="senders" className="space-y-4">
+      <Tabs
+        value={activeTab}
+        onValueChange={(val) => setSearchParams(val === 'senders' ? {} : { tab: val }, { replace: true })}
+        className="space-y-4"
+      >
         <TabsList>
           <TabsTrigger value="senders">
             {t('emailIngestion.tabSenders')} ({senders.length})
@@ -413,7 +527,7 @@ export default function EmailIngestionPage() {
             {t('emailIngestion.tabRuns')} ({runs.length})
           </TabsTrigger>
           <TabsTrigger value="quarantine">
-            {t('emailIngestion.tabQuarantine')} ({quarantine.length})
+            {t('emailIngestion.tabQuarantine')} ({reviewInbox?.total ?? quarantine.length})
           </TabsTrigger>
         </TabsList>
 
@@ -610,70 +724,158 @@ export default function EmailIngestionPage() {
         </TabsContent>
 
         {/* Quarantine / Review */}
-        <TabsContent value="quarantine">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">{t('emailIngestion.quarantineTitle')}</CardTitle>
-              <CardDescription>{t('emailIngestion.quarantineDescription')}</CardDescription>
+        <TabsContent value="quarantine" className="min-w-0">
+          <Card className="min-w-0">
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <CardTitle className="text-base">{t('emailIngestion.quarantineTitle')}</CardTitle>
+                <CardDescription>{t('emailIngestion.quarantineDescription')}</CardDescription>
+              </div>
+              {canWrite && (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => apply19Mutation.mutate()}
+                    disabled={apply19Mutation.isPending}
+                    className="rounded-lg"
+                  >
+                    <Layers className="me-1.5 h-3.5 w-3.5" />
+                    {t('emailIngestion.apply19Categories')}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => backfillMutation.mutate()}
+                    disabled={backfillMutation.isPending}
+                    className="rounded-lg"
+                  >
+                    <Sparkles className="me-1.5 h-3.5 w-3.5" />
+                    {t('emailIngestion.runBackfill')}
+                  </Button>
+                </div>
+              )}
             </CardHeader>
-            <CardContent>
-              {quarantineLoading ? (
+            <CardContent className="space-y-4 min-w-0">
+              <div className="flex flex-wrap gap-2">
+                {(['all', 'tx', 'email'] as const).map((k) => (
+                  <Button
+                    key={k}
+                    type="button"
+                    size="sm"
+                    variant={reviewKind === k ? 'default' : 'outline'}
+                    onClick={() => setReviewKind(k)}
+                    className="rounded-lg"
+                  >
+                    {k === 'all'
+                      ? `${t('emailIngestion.filterAll')} (${(reviewInbox?.tx_count ?? 0) + (reviewInbox?.email_count ?? 0)})`
+                      : k === 'tx'
+                        ? `${t('emailIngestion.filterTransactions')} (${reviewInbox?.tx_count ?? 0})`
+                        : `${t('emailIngestion.filterEmails')} (${reviewInbox?.email_count ?? 0})`}
+                  </Button>
+                ))}
+              </div>
+              {quarantineLoading || reviewLoading ? (
                 <Skeleton className="h-32 w-full" />
-              ) : quarantine.length === 0 ? (
+              ) : (reviewInbox?.items.length ?? 0) === 0 ? (
                 <p className="text-sm text-muted-foreground py-6 text-center">
                   {t('emailIngestion.noQuarantine')}
                 </p>
               ) : (
                 <div className="w-full overflow-x-auto">
-                <Table className="min-w-[540px]">
+                <Table className="min-w-[640px]">
                   <TableHeader>
                     <TableRow>
-                      <TableHead>{t('emailIngestion.senderAddressLabel')}</TableHead>
-                      <TableHead>{t('emailIngestion.subjectLabel')}</TableHead>
+                      <TableHead>{t('emailIngestion.itemLabel')}</TableHead>
+                      <TableHead>{t('emailIngestion.amountOrSenderLabel')}</TableHead>
                       <TableHead>{t('emailIngestion.reasonLabel')}</TableHead>
                       <TableHead className="text-end">{t('emailIngestion.actionsLabel')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {quarantine.map((item) => (
-                      <TableRow key={item.id}>
-                        <TableCell className="font-medium">{item.sender ?? '—'}</TableCell>
-                        <TableCell className="max-w-xs truncate">{item.subject ?? '—'}</TableCell>
-                        <TableCell>
-                          <Badge variant="secondary">{item.error_reason}</Badge>
-                        </TableCell>
-                        <TableCell className="text-end">
-                          <div className="flex justify-end gap-1">
-                            {item.email_url && (
-                              <Hint label={t('emailIngestion.openInGmail')}>
-                                <Button variant="ghost" size="icon" asChild>
-                                  <a
-                                    href={item.email_url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    aria-label={t('emailIngestion.openInGmail')}
-                                  >
-                                    <ExternalLink className="h-4 w-4" />
-                                  </a>
+                    {(reviewInbox?.items ?? []).map((item) => {
+                      const qItem =
+                        item.kind === 'email'
+                          ? quarantine.find((q) => q.id === item.id) ?? null
+                          : null
+                      return (
+                        <TableRow key={`${item.kind}-${item.id}`}>
+                          <TableCell className="max-w-xs">
+                            <div className="font-medium truncate">
+                              {item.kind === 'tx'
+                                ? item.vendor_display || item.description
+                                : item.subject || item.sender || '—'}
+                            </div>
+                            {item.kind === 'tx' && (
+                              <div className="text-xs text-muted-foreground truncate">
+                                {item.date} · {item.description}
+                              </div>
+                            )}
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap text-sm">
+                            {item.kind === 'tx' ? (
+                              <span className="tabular-nums font-medium">
+                                {item.type === 'credit' ? '+' : '-'}
+                                {item.currency} {item.amount?.toFixed(2)}
+                              </span>
+                            ) : (
+                              <span className="text-muted-foreground">{item.sender ?? '—'}</span>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="secondary">
+                              {t(`emailIngestion.reason_${item.reason}`, {
+                                defaultValue: item.reason,
+                              })}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-end">
+                            <div className="flex justify-end gap-1">
+                              {item.email_url && (
+                                <Hint label={t('emailIngestion.openInGmail')}>
+                                  <Button variant="ghost" size="icon" asChild>
+                                    <a
+                                      href={item.email_url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      aria-label={t('emailIngestion.openInGmail')}
+                                    >
+                                      <ExternalLink className="h-4 w-4" />
+                                    </a>
+                                  </Button>
+                                </Hint>
+                              )}
+                              {canWrite && item.kind === 'tx' && (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => openTxResolveDialog(item)}
+                                  className="rounded-lg"
+                                >
+                                  <CheckCircle2 className="me-1.5 h-3.5 w-3.5" />
+                                  {t('emailIngestion.resolve')}
                                 </Button>
-                              </Hint>
-                            )}
-                            {canWrite && (
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                onClick={() => openResolveDialog(item)}
-                                className="rounded-lg"
-                              >
-                                <CheckCircle2 className="me-1.5 h-3.5 w-3.5" />
-                                {t('emailIngestion.resolve')}
-                              </Button>
-                            )}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                              )}
+                              {canWrite && item.kind === 'email' && qItem && (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => openResolveDialog(qItem)}
+                                  className="rounded-lg"
+                                >
+                                  <CheckCircle2 className="me-1.5 h-3.5 w-3.5" />
+                                  {t('emailIngestion.resolve')}
+                                </Button>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )
+                    })}
                   </TableBody>
                 </Table>
                 </div>
@@ -832,6 +1034,86 @@ export default function EmailIngestionPage() {
               className="rounded-lg"
             >
               {t('emailIngestion.createTransaction')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Resolve Review Transaction Dialog */}
+      <Dialog open={!!txResolveTarget} onOpenChange={(o) => !o && setTxResolveTarget(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t('emailIngestion.resolveTxTitle')}</DialogTitle>
+            <DialogDescription>
+              {txResolveTarget?.vendor_display || txResolveTarget?.description}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="rounded-lg border px-3 py-2 text-xs text-muted-foreground space-y-1">
+              <div className="font-medium text-foreground">{txResolveTarget?.description}</div>
+              <div>
+                {txResolveTarget?.date} · {txResolveTarget?.currency}{' '}
+                {txResolveTarget?.amount?.toFixed(2)}
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label>{t('transactions.category')}</Label>
+              <CategorySelect
+                categories={categories}
+                groups={groups}
+                value={txCategoryId}
+                onChange={setTxCategoryId}
+                placeholder={t('transactions.selectCategory')}
+              />
+            </div>
+            {txResolveTarget?.vendor_key && (
+              <div className="flex items-center justify-between rounded-lg border px-3 py-2">
+                <div className="space-y-0.5">
+                  <Label htmlFor="tx-remember-vendor">
+                    {t('emailIngestion.rememberVendor')}
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    {txResolveTarget.vendor_display || txResolveTarget.vendor_key}
+                  </p>
+                </div>
+                <Switch
+                  id="tx-remember-vendor"
+                  checked={txRememberVendor}
+                  onCheckedChange={setTxRememberVendor}
+                />
+              </div>
+            )}
+          </div>
+          <DialogFooter className="gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() =>
+                txResolveTarget &&
+                resolveTxMutation.mutate({
+                  txId: txResolveTarget.id,
+                  not_spending: true,
+                })
+              }
+              disabled={resolveTxMutation.isPending}
+              className="rounded-lg"
+            >
+              {t('emailIngestion.notSpending')}
+            </Button>
+            <Button
+              type="button"
+              onClick={() =>
+                txResolveTarget &&
+                resolveTxMutation.mutate({
+                  txId: txResolveTarget.id,
+                  category_id: txCategoryId,
+                  remember_vendor: txRememberVendor,
+                })
+              }
+              disabled={resolveTxMutation.isPending || !txCategoryId}
+              className="rounded-lg"
+            >
+              {t('emailIngestion.saveCategory')}
             </Button>
           </DialogFooter>
         </DialogContent>
