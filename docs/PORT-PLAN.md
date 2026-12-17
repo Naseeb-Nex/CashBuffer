@@ -63,27 +63,20 @@ Follow Securo invariants for every package: `workspace_id` boundary (ADR 0002), 
   - [x] Register `email_ingestion` module in `frontend/src/lib/modules.ts` and `frontend/src/lib/nav-items.ts` (under Accounts group).
   - [x] Create `frontend/src/pages/email-ingestion.tsx` (route `/email-ingestion` in `App.tsx`): schedule controls (enable/pause, interval), allowed senders manager, run history/logs table, and quarantine/review list.
 
-### WP4 — 19-Category Mapping, Vendor Key Normalization & Backfill (Size: M, Order: 4)
+### WP4 — 19-Category Mapping, Vendor Key Normalization & Backfill (Size: M, Order: 4) — [x] Done (CP4)
 - **Category mapping:**
-  - Map old CashBuffer's 19 top-level categories + subcategories (`app/services/category_seed.py`) onto Securo's `CategoryGroup` + `Category` (`app/data/default_categories.json`):
-    - `Food` group: `Food & Dining`, `Groceries`
-    - `Housing` group: `Housing & Rent`, `Utilities & Bills`
-    - `Transport` group: `Transportation & Travel`
-    - `Lifestyle` group: `Entertainment & Leisure`, `Healthcare & Fitness`, `Education`, `Personal Care`
-    - `Income` group (`is_income=True`): `Salary & Income`, `Other Income`
-    - `Other` group: `Shopping & Retail`, `EMI & Loans`, `Insurance`, `Fees & Charges`, `Cash Withdrawal`, `Gifts & Donations`, `Miscellaneous`, `Transfers & Card Payments` (`treat_as_transfer=True`), `Investments` (`treat_as_transfer=False` or dedicated flag/group)
-  - Decide whether to ship this as a workspace seed option / built-in rule pack (`app/data/rule_packs/in.json`) or update `default_categories.json` with aliases.
+  - [x] Map old CashBuffer's 19 top-level categories (`category_seed_19.py`) onto Securo's `CategoryGroup` + `Category` with idempotent `POST /api/email-ingestion/categories/apply-19` action.
 - **Vendor key normalization & rules:**
-  - Port `app/domain/vendor_key.py` (`normalize_vendor` stripping UPI/NEFT/IMPS/POS/ATM/city/ref tokens and flagging `is_person`) into `backend/app/services/vendor_key.py`.
-  - Add `vendor_key` field support to `Rule` / `rule_engine.py` (or auto-generate exact-match `vendor_key` rules) so email-ingested transactions match deterministically without regex drift.
-  - Port `categorization_backfill.py` as an idempotent service/CLI command creating Securo `Rule` rows from unanimous historical categories.
+  - [x] Port `normalize_vendor` into `backend/app/services/vendor_key.py`, stamp `vendor_key` on transactions (migration 173).
+  - [x] Add `vendor_key` condition support to `Rule` / `rule_engine.py` and `rule_service.py`.
+  - [x] Port `backfill_categorization` (`POST /api/email-ingestion/categorization/backfill`) creating `Rule` rows from unanimous historical categories.
 
-### WP5 — Review Inbox (Size: L, Order: 5)
+### WP5 — Review Inbox (Size: L, Order: 5) — [x] Done (CP4)
 - **Backend:**
-  - Expose unified review endpoint `GET /api/email-ingestion/review-inbox` (or extend `/api/category-fallback/suggestions` + `/api/email-ingestion/quarantine`) returning uncategorized/flagged transactions with `review_reason` (`new_vendor`, `no_vendor`, `first_credit`, `conflict`) alongside unresolved `quarantined_emails`.
-  - `POST /api/email-ingestion/review-inbox/{tx_id}/resolve`: sets category, optionally creates a `Rule` (`remember_vendor`, defaulting `false` for `is_person`), bulk-applies to matching pending transactions, and records a `batch_id` (extending `ImportLog` or a lightweight `ReviewBatchAudit` table) so `POST /api/email-ingestion/review-inbox/undo` reverts the batch and deletes any rule created by it.
+  - [x] Unified review endpoints `GET /api/email-ingestion/review-inbox` and `GET /api/email-ingestion/review-inbox/count` returning uncategorized transactions with `review_reason` (`new_vendor`, `no_vendor`, `first_credit`, `conflict`) alongside unresolved `quarantined_emails`.
+  - [x] `POST /api/email-ingestion/review-inbox/{tx_id}/resolve` and `POST /api/email-ingestion/review-inbox/undo` backed by `review_batch_events` (migration 173).
 - **Frontend:**
-  - Add Review Inbox UI (tab in `pages/email-ingestion.tsx` or integrated into `pages/rules.tsx` `queue` tab): `All | Transactions | Emails | Auto-recent` filter, category picker, `Remember vendor` toggle, `Not spending` (marks `is_ignored` or transfer), `Undo` toast.
+  - [x] Review Inbox UI in `pages/email-ingestion.tsx` (`All | Transactions | Emails` filter, reason chips, category picker, `Remember for this vendor` toggle, `Not spending`, `Undo` toast, `Apply 19-category set` & `Run backfill` actions) + sidebar counter badge in `components/app-layout.tsx`.
 
 ### WP6 — Analytics Gaps (Size: S, Order: 6)
 - **Backend:**
