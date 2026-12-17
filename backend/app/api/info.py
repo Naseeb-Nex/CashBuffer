@@ -47,5 +47,7 @@ async def get_app_info():
             # A hosted instance (ADR 0045): the shell hides what only a
             # self-hoster acts on, such as update checks and server docs.
             "managed": get_settings().managed_instance,
+            "email_ingestion": feature_flag("EMAIL_INGESTION_ENABLED")
+            or get_settings().email_ingestion_enabled,
         },
     }

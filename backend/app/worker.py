@@ -114,6 +114,16 @@ if feature_flag("AGENTS_ENABLED"):
         "schedule": 60,
     }
 
+if feature_flag("EMAIL_INGESTION_ENABLED") or settings.email_ingestion_enabled:
+    celery_app.conf.beat_schedule["refresh-email-tokens"] = {
+        "task": "app.tasks.email_ingestion_tasks.refresh_expiring_email_tokens",
+        "schedule": 60 * 10,
+    }
+    celery_app.conf.beat_schedule["sync-due-email-ingestion"] = {
+        "task": "app.tasks.email_ingestion_tasks.sync_due_email_ingestion",
+        "schedule": 60,
+    }
+
 celery_app.conf.include = [
     "app.tasks.sync_tasks",
     "app.tasks.recurring_tasks",
@@ -135,4 +145,5 @@ celery_app.conf.include = [
     "app.agents.tasks.routines",
     # Queued after a first sync or an import, only with AGENTS_ENABLED (ADR 0078).
     "app.agents.tasks.first_look",
+    "app.tasks.email_ingestion_tasks",
 ]

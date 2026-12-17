@@ -446,6 +446,16 @@ if settings.pluggy_webhook_enabled:
 
     app.include_router(webhooks_router)
 
+if settings.email_ingestion_enabled or os.getenv("EMAIL_INGESTION_ENABLED", "false").strip().lower() in (
+    "1",
+    "true",
+    "yes",
+    "on",
+):
+    from app.api.email_ingestion import router as email_ingestion_router
+
+    app.include_router(email_ingestion_router)
+
 
 
 
