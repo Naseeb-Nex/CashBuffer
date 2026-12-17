@@ -76,7 +76,7 @@ vi.mock('@/hooks/use-feature-flags', () => ({
   }),
 }))
 
-vi.mock('next-themes', async () => {
+vi.mock('@/components/theme-provider', async () => {
   const { useSyncExternalStore } = await import('react')
   const subscribe = (notify: () => void) => {
     state.listeners.add(notify)

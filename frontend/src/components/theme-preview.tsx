@@ -1,4 +1,4 @@
-import { useTheme } from 'next-themes'
+import { useTheme } from '@/components/theme-provider'
 
 import { DEFAULT_THEME_ID, SECURO_COLORS, type AccentColors, type Theme, type ThemeColors } from '@/lib/themes'
 

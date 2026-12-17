@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { useTheme } from 'next-themes'
+import { useTheme } from '@/components/theme-provider'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 

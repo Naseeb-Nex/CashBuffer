@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useTheme } from 'next-themes'
+import { useTheme } from '@/components/theme-provider'
 import { useAuth } from '@/contexts/auth-context'
 import { admin as adminApi, auth as authApi } from '@/lib/api'
 import { resolveSupportedLang } from '@/lib/i18n'

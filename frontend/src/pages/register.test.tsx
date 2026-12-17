@@ -20,7 +20,7 @@ const api = vi.hoisted(() => ({
 }))
 vi.mock('@/lib/api', () => ({ admin: api.admin, auth: api.auth }))
 
-vi.mock('next-themes', () => ({ useTheme: () => ({ resolvedTheme: 'dark' }) }))
+vi.mock('@/components/theme-provider', () => ({ useTheme: () => ({ resolvedTheme: 'dark' }) }))
 
 function httpError(status?: number): AxiosError {
   return (status === undefined

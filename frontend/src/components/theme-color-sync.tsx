@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useTheme } from 'next-themes'
+import { useTheme } from '@/components/theme-provider'
 
 // Keep in sync with --sidebar in index.css: the mobile header is the surface
 // the browser/OS chrome sits against.

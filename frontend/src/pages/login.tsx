@@ -11,7 +11,7 @@ import { ShellLogo } from '@/components/shell-logo'
 import type { AxiosError } from 'axios'
 import { isServerUnreachable } from '@/lib/auth-errors'
 import { resolveLocalAuthEnabled } from '@/lib/auth-config-utils'
-import { useTheme } from 'next-themes'
+import { useTheme } from '@/components/theme-provider'
 import { setThemeBasedOnSystem } from '@/lib/theme-utils'
 import {
   isConditionalPasskeySupported,

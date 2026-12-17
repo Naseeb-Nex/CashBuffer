@@ -43,7 +43,7 @@ const webauthn = vi.hoisted(() => ({
 }))
 vi.mock('@/lib/webauthn', () => webauthn)
 
-vi.mock('next-themes', () => ({ useTheme: () => ({ resolvedTheme: 'dark' }) }))
+vi.mock('@/components/theme-provider', () => ({ useTheme: () => ({ resolvedTheme: 'dark' }) }))
 
 /** Build the axios-shaped rejection the page branches on. */
 function httpError(status?: number): AxiosError {
