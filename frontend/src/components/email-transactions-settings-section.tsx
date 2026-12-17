@@ -35,13 +35,15 @@ export function EmailTransactionsSettingsSection() {
     const gmailErr = searchParams.get('gmail_error')
     if (gmailParam === 'connected') {
       toast.success(t('emailIngestion.connectedToast'))
-      queryClient.invalidateQueries({ queryKey: ['email-ingestion', 'gmail-status'] })
-      searchParams.delete('gmail')
-      setSearchParams(searchParams, { replace: true })
+      queryClient.invalidateQueries({ queryKey: ['email-ingestion'] })
+      const next = new URLSearchParams(searchParams)
+      next.delete('gmail')
+      setSearchParams(next, { replace: true })
     } else if (gmailErr) {
       toast.error(t('emailIngestion.connectErrorToast', { error: gmailErr }))
-      searchParams.delete('gmail_error')
-      setSearchParams(searchParams, { replace: true })
+      const next = new URLSearchParams(searchParams)
+      next.delete('gmail_error')
+      setSearchParams(next, { replace: true })
     }
   }, [searchParams, setSearchParams, queryClient, t])
 

@@ -414,11 +414,21 @@ export default function EmailIngestionPage() {
               <CardDescription>{t('emailIngestion.scheduleDescription')}</CardDescription>
             </div>
             {gmailStatus && (
-              <Badge variant={gmailStatus.connected ? 'default' : 'secondary'}>
+              <Badge
+                variant={
+                  gmailStatus.connected
+                    ? 'default'
+                    : gmailStatus.status === 'needs_reconnect'
+                      ? 'destructive'
+                      : 'secondary'
+                }
+              >
                 <Mail className="me-1.5 h-3.5 w-3.5" />
                 {gmailStatus.connected
                   ? gmailStatus.account_email || t('emailIngestion.statusConnected')
-                  : t('emailIngestion.statusNotConnected')}
+                  : gmailStatus.status === 'needs_reconnect'
+                    ? t('emailIngestion.statusNeedsReconnect')
+                    : t('emailIngestion.statusNotConnected')}
               </Badge>
             )}
           </div>
