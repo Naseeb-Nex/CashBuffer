@@ -14,7 +14,7 @@ describe('ConnectionLost', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent("Can't reach the server")
     expect(screen.getByRole('status')).toHaveTextContent(
-      "You're offline or Securo is restarting.",
+      "You're offline or CashBuffer is restarting.",
     )
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
   })

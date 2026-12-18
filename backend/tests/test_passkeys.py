@@ -86,7 +86,7 @@ async def test_register_and_list_passkey(
     assert options_response.status_code == 200
     options_data = options_response.json()
     assert options_data["challenge_id"]
-    assert options_data["options"]["rp"]["name"] == "Securo"
+    assert options_data["options"]["rp"]["name"] == "CashBuffer"
     assert options_data["options"]["user"]["name"] == test_user.email
 
     verification = SimpleNamespace(

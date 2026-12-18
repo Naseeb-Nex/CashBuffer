@@ -71,7 +71,7 @@ beforeEach(() => {
   vi.mocked(admin.emailState).mockResolvedValue({
     enabled: true,
     provider: 'smtp',
-    sender: 'Securo <no-reply@example.com>',
+    sender: 'CashBuffer <no-reply@example.com>',
     templates: {
       en: { subject: 'Reset your password', body: 'Hi,\n\n{link}\n' },
       pt: { subject: 'Redefinir sua senha', body: 'Olá,\n\n{link}\n' },
@@ -88,7 +88,7 @@ describe('admin settings on a managed instance', () => {
     renderWithProviders(<AdminSettingsPage />)
 
     const notice = await screen.findByRole('status')
-    expect(within(notice).getByText('This instance is managed by Securo')).toBeVisible()
+    expect(within(notice).getByText('This instance is managed by CashBuffer')).toBeVisible()
 
     // The control is there to show the state, not to change it.
     const registration = await screen.findByRole('button', { name: 'Allow user registration' })
@@ -96,7 +96,7 @@ describe('admin settings on a managed instance', () => {
 
     // Providers show who configured them instead of the dialog button.
     const providers = await screen.findByRole('region', { name: 'Bank connections' })
-    expect(await within(providers).findByText('Configured by Securo')).toBeVisible()
+    expect(await within(providers).findByText('Configured by CashBuffer')).toBeVisible()
     expect(within(providers).queryByRole('button', { name: 'Manage Pluggy' })).not.toBeInTheDocument()
 
     // The timezone is the operator's: the value shows, the picker does not.
@@ -105,7 +105,7 @@ describe('admin settings on a managed instance', () => {
     // The recovery templates go out from the operator's sender to every user
     // of the instance, so their text is read-only too.
     const email = await screen.findByRole('region', { name: 'Email' })
-    expect(await within(email).findByTestId('email-managed')).toHaveTextContent('Configured by Securo')
+    expect(await within(email).findByTestId('email-managed')).toHaveTextContent('Configured by CashBuffer')
     expect(within(email).getAllByLabelText('Subject')[0]).toBeDisabled()
     expect(within(email).queryByRole('button', { name: 'Save templates' })).not.toBeInTheDocument()
   })
@@ -123,7 +123,7 @@ describe('admin settings on a managed instance', () => {
     expect(registration).toBeEnabled()
     const providers = await screen.findByRole('region', { name: 'Bank connections' })
     expect(await within(providers).findByRole('button', { name: 'Manage Pluggy' })).toBeVisible()
-    expect(screen.queryByText('This instance is managed by Securo')).not.toBeInTheDocument()
+    expect(screen.queryByText('This instance is managed by CashBuffer')).not.toBeInTheDocument()
 
     // The email templates stay editable on an instance the admin runs.
     const email = await screen.findByRole('region', { name: 'Email' })

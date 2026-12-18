@@ -290,7 +290,7 @@ describe('localized API errors', () => {
     expect(extractApiError(apiError([
       { loc: ['body', 'amount'], msg: 'Value error, amount must be at most 9999999999999.99' },
       { loc: ['body', 'date'], msg: 'Input should be a valid date' },
-    ]))).toBe('O valor é maior do que o Securo consegue guardar., date: Input should be a valid date')
+    ]))).toBe('O valor é maior do que o CashBuffer consegue guardar., date: Input should be a valid date')
   })
 
   // Linking an incoming transaction to a group settlement, refused by the

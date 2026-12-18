@@ -412,7 +412,7 @@ async def test_a_stored_template_that_leads_away_falls_back_to_the_built_in_text
         assert len(sent) == 1
         assert "evil.example" not in sent[0].text
         assert sent[0].subject == email_service.DEFAULT_TEMPLATES["pt"]["subject"].format(
-            app_name="Securo"
+            app_name="CashBuffer"
         )
     finally:
         await admin_service.delete_app_setting(session, admin_service.EMAIL_TEMPLATES_KEY)
@@ -697,7 +697,7 @@ async def test_a_template_edited_by_hand_falls_back_instead_of_breaking_the_send
         assert response.status_code == 202
         assert len(sent) == 1
         assert sent[0].subject == email_service.DEFAULT_TEMPLATES["pt"]["subject"].format(
-            app_name="Securo"
+            app_name="CashBuffer"
         )
     finally:
         await admin_service.delete_app_setting(session, admin_service.EMAIL_TEMPLATES_KEY)
@@ -729,7 +729,7 @@ async def test_the_saved_template_is_what_the_recipient_reads(
 
     assert len(sent) == 1
     message = sent[0]
-    assert message.subject == "Securo: nova senha"
+    assert message.subject == "CashBuffer: nova senha"
     assert "O link vale 60 minutos." in message.text
     link = re.search(r"https://app\.example\.com/reset-password\?token=\S+", message.text)
     assert link, "the rendered body lost the link"
@@ -748,7 +748,7 @@ async def test_a_language_without_a_saved_template_keeps_the_built_in_text(
 
     await client.post("/api/auth/forgot-password", json={"email": "test@example.com"})
 
-    assert sent[0].subject == "Redefinir sua senha do Securo"
+    assert sent[0].subject == "Redefinir sua senha do CashBuffer"
     assert sent[0].text.startswith("Olá")
 
 

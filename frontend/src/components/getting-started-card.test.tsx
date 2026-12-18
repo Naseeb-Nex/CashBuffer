@@ -61,7 +61,7 @@ describe('GettingStartedCard', () => {
     api.dashboard.gettingStarted.mockResolvedValue({ ...NONE, accounts: true })
     renderWithProviders(<GettingStartedCard />)
 
-    expect(await screen.findByText("Welcome! Let's set up your Securo")).toBeInTheDocument()
+    expect(await screen.findByText("Welcome! Let's set up your CashBuffer")).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Bring in your transactions/ })).toHaveAttribute('href', '/import')
     // Five steps without a configured bank provider; one is done.
     expect(screen.getAllByText('1 of 5')).not.toHaveLength(0)
@@ -98,7 +98,7 @@ describe('GettingStartedCard', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Hide first steps' }))
 
-    await waitFor(() => expect(screen.queryByText("Welcome! Let's set up your Securo")).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByText("Welcome! Let's set up your CashBuffer")).not.toBeInTheDocument())
 
     await waitFor(() =>
       expect(api.auth.updateMe).toHaveBeenCalledWith({
@@ -167,7 +167,7 @@ describe('GettingStartedCard', () => {
     api.dashboard.gettingStarted.mockResolvedValue({ ...NONE, accounts: true })
     renderWithProviders(<GettingStartedCard />)
 
-    expect(await screen.findByText("Welcome, Ana! Let's set up your Securo")).toBeInTheDocument()
+    expect(await screen.findByText("Welcome, Ana! Let's set up your CashBuffer")).toBeInTheDocument()
     const next = screen.getByRole('link', { current: 'step' })
     // Accounts are done: the transactions come next, with a clear way in.
     expect(next).toHaveTextContent('Bring in your transactions')
@@ -191,7 +191,7 @@ describe('GettingStartedCard', () => {
   it('does not offer an assistant that is not there', async () => {
     renderWithProviders(<GettingStartedCard />)
 
-    await screen.findByText("Welcome! Let's set up your Securo")
+    await screen.findByText("Welcome! Let's set up your CashBuffer")
     expect(screen.queryByRole('button', { name: 'Ask the assistant' })).not.toBeInTheDocument()
   })
 

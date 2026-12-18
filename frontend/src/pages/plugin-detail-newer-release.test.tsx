@@ -51,18 +51,18 @@ function open(entry: PluginCatalogEntry) {
   return renderWithProviders(<PluginDetailPage />, { route: '/plugins/maria/casa', path: '/plugins/:owner/:name' })
 }
 
-describe('a plugin whose newest release needs a newer Securo', () => {
+describe('a plugin whose newest release needs a newer CashBuffer', () => {
   it('offers the release that runs and says what upgrading brings', async () => {
     open({ ...ENTRY, newer_version: '1.1.0', newer_min_securo_version: '0.21.0' })
 
     expect(await screen.findByRole('button', { name: 'Install' })).toBeEnabled()
-    expect(screen.getByText('Version 1.1.0 needs Securo 0.21.0 or newer.')).toBeInTheDocument()
+    expect(screen.getByText('Version 1.1.0 needs CashBuffer 0.21.0 or newer.')).toBeInTheDocument()
   })
 
   it('says nothing when the release offered is the newest', async () => {
     open(ENTRY)
 
     await screen.findByRole('button', { name: 'Install' })
-    expect(screen.queryByText(/needs Securo .* or newer/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/needs CashBuffer .* or newer/)).not.toBeInTheDocument()
   })
 })

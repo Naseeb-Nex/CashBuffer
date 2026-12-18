@@ -211,7 +211,7 @@ async def test_account_without_a_stored_language_gets_the_english_message(
     await _ask_for_link(client, "test@example.com")
 
     assert len(sent) == 1
-    assert sent[0].subject == "Reset your Securo password"
+    assert sent[0].subject == "Reset your CashBuffer password"
     assert sent[0].text.startswith("Hi")
     # No stored language, no `lng`: the browser keeps its own.
     assert "lng=" not in sent[0].text
@@ -316,7 +316,7 @@ async def test_a_preference_that_is_not_a_language_does_not_break_the_request(
     await _ask_for_link(client, "test@example.com")
 
     assert len(sent) == 1
-    assert sent[0].subject == "Reset your Securo password"
+    assert sent[0].subject == "Reset your CashBuffer password"
     assert sent[0].text.startswith("Hi")
 
 
@@ -334,7 +334,7 @@ async def test_preferences_that_are_not_an_object_do_not_break_the_request(
     await _ask_for_link(client, "test@example.com")
 
     assert len(sent) == 1
-    assert sent[0].subject == "Reset your Securo password"
+    assert sent[0].subject == "Reset your CashBuffer password"
 
 
 @pytest.mark.asyncio

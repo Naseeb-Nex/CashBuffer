@@ -47,15 +47,11 @@ describe('provider settings', () => {
     expect(within(other).getByRole('button', { name: 'Set up future_provider' })).toBeVisible()
 
     await user.click(within(connections).getByRole('button', { name: 'Manage Pluggy' }))
-    expect(screen.getByRole('link', { name: 'Setup guide' })).toHaveAttribute(
-      'href', 'https://docs.usesecuro.com/docs/getting-started/installation#optional-integrations',
-    )
+    expect(screen.getByRole('dialog')).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Close' }))
 
     await user.click(within(exchangeRates).getByRole('button', { name: 'Set up Open Exchange Rates' }))
-    expect(screen.getByRole('link', { name: 'Setup guide' })).toHaveAttribute(
-      'href', 'https://docs.usesecuro.com/docs/getting-started/installation#exchange-rates',
-    )
+    expect(screen.getByRole('dialog')).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Close' }))
 
     await user.click(within(other).getByRole('button', { name: 'Set up future_provider' }))

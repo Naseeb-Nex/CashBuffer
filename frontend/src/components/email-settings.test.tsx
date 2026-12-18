@@ -293,7 +293,7 @@ describe('email settings', () => {
     renderWithProviders(<EmailSettings readOnly />)
 
     const region = await screen.findByRole('region', { name: 'Email' })
-    expect(await within(region).findByTestId('email-managed')).toHaveTextContent('Configured by Securo')
+    expect(await within(region).findByTestId('email-managed')).toHaveTextContent('Configured by CashBuffer')
 
     // The text in force stays readable; nothing can be typed or saved over it.
     for (const message of [RECOVERY, FIRST_ACCESS]) {

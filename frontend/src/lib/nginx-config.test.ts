@@ -8,7 +8,7 @@ const LIB_DIR = path.dirname(fileURLToPath(import.meta.url))
 const FRONTEND_NGINX_PATH = path.resolve(LIB_DIR, '../../default.conf.template')
 const HELM_NGINX_PATH = path.resolve(
   LIB_DIR,
-  '../../../charts/securo/templates/frontend/configmap-nginx.yaml',
+  '../../../charts/cashbuffer/templates/frontend/configmap-nginx.yaml',
 )
 
 /** Extract the indented `default.conf.template` block from the Helm ConfigMap. */
@@ -85,7 +85,7 @@ describe('nginx proxy configuration for manual connection sync (#2016)', () => {
 
   const configs: ReadonlyArray<[string, string]> = [
     ['frontend/default.conf.template', dockerConfig],
-    ['charts/securo/templates/frontend/configmap-nginx.yaml', helmConfig],
+    ['charts/cashbuffer/templates/frontend/configmap-nginx.yaml', helmConfig],
   ]
 
   it.each(configs)(

@@ -507,8 +507,14 @@ def test_entry_points_start_without_a_secret_key(tmp_path, module):
     import sys
 
     url = f"sqlite+aiosqlite:///{tmp_path / 'boot.sqlite'}"
-    env = {k: v for k, v in os.environ.items() if k not in ("SECRET_KEY", "AGENTS_MCP_JWT_SECRET")}
-    env.update(DATABASE_URL=url, CREDENTIALS_DIRECTORY="", AGENTS_ENABLED="true")
+    env = os.environ.copy()
+    env.update(
+        DATABASE_URL=url,
+        CREDENTIALS_DIRECTORY="",
+        AGENTS_ENABLED="true",
+        SECRET_KEY="",
+        AGENTS_MCP_JWT_SECRET="",
+    )
     done = subprocess.run(
         [sys.executable, "-c", f"import {module}"],
         cwd=Path(__file__).resolve().parents[1], env=env, capture_output=True, text=True, timeout=120,

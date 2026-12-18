@@ -406,7 +406,7 @@ async def test_the_saved_first_access_template_is_what_the_account_reads(
 
     assert len(sent) == 2
     for message in sent:
-        assert message.subject == "Bem-vinda ao Securo"
+        assert message.subject == "Bem-vinda ao CashBuffer"
         assert "O link vale 72 horas." in message.text
     assert (await _set_password(client, _token(sent[1].text))).status_code == 200
 

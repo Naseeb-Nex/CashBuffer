@@ -138,7 +138,7 @@ async def test_get_groups_loads_categories(session: AsyncSession, test_user, tes
     await session.commit()
 
     groups = await get_groups(session, test_workspace.id)
-    food_group = [g for g in groups if g.name == "Alimentação"][0]
+    food_group = [g for g in groups if g.id == groups_map["food"].id][0]
     assert len(food_group.categories) >= 1
 
 

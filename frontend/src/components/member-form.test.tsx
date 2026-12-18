@@ -109,6 +109,6 @@ describe('MemberForm', () => {
 
     expect(getByLabelText('Name').tagName).toBe('INPUT')
     expect(getByLabelText('Email').tagName).toBe('INPUT')
-    expect(getByLabelText('Linked Securo user').tagName).toBe('SELECT')
+    expect(getByLabelText('Linked CashBuffer user').tagName).toBe('SELECT')
   })
 })

@@ -33,13 +33,13 @@ function normalizeDirectives(nginxSource: string): string[] {
 
 describe('configurable nginx upload limit (#1259)', () => {
   const dockerTemplate = readRepoFile('frontend/default.conf.template')
-  const helmConfigMap = readRepoFile('charts/securo/templates/frontend/configmap-nginx.yaml')
+  const helmConfigMap = readRepoFile('charts/cashbuffer/templates/frontend/configmap-nginx.yaml')
   const helmTemplate = extractHelmNginxTemplate(helmConfigMap)
 
   it('uses ${NGINX_CLIENT_MAX_BODY_SIZE} in both Docker and Helm nginx templates', () => {
     for (const [name, template] of [
       ['frontend/default.conf.template', dockerTemplate],
-      ['charts/securo/templates/frontend/configmap-nginx.yaml', helmTemplate],
+      ['charts/cashbuffer/templates/frontend/configmap-nginx.yaml', helmTemplate],
     ] as const) {
       const directives = normalizeDirectives(template)
       expect(directives, `${name} should use envsubst placeholder`).toContain(
@@ -82,19 +82,19 @@ describe('configurable nginx upload limit (#1259)', () => {
   })
 
   it('wires frontend.clientMaxBodySize (default 30m when empty) in the Helm chart', () => {
-    const values = readRepoFile('charts/securo/values.yaml')
+    const values = readRepoFile('charts/cashbuffer/values.yaml')
     const frontendValues = values.match(/^frontend:\r?\n([\s\S]*?)(?=^\w|(?![\s\S]))/m)
-    expect(frontendValues, 'frontend block not found in charts/securo/values.yaml').not.toBeNull()
+    expect(frontendValues, 'frontend block not found in charts/cashbuffer/values.yaml').not.toBeNull()
     expect(frontendValues![1]).toMatch(/^\s+clientMaxBodySize:\s*"30m"\s*$/m)
 
-    const deployment = readRepoFile('charts/securo/templates/frontend/deployment.yaml')
+    const deployment = readRepoFile('charts/cashbuffer/templates/frontend/deployment.yaml')
     expect(deployment).toMatch(
       /-\s*name:\s*NGINX_CLIENT_MAX_BODY_SIZE\r?\n\s+value:\s*\{\{\s*default\s+"30m"\s+\.Values\.frontend\.clientMaxBodySize\s*\|\s*quote\s*\}\}/,
     )
   })
 
   it('sets every nginx template variable in the Helm deployment, so an older image still starts', () => {
-    const deployment = readRepoFile('charts/securo/templates/frontend/deployment.yaml')
+    const deployment = readRepoFile('charts/cashbuffer/templates/frontend/deployment.yaml')
     const variables = new Set(
       [...normalizeDirectives(helmTemplate).join('\n').matchAll(/\$\{(\w+)\}/g)].map((match) => match[1]),
     )

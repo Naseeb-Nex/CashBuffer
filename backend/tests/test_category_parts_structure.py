@@ -40,6 +40,8 @@ WHOLE_ROW: dict[tuple[str, str], str] = {
         "group-split shares; a group-split row cannot be split by category",
     ("app/services/transaction_service.py", "_shared_lines_share"):
         "shared split rows whose lines row security hides; Postgres gives their parts' amounts",
+    ("app/services/report_service.py", "get_merchants_report"):
+        "merchant aggregation operates on whole-transaction payee/vendor and amount",
 }
 
 

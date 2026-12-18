@@ -25,14 +25,14 @@ describe('ShellLogo', () => {
     const { container } = renderWithProviders(<ShellLogo size={120} />)
 
     const svg = container.querySelector('svg')!
-    expect(svg).toHaveAttribute('viewBox', '0 0 460 460')
-    expect(svg).toHaveAttribute('preserveAspectRatio', 'xMidYMid meet')
+    expect(svg).toHaveAttribute('viewBox', '0 0 32 32')
   })
 
   it('fills from currentColor, so it follows the theme', () => {
     const { container } = renderWithProviders(<ShellLogo />)
 
-    expect(container.querySelector('g')).toHaveAttribute('fill', 'currentColor')
+    expect(container.querySelector('rect')).toHaveAttribute('stroke', 'currentColor')
+    expect(container.querySelector('text')).toHaveAttribute('fill', 'currentColor')
   })
 
   it('accepts a className', () => {

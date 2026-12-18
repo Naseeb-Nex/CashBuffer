@@ -88,7 +88,7 @@ describe('OnboardingConversation', () => {
     const onDone = vi.fn()
     const { user } = renderWithProviders(<OnboardingConversation onDone={onDone} />)
 
-    expect(screen.getByText("Hi! I'm Securo. A few quick taps and I'll set things up around what you want.")).toBeInTheDocument()
+    expect(screen.getByText("Hi! I'm CashBuffer. A few quick taps and I'll set things up around what you want.")).toBeInTheDocument()
     await user.type(screen.getByLabelText('Your first name'), 'Ana')
     await user.click(await screen.findByRole('button', { name: 'Continue' }))
     expect(await screen.findByText('Nice to meet you, Ana.')).toBeInTheDocument()
@@ -323,7 +323,7 @@ describe('OnboardingConversation', () => {
     const onDone = vi.fn()
     const { user } = renderWithProviders(<OnboardingConversation onDone={onDone} />)
 
-    expect(screen.getByText(/^Hi, Leo! I'm Securo\./)).toBeInTheDocument()
+    expect(screen.getByText(/^Hi, Leo! I'm CashBuffer\./)).toBeInTheDocument()
     expect(screen.queryByLabelText('Your first name')).not.toBeInTheDocument()
     await user.click(await screen.findByRole('button', { name: 'Just me' }))
     await user.click(await screen.findByRole('button', { name: 'See where my money goes' }))
@@ -401,10 +401,10 @@ describe('OnboardingConversation', () => {
     // Past the welcome first.
     await user.click(screen.getByRole('dialog', { name: 'Welcome' }))
 
-    expect(await screen.findByLabelText('Securo is typing')).toBeInTheDocument()
+    expect(await screen.findByLabelText('CashBuffer is typing')).toBeInTheDocument()
     expect(screen.queryByText('What should I call you?')).not.toBeInTheDocument()
     expect(await screen.findByText('What should I call you?', {}, { timeout: 3000 })).toBeInTheDocument()
-    await waitFor(() => expect(screen.queryByLabelText('Securo is typing')).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByLabelText('CashBuffer is typing')).not.toBeInTheDocument())
     expect(screen.getByLabelText('Your first name')).toBeVisible()
   })
 
@@ -414,14 +414,15 @@ describe('OnboardingConversation', () => {
     renderWithProviders(<OnboardingConversation onDone={vi.fn()} />)
 
     const welcome = screen.getByRole('dialog', { name: 'Welcome, Leo' })
+    const greetingLine = () => welcome.querySelector('p')?.textContent ?? ''
     // Written as it goes: partly there, then whole, with the tagline after it.
-    await waitFor(() => expect(welcome.textContent).toMatch(/^Wel/), { timeout: 2000 })
-    expect(welcome.textContent).not.toContain('Welcome, Leo')
-    await waitFor(() => expect(welcome.textContent).toContain('Welcome, Leo'), { timeout: 3000 })
+    await waitFor(() => expect(greetingLine()).toMatch(/^Wel/), { timeout: 2000 })
+    expect(greetingLine()).not.toContain('Welcome, Leo')
+    await waitFor(() => expect(greetingLine()).toContain('Welcome, Leo'), { timeout: 3000 })
     expect(screen.getByText('Your money, on your terms.')).toBeInTheDocument()
 
     // Then out to the conversation, on its own.
-    expect(await screen.findByText(/^Hi, Leo! I'm Securo\./, {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText(/^Hi, Leo! I'm CashBuffer\./, {}, { timeout: 5000 })).toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: 'Welcome, Leo' })).not.toBeInTheDocument()
   }, 10000)
 
