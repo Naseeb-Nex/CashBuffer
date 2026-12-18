@@ -10,6 +10,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core.config import get_settings
+from app.core.row_security import scoped_maker, workspace_makers
 from app.models.email_ingestion import EmailIngestionConfig, EmailIngestionRun
 from app.services import email_ingestion_service, email_oauth_service
 from app.worker import celery_app
@@ -29,8 +30,11 @@ def refresh_expiring_email_tokens() -> dict[str, int]:
     async def _run() -> int:
         engine, maker = _make_session_maker()
         try:
-            async with maker() as session:
-                return await email_oauth_service.refresh_expiring_tokens(session, within_minutes=15)
+            total = 0
+            for ws_maker in await workspace_makers(maker):
+                async with ws_maker() as session:
+                    total += await email_oauth_service.refresh_expiring_tokens(session, within_minutes=15)
+            return total
         finally:
             await engine.dispose()
 
@@ -43,9 +47,10 @@ def run_workspace_email_sync(workspace_id: str, run_id: str | None = None, trigg
     async def _run() -> dict:
         engine, maker = _make_session_maker()
         try:
-            async with maker() as session:
-                ws_uuid = uuid.UUID(workspace_id)
-                run_uuid = uuid.UUID(run_id) if run_id else None
+            ws_uuid = uuid.UUID(workspace_id)
+            run_uuid = uuid.UUID(run_id) if run_id else None
+            ws_maker = scoped_maker(maker, ws_uuid)
+            async with ws_maker() as session:
                 run = await email_ingestion_service.sync_workspace_emails(
                     session=session,
                     workspace_id=ws_uuid,
@@ -65,34 +70,35 @@ def sync_due_email_ingestion() -> dict[str, int]:
         engine, maker = _make_session_maker()
         try:
             now = datetime.now(timezone.utc)
-            async with maker() as session:
-                res = await session.execute(
-                    select(EmailIngestionConfig.workspace_id).where(
-                        or_(
-                            EmailIngestionConfig.manual_requested_at.is_not(None),
-                            (EmailIngestionConfig.is_enabled.is_(True))
-                            & (
-                                EmailIngestionConfig.next_run_at.is_(None)
-                                | (EmailIngestionConfig.next_run_at <= now)
-                            ),
+            dispatched = 0
+            for ws_maker in await workspace_makers(maker):
+                async with ws_maker() as session:
+                    res = await session.execute(
+                        select(EmailIngestionConfig.workspace_id).where(
+                            or_(
+                                EmailIngestionConfig.manual_requested_at.is_not(None),
+                                (EmailIngestionConfig.is_enabled.is_(True))
+                                & (
+                                    EmailIngestionConfig.next_run_at.is_(None)
+                                    | (EmailIngestionConfig.next_run_at <= now)
+                                ),
+                            )
                         )
                     )
-                )
-                workspace_ids = list(res.scalars().all())
+                    workspace_ids = list(res.scalars().all())
 
-            dispatched = 0
-            for ws_id in workspace_ids:
-                async with maker() as session:
-                    active_res = await session.execute(
-                        select(EmailIngestionRun.id).where(
-                            EmailIngestionRun.workspace_id == ws_id,
-                            EmailIngestionRun.status.in_(("queued", "running")),
-                        ).limit(1)
-                    )
-                    if active_res.scalar_one_or_none() is not None:
-                        continue
-                run_workspace_email_sync.delay(str(ws_id), None, "scheduled")
-                dispatched += 1
+                for ws_id in workspace_ids:
+                    async with ws_maker() as session:
+                        active_res = await session.execute(
+                            select(EmailIngestionRun.id).where(
+                                EmailIngestionRun.workspace_id == ws_id,
+                                EmailIngestionRun.status.in_(("queued", "running")),
+                            ).limit(1)
+                        )
+                        if active_res.scalar_one_or_none() is not None:
+                            continue
+                    run_workspace_email_sync.delay(str(ws_id), None, "scheduled")
+                    dispatched += 1
             return dispatched
         finally:
             await engine.dispose()
