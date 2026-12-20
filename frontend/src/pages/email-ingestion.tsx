@@ -97,9 +97,21 @@ export default function EmailIngestionPage() {
   const [resDate, setResDate] = useState('')
   const [resRemember, setResRemember] = useState(false)
 
+  const { data: gmailStatus, isLoading: gmailStatusLoading } = useQuery({
+    queryKey: ['email-ingestion', 'gmail-status'],
+    queryFn: () => emailIngestionApi.gmailStatus(),
+    refetchInterval: () => {
+      const list = queryClient.getQueryData<EmailIngestionRun[]>(['email-ingestion', 'runs']) ?? []
+      return list.some((r) => r.status === 'queued' || r.status === 'running') ? 2000 : false
+    },
+  })
+
+  const isConnected = Boolean(gmailStatus?.connected && gmailStatus.status === 'connected')
+
   const { data: runs = [], isLoading: runsLoading } = useQuery({
     queryKey: ['email-ingestion', 'runs'],
     queryFn: () => emailIngestionApi.listRuns(50),
+    enabled: isConnected,
     refetchInterval: (query) => {
       const list = query.state.data ?? []
       return list.some((r) => r.status === 'queued' || r.status === 'running') ? 2000 : false
@@ -108,51 +120,53 @@ export default function EmailIngestionPage() {
 
   const hasActiveRun = runs.some((r) => r.status === 'queued' || r.status === 'running')
 
-  const { data: gmailStatus } = useQuery({
-    queryKey: ['email-ingestion', 'gmail-status'],
-    queryFn: () => emailIngestionApi.gmailStatus(),
-    refetchInterval: hasActiveRun ? 2000 : false,
-  })
-
   const { data: config, isLoading: configLoading } = useQuery({
     queryKey: ['email-ingestion', 'config'],
     queryFn: () => emailIngestionApi.getConfig(),
+    enabled: isConnected,
     refetchInterval: hasActiveRun ? 2000 : false,
   })
 
   const { data: parsers = [] } = useQuery({
     queryKey: ['email-ingestion', 'parsers'],
     queryFn: () => emailIngestionApi.listParsers(),
+    enabled: isConnected,
   })
 
   const { data: senders = [], isLoading: sendersLoading } = useQuery({
     queryKey: ['email-ingestion', 'allowed-senders'],
     queryFn: () => emailIngestionApi.listAllowedSenders(),
+    enabled: isConnected,
   })
 
   const { data: quarantine = [], isLoading: quarantineLoading } = useQuery({
     queryKey: ['email-ingestion', 'quarantine'],
     queryFn: () => emailIngestionApi.listQuarantine(false),
+    enabled: isConnected,
   })
 
   const { data: reviewInbox, isLoading: reviewLoading } = useQuery({
     queryKey: ['email-ingestion', 'review-inbox', reviewKind],
     queryFn: () => emailIngestionApi.getReviewInbox({ kind: reviewKind, limit: 100 }),
+    enabled: isConnected,
   })
 
   const { data: accounts = [] } = useQuery({
     queryKey: ['accounts'],
     queryFn: () => accountsApi.list(),
+    enabled: isConnected,
   })
 
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
     queryFn: () => categoriesApi.list(),
+    enabled: isConnected,
   })
 
   const { data: groups = [] } = useQuery({
     queryKey: ['category-groups'],
     queryFn: () => categoryGroupsApi.list(),
+    enabled: isConnected,
   })
 
   const activeAccounts = accounts.filter((a) => !a.closed_at)
@@ -266,6 +280,16 @@ export default function EmailIngestionPage() {
     },
   })
 
+  const connectMutation = useMutation({
+    mutationFn: () => emailIngestionApi.gmailAuthorizeUrl(),
+    onSuccess: (res) => {
+      window.location.assign(res.authorize_url)
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, t('emailIngestion.authorizeError')))
+    },
+  })
+
   const pullMutation = useMutation({
     mutationFn: () => emailIngestionApi.trigger(),
     onSuccess: () => {
@@ -375,6 +399,58 @@ export default function EmailIngestionPage() {
     setResCategoryId('')
     setResDate(item.received_at ? item.received_at.slice(0, 10) : '')
     setResRemember(false)
+  }
+
+  if (gmailStatusLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <div className="w-full max-w-md space-y-4 rounded-xl border bg-card p-6 text-center">
+            <Skeleton className="mx-auto h-12 w-12 rounded-full" />
+            <Skeleton className="mx-auto h-5 w-48" />
+            <Skeleton className="mx-auto h-4 w-64" />
+            <Skeleton className="mx-auto h-9 w-36 rounded-lg" />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (!isConnected) {
+    const needsReconnect = gmailStatus?.status === 'needs_reconnect'
+    return (
+      <div className="space-y-6">
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <Card className="w-full max-w-md text-center">
+            <CardHeader className="space-y-3 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+                <Mail className="h-6 w-6 text-muted-foreground" />
+              </div>
+              <CardTitle className="text-lg">{t('emailIngestion.pageTitle')}</CardTitle>
+              <CardDescription>{t('emailIngestion.settingsDescription')}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 pt-2">
+              {gmailStatus?.last_error && (
+                <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+                  {gmailStatus.last_error}
+                </p>
+              )}
+              <Button
+                type="button"
+                onClick={() => connectMutation.mutate()}
+                disabled={!canWrite || connectMutation.isPending}
+                className="rounded-lg"
+              >
+                <Mail className="me-2 h-4 w-4" />
+                {needsReconnect
+                  ? t('emailIngestion.reconnectGmail')
+                  : t('emailIngestion.connectGmail')}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    )
   }
 
   return (
