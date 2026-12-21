@@ -8,6 +8,7 @@ import {
   ExternalLink,
   FileText,
   Layers,
+  Loader2,
   Mail,
   Plus,
   RefreshCw,
@@ -23,6 +24,7 @@ import {
   emailIngestion as emailIngestionApi,
 } from '@/lib/api'
 import { extractApiError } from '@/lib/api-errors'
+import { invalidateCategoryQueries, invalidateFinancialQueries } from '@/lib/invalidate-queries'
 import { useWorkspace } from '@/contexts/workspace-context'
 import { useDateLocale } from '@/hooks/use-display-locale'
 import { PageHeader } from '@/components/page-header'
@@ -173,9 +175,8 @@ export default function EmailIngestionPage() {
 
   const invalidateReviewAll = () => {
     queryClient.invalidateQueries({ queryKey: ['email-ingestion'] })
-    queryClient.invalidateQueries({ queryKey: ['transactions'] })
-    queryClient.invalidateQueries({ queryKey: ['categories'] })
-    queryClient.invalidateQueries({ queryKey: ['category-groups'] })
+    invalidateFinancialQueries(queryClient)
+    invalidateCategoryQueries(queryClient)
     queryClient.invalidateQueries({ queryKey: ['rules'] })
   }
 
@@ -1132,7 +1133,10 @@ export default function EmailIngestionPage() {
       </Dialog>
 
       {/* Resolve Review Transaction Dialog */}
-      <Dialog open={!!txResolveTarget} onOpenChange={(o) => !o && setTxResolveTarget(null)}>
+      <Dialog
+        open={!!txResolveTarget}
+        onOpenChange={(o) => !o && !resolveTxMutation.isPending && setTxResolveTarget(null)}
+      >
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>{t('emailIngestion.resolveTxTitle')}</DialogTitle>
@@ -1190,6 +1194,9 @@ export default function EmailIngestionPage() {
               disabled={resolveTxMutation.isPending}
               className="rounded-lg"
             >
+              {resolveTxMutation.isPending && resolveTxMutation.variables?.not_spending && (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              )}
               {t('emailIngestion.notSpending')}
             </Button>
             <Button
@@ -1205,7 +1212,14 @@ export default function EmailIngestionPage() {
               disabled={resolveTxMutation.isPending || !txCategoryId}
               className="rounded-lg"
             >
-              {t('emailIngestion.saveCategory')}
+              {resolveTxMutation.isPending && !resolveTxMutation.variables?.not_spending ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  {t('common.saving')}
+                </>
+              ) : (
+                t('emailIngestion.saveCategory')
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
