@@ -338,7 +338,14 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
-.dark [data-slot="dialog-content"],
+.dark [data-slot="dialog-content"] {
+  background-color: var(--popover);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 16px 48px -12px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
 .dark [data-slot="popover-content"],
 .dark [data-slot="select-content"],
 .dark [data-slot="dropdown-menu-content"],

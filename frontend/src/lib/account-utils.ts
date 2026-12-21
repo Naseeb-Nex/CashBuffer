@@ -18,7 +18,8 @@ export function sumAccountBalances(
       if (seenGroups.has(a.shared_balance_group)) return sum
       seenGroups.add(a.shared_balance_group)
     }
-    return sum + Number(a.balance_primary ?? a.current_balance)
+    const value = Number(a.balance_primary ?? a.current_balance)
+    return sum + (Number.isFinite(value) ? value : 0)
   }, 0)
 }
 
