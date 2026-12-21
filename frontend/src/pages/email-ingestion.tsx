@@ -405,12 +405,16 @@ export default function EmailIngestionPage() {
     return (
       <div className="space-y-6">
         <div className="flex min-h-[60vh] items-center justify-center">
-          <div className="w-full max-w-md space-y-4 rounded-xl border bg-card p-6 text-center">
-            <Skeleton className="mx-auto h-12 w-12 rounded-full" />
-            <Skeleton className="mx-auto h-5 w-48" />
-            <Skeleton className="mx-auto h-4 w-64" />
-            <Skeleton className="mx-auto h-9 w-36 rounded-lg" />
-          </div>
+          <Card className="w-full max-w-md shadow-sm">
+            <CardContent className="flex flex-col items-center gap-4 px-8 py-8 text-center">
+              <Skeleton className="h-12 w-12 rounded-full" />
+              <div className="w-full space-y-2">
+                <Skeleton className="mx-auto h-5 w-40" />
+                <Skeleton className="mx-auto h-4 w-64 max-w-full" />
+              </div>
+              <Skeleton className="h-9 w-36 rounded-lg" />
+            </CardContent>
+          </Card>
         </div>
       </div>
     )
@@ -421,17 +425,17 @@ export default function EmailIngestionPage() {
     return (
       <div className="space-y-6">
         <div className="flex min-h-[60vh] items-center justify-center">
-          <Card className="w-full max-w-md text-center">
-            <CardHeader className="space-y-3 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+          <Card className="w-full max-w-md shadow-sm">
+            <CardContent className="flex flex-col items-center gap-4 px-8 py-8 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
                 <Mail className="h-6 w-6 text-muted-foreground" />
               </div>
-              <CardTitle className="text-lg">{t('emailIngestion.pageTitle')}</CardTitle>
-              <CardDescription>{t('emailIngestion.settingsDescription')}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4 pt-2">
+              <div className="space-y-1.5">
+                <CardTitle className="text-base">{t('emailIngestion.pageTitle')}</CardTitle>
+                <CardDescription>{t('emailIngestion.settingsDescription')}</CardDescription>
+              </div>
               {gmailStatus?.last_error && (
-                <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+                <p className="w-full rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
                   {gmailStatus.last_error}
                 </p>
               )}
