@@ -8,6 +8,7 @@ import {
   ExternalLink,
   FileText,
   Layers,
+  Loader2,
   Mail,
   Plus,
   RefreshCw,
@@ -23,6 +24,7 @@ import {
   emailIngestion as emailIngestionApi,
 } from '@/lib/api'
 import { extractApiError } from '@/lib/api-errors'
+import { invalidateCategoryQueries, invalidateFinancialQueries } from '@/lib/invalidate-queries'
 import { useWorkspace } from '@/contexts/workspace-context'
 import { useDateLocale } from '@/hooks/use-display-locale'
 import { PageHeader } from '@/components/page-header'
@@ -97,9 +99,21 @@ export default function EmailIngestionPage() {
   const [resDate, setResDate] = useState('')
   const [resRemember, setResRemember] = useState(false)
 
+  const { data: gmailStatus, isLoading: gmailStatusLoading } = useQuery({
+    queryKey: ['email-ingestion', 'gmail-status'],
+    queryFn: () => emailIngestionApi.gmailStatus(),
+    refetchInterval: () => {
+      const list = queryClient.getQueryData<EmailIngestionRun[]>(['email-ingestion', 'runs']) ?? []
+      return list.some((r) => r.status === 'queued' || r.status === 'running') ? 2000 : false
+    },
+  })
+
+  const isConnected = Boolean(gmailStatus?.connected && gmailStatus.status === 'connected')
+
   const { data: runs = [], isLoading: runsLoading } = useQuery({
     queryKey: ['email-ingestion', 'runs'],
     queryFn: () => emailIngestionApi.listRuns(50),
+    enabled: isConnected,
     refetchInterval: (query) => {
       const list = query.state.data ?? []
       return list.some((r) => r.status === 'queued' || r.status === 'running') ? 2000 : false
@@ -108,60 +122,61 @@ export default function EmailIngestionPage() {
 
   const hasActiveRun = runs.some((r) => r.status === 'queued' || r.status === 'running')
 
-  const { data: gmailStatus } = useQuery({
-    queryKey: ['email-ingestion', 'gmail-status'],
-    queryFn: () => emailIngestionApi.gmailStatus(),
-    refetchInterval: hasActiveRun ? 2000 : false,
-  })
-
   const { data: config, isLoading: configLoading } = useQuery({
     queryKey: ['email-ingestion', 'config'],
     queryFn: () => emailIngestionApi.getConfig(),
+    enabled: isConnected,
     refetchInterval: hasActiveRun ? 2000 : false,
   })
 
   const { data: parsers = [] } = useQuery({
     queryKey: ['email-ingestion', 'parsers'],
     queryFn: () => emailIngestionApi.listParsers(),
+    enabled: isConnected,
   })
 
   const { data: senders = [], isLoading: sendersLoading } = useQuery({
     queryKey: ['email-ingestion', 'allowed-senders'],
     queryFn: () => emailIngestionApi.listAllowedSenders(),
+    enabled: isConnected,
   })
 
   const { data: quarantine = [], isLoading: quarantineLoading } = useQuery({
     queryKey: ['email-ingestion', 'quarantine'],
     queryFn: () => emailIngestionApi.listQuarantine(false),
+    enabled: isConnected,
   })
 
   const { data: reviewInbox, isLoading: reviewLoading } = useQuery({
     queryKey: ['email-ingestion', 'review-inbox', reviewKind],
     queryFn: () => emailIngestionApi.getReviewInbox({ kind: reviewKind, limit: 100 }),
+    enabled: isConnected,
   })
 
   const { data: accounts = [] } = useQuery({
     queryKey: ['accounts'],
     queryFn: () => accountsApi.list(),
+    enabled: isConnected,
   })
 
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
     queryFn: () => categoriesApi.list(),
+    enabled: isConnected,
   })
 
   const { data: groups = [] } = useQuery({
     queryKey: ['category-groups'],
     queryFn: () => categoryGroupsApi.list(),
+    enabled: isConnected,
   })
 
   const activeAccounts = accounts.filter((a) => !a.closed_at)
 
   const invalidateReviewAll = () => {
     queryClient.invalidateQueries({ queryKey: ['email-ingestion'] })
-    queryClient.invalidateQueries({ queryKey: ['transactions'] })
-    queryClient.invalidateQueries({ queryKey: ['categories'] })
-    queryClient.invalidateQueries({ queryKey: ['category-groups'] })
+    invalidateFinancialQueries(queryClient)
+    invalidateCategoryQueries(queryClient)
     queryClient.invalidateQueries({ queryKey: ['rules'] })
   }
 
@@ -263,6 +278,16 @@ export default function EmailIngestionPage() {
     },
     onError: (err) => {
       toast.error(extractApiError(err, t('emailIngestion.configError')))
+    },
+  })
+
+  const connectMutation = useMutation({
+    mutationFn: () => emailIngestionApi.gmailAuthorizeUrl(),
+    onSuccess: (res) => {
+      window.location.assign(res.authorize_url)
+    },
+    onError: (err) => {
+      toast.error(extractApiError(err, t('emailIngestion.authorizeError')))
     },
   })
 
@@ -375,6 +400,62 @@ export default function EmailIngestionPage() {
     setResCategoryId('')
     setResDate(item.received_at ? item.received_at.slice(0, 10) : '')
     setResRemember(false)
+  }
+
+  if (gmailStatusLoading) {
+    return (
+      <div className="space-y-6">
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <Card className="w-full max-w-md shadow-sm">
+            <CardContent className="flex flex-col items-center gap-4 px-8 py-8 text-center">
+              <Skeleton className="h-12 w-12 rounded-full" />
+              <div className="w-full space-y-2">
+                <Skeleton className="mx-auto h-5 w-40" />
+                <Skeleton className="mx-auto h-4 w-64 max-w-full" />
+              </div>
+              <Skeleton className="h-9 w-36 rounded-lg" />
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    )
+  }
+
+  if (!isConnected) {
+    const needsReconnect = gmailStatus?.status === 'needs_reconnect'
+    return (
+      <div className="space-y-6">
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <Card className="w-full max-w-md shadow-sm">
+            <CardContent className="flex flex-col items-center gap-4 px-8 py-8 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+                <Mail className="h-6 w-6 text-muted-foreground" />
+              </div>
+              <div className="space-y-1.5">
+                <CardTitle className="text-base">{t('emailIngestion.pageTitle')}</CardTitle>
+                <CardDescription>{t('emailIngestion.settingsDescription')}</CardDescription>
+              </div>
+              {gmailStatus?.last_error && (
+                <p className="w-full rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+                  {gmailStatus.last_error}
+                </p>
+              )}
+              <Button
+                type="button"
+                onClick={() => connectMutation.mutate()}
+                disabled={!canWrite || connectMutation.isPending}
+                className="rounded-lg"
+              >
+                <Mail className="me-2 h-4 w-4" />
+                {needsReconnect
+                  ? t('emailIngestion.reconnectGmail')
+                  : t('emailIngestion.connectGmail')}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -1052,7 +1133,10 @@ export default function EmailIngestionPage() {
       </Dialog>
 
       {/* Resolve Review Transaction Dialog */}
-      <Dialog open={!!txResolveTarget} onOpenChange={(o) => !o && setTxResolveTarget(null)}>
+      <Dialog
+        open={!!txResolveTarget}
+        onOpenChange={(o) => !o && !resolveTxMutation.isPending && setTxResolveTarget(null)}
+      >
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>{t('emailIngestion.resolveTxTitle')}</DialogTitle>
@@ -1110,6 +1194,9 @@ export default function EmailIngestionPage() {
               disabled={resolveTxMutation.isPending}
               className="rounded-lg"
             >
+              {resolveTxMutation.isPending && resolveTxMutation.variables?.not_spending && (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              )}
               {t('emailIngestion.notSpending')}
             </Button>
             <Button
@@ -1125,7 +1212,14 @@ export default function EmailIngestionPage() {
               disabled={resolveTxMutation.isPending || !txCategoryId}
               className="rounded-lg"
             >
-              {t('emailIngestion.saveCategory')}
+              {resolveTxMutation.isPending && !resolveTxMutation.variables?.not_spending ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  {t('common.saving')}
+                </>
+              ) : (
+                t('emailIngestion.saveCategory')
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
